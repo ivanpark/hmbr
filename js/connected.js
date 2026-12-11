@@ -114,7 +114,7 @@ export function evaluateConnected(model, options = {}, selection = []) {
   const phrase = values => values.map((s,i) => s + (i === values.length-1 ? '' : pauses.has(i) ? ' | ' : joins.has(i) ? '‿' : ' ')).join('');
   const records = words.map((w,i) => w.ipa === model.words[i].ipa ? model.records[i] : convertWord(w.ipa, {
     accent:model.accent,spelling:model.records[i].source.spelling,
-    provenance:{kind:'connected-speech-practice',original_ipa:model.records[i].source.ipa,ref:CONNECTED_VERSION}
+    provenance:{...model.records[i].source.provenance,kind:'connected-speech-practice',original_ipa:model.records[i].source.ipa,connected_rule_version:CONNECTED_VERSION,derived:true}
   }));
   return { version:CONNECTED_VERSION, accent:model.accent, pace, emphasis:[...emphasis], pauses:[...pauses],
     candidates, applied, joins:[...joins], words, records,surface_annotations,

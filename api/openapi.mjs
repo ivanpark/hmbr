@@ -2,10 +2,10 @@ const inputSchema = {
   type:'object',
   additionalProperties:false,
   properties:{
-    text:{type:'string',minLength:1,maxLength:500,description:'English spelling or broad IPA. Never invent IPA or HMBR text.'},
+    text:{type:'string',minLength:1,maxLength:500,description:'English spelling, broad IPA or a curated pilot phrase ID (mode=pilot). Never invent IPA or HMBR text.'},
     language:{type:'string',enum:['en'],default:'en'},
-    accent:{type:'string',enum:['rp','ga'],default:'rp'},
-    mode:{type:'string',enum:['english','ipa'],default:'english'}
+    accent:{type:'string',enum:['rp','ga'],description:'Defaults to GA for pilot mode and RP otherwise.'},
+    mode:{type:'string',enum:['english','ipa','pilot'],default:'english'}
   },
   required:['text']
 };
@@ -18,11 +18,12 @@ const post = (operationId,summary,description,schema)=>({
 });
 export const openapi = {
   openapi:'3.1.0',
-  info:{title:'HMBR Internal Tool API',version:'0.1.0',description:'Deterministic HMBR Engine. Authoritative output comes only from the tool, never an LLM-generated jamo string. Broad IPA only. Rendering needs the HMBR optical client.'},
+  info:{title:'HMBR Internal Tool API',version:'0.2.0',description:'Deterministic HMBR Engine. Authoritative output comes only from the tool, never an LLM-generated jamo string. Broad IPA only. Rendering needs the HMBR optical client.'},
   servers:[{url:'/'}],
   components:{securitySchemes:{bearerAuth:{type:'http',scheme:'bearer'}}},
   security:[{bearerAuth:[]}],
   paths:{
+    '/v1/capabilities':{get:{operationId:'list_hmbr_capabilities',summary:'List supported modes and curated GA travel phrase IDs',responses:{'200':response}}},
     '/v1/convert':{post:post('convert_hmbr','Convert English or IPA to structured HMBR','Return true engine-generated HMBR structure, canonical availability, provenance and optical display runs. Do not copy plain preview as final rendering.',inputSchema)},
     '/v1/connected':{post:post('connected_hmbr','Inspect optional connected speech','Give candidate links separately from chosen links. Keep original records and phonetically narrow annotations separate.',{
       ...inputSchema,properties:{...inputSchema.properties,

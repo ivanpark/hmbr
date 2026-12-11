@@ -63,8 +63,9 @@ test('cats explains /t+s/ once and catch never invents an allocated coda glyph',
   const catchRecord = convertWord('kætʃ');
   const last = articulationCards(catchRecord).at(-1);
   assert.equal(last.key, 'tʃ');
-  assert.equal(last.unresolved, true);
-  assert.deepEqual(last.glyphs, []);
+  assert.equal(last.unresolved, false);
+  assert.equal(last.positional_unassigned, true);
+  assert.deepEqual(last.glyphs, ['ᅉ']);
   assert.ok(last.note.haerye);
   assert.equal(catchRecord.serialization.text, null);
 });

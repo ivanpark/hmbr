@@ -1,9 +1,8 @@
 {
-  "schema": "barumi-tourist-phrases-0.1",
+  "schema": "barumi-tourist-phrases-0.2",
   "date": "2026-12-11",
-  "scope": "Hawaii / US English traveller scenarios",
-  "status": "content candidates; not 10 individually reviewed pronunciation records",
-  "dictionary_coverage": "all component words found in the current GA book-examples/corrections/unreviewed dictionary precedence, checked against GitHub source 2026-12-11; this does not validate the pronunciations",
+  "scope": "General American English travel scenarios",
+  "status": "source-checked lexical IPA projection; sentence prosody and audio not verified",
   "phrases": [
     {
       "id": "airport-baggage",
@@ -12,18 +11,71 @@
       "korean": "수하물 찾는 곳이 어디인가요?",
       "usage_ko": "미국 공항에서는 baggage claim이라는 표지가 일반적입니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Where",
+          "input_token": "Where",
+          "ipa": "wɛɹ",
+          "cmu_entry": "where",
+          "arpabet": "W EH1 R"
+        },
+        {
+          "spelling": "is",
+          "input_token": "is",
+          "ipa": "ɪz",
+          "cmu_entry": "is",
+          "arpabet": "IH1 Z"
+        },
+        {
+          "spelling": "baggage",
+          "input_token": "baggage",
+          "ipa": "ˈbæ.ɡədʒ",
+          "cmu_entry": "baggage",
+          "arpabet": "B AE1 G AH0 JH"
+        },
+        {
+          "spelling": "claim",
+          "input_token": "claim?",
+          "ipa": "kleɪm",
+          "cmu_entry": "claim",
+          "arpabet": "K L EY1 M"
+        }
+      ]
     },
     {
       "id": "immigration-purpose",
       "scenario_ko": "입국·여행 목적",
-      "english": "I'm here on vacation.",
+      "english": "I'm on vacation.",
       "korean": "휴가차 왔습니다.",
       "usage_ko": "입국심사에서 방문 목적을 간결하게 말할 때 사용합니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "I'm",
+          "input_token": "I'm",
+          "ipa": "aɪm",
+          "cmu_entry": "i'm",
+          "arpabet": "AY1 M"
+        },
+        {
+          "spelling": "on",
+          "input_token": "on",
+          "ipa": "ɑn",
+          "cmu_entry": "on",
+          "arpabet": "AA1 N"
+        },
+        {
+          "spelling": "vacation",
+          "input_token": "vacation.",
+          "ipa": "veɪ.ˈkeɪ.ʃən",
+          "cmu_entry": "vacation",
+          "arpabet": "V EY0 K EY1 SH AH0 N"
+        }
+      ]
     },
     {
       "id": "hotel-reservation",
@@ -32,28 +84,139 @@
       "korean": "예약했어요.",
       "usage_ko": "체크인할 때 예약 사실을 먼저 알리는 표현입니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "I",
+          "input_token": "I",
+          "ipa": "aɪ",
+          "cmu_entry": "i",
+          "arpabet": "AY1"
+        },
+        {
+          "spelling": "have",
+          "input_token": "have",
+          "ipa": "hæv",
+          "cmu_entry": "have",
+          "arpabet": "HH AE1 V"
+        },
+        {
+          "spelling": "a",
+          "input_token": "a",
+          "ipa": "ə",
+          "cmu_entry": "a",
+          "arpabet": "AH0"
+        },
+        {
+          "spelling": "reservation",
+          "input_token": "reservation.",
+          "ipa": "ˌɹɛ.zəɹ.ˈveɪ.ʃən",
+          "cmu_entry": "reservation",
+          "arpabet": "R EH2 Z ER0 V EY1 SH AH0 N"
+        }
+      ]
     },
     {
-      "id": "hotel-early",
+      "id": "hotel-check-in",
       "scenario_ko": "호텔·체크인",
-      "english": "Could I check in early?",
-      "korean": "일찍 체크인할 수 있을까요?",
+      "english": "Could I check in now?",
+      "korean": "지금 체크인할 수 있을까요?",
       "usage_ko": "가능 여부를 공손하게 묻는 표현이며 보장된 서비스를 뜻하지 않습니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Could",
+          "input_token": "Could",
+          "ipa": "kʊd",
+          "cmu_entry": "could",
+          "arpabet": "K UH1 D"
+        },
+        {
+          "spelling": "I",
+          "input_token": "I",
+          "ipa": "aɪ",
+          "cmu_entry": "i",
+          "arpabet": "AY1"
+        },
+        {
+          "spelling": "check",
+          "input_token": "check",
+          "ipa": "tʃɛk",
+          "cmu_entry": "check",
+          "arpabet": "CH EH1 K"
+        },
+        {
+          "spelling": "in",
+          "input_token": "in",
+          "ipa": "ɪn",
+          "cmu_entry": "in",
+          "arpabet": "IH0 N"
+        },
+        {
+          "spelling": "now",
+          "input_token": "now?",
+          "ipa": "naʊ",
+          "cmu_entry": "now",
+          "arpabet": "N AW1"
+        }
+      ]
     },
     {
       "id": "restaurant-table",
       "scenario_ko": "음식점·좌석",
       "english": "Could we have a table, please?",
-      "korean": "자리 하나 부탁드려도 될까요?",
+      "korean": "자리를 부탁드려도 될까요?",
       "usage_ko": "인원수는 이어서 별도로 설명할 수 있습니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Could",
+          "input_token": "Could",
+          "ipa": "kʊd",
+          "cmu_entry": "could",
+          "arpabet": "K UH1 D"
+        },
+        {
+          "spelling": "we",
+          "input_token": "we",
+          "ipa": "wiː",
+          "cmu_entry": "we",
+          "arpabet": "W IY1"
+        },
+        {
+          "spelling": "have",
+          "input_token": "have",
+          "ipa": "hæv",
+          "cmu_entry": "have",
+          "arpabet": "HH AE1 V"
+        },
+        {
+          "spelling": "a",
+          "input_token": "a",
+          "ipa": "ə",
+          "cmu_entry": "a",
+          "arpabet": "AH0"
+        },
+        {
+          "spelling": "table",
+          "input_token": "table,",
+          "ipa": "ˈteɪ.bəl",
+          "cmu_entry": "table",
+          "arpabet": "T EY1 B AH0 L"
+        },
+        {
+          "spelling": "please",
+          "input_token": "please?",
+          "ipa": "pliːz",
+          "cmu_entry": "please",
+          "arpabet": "P L IY1 Z"
+        }
+      ]
     },
     {
       "id": "cafe-order",
@@ -62,8 +225,59 @@
       "korean": "아이스커피 한 잔 주시겠어요?",
       "usage_ko": "미국식 회화에서 자연스러운 공손한 주문 표현입니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Could",
+          "input_token": "Could",
+          "ipa": "kʊd",
+          "cmu_entry": "could",
+          "arpabet": "K UH1 D"
+        },
+        {
+          "spelling": "I",
+          "input_token": "I",
+          "ipa": "aɪ",
+          "cmu_entry": "i",
+          "arpabet": "AY1"
+        },
+        {
+          "spelling": "get",
+          "input_token": "get",
+          "ipa": "ɡɛt",
+          "cmu_entry": "get",
+          "arpabet": "G EH1 T"
+        },
+        {
+          "spelling": "an",
+          "input_token": "an",
+          "ipa": "ən",
+          "cmu_entry": "an(2)",
+          "arpabet": "AH0 N"
+        },
+        {
+          "spelling": "iced",
+          "input_token": "iced",
+          "ipa": "aɪst",
+          "cmu_entry": "iced",
+          "arpabet": "AY1 S T"
+        },
+        {
+          "spelling": "coffee",
+          "input_token": "coffee,",
+          "ipa": "ˈkɑ.fi",
+          "cmu_entry": "coffee",
+          "arpabet": "K AA1 F IY0"
+        },
+        {
+          "spelling": "please",
+          "input_token": "please?",
+          "ipa": "pliːz",
+          "cmu_entry": "please",
+          "arpabet": "P L IY1 Z"
+        }
+      ]
     },
     {
       "id": "payment-card",
@@ -72,8 +286,45 @@
       "korean": "카드로 결제할 수 있나요?",
       "usage_ko": "상점이나 식당에서 결제 수단을 묻습니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Can",
+          "input_token": "Can",
+          "ipa": "kæn",
+          "cmu_entry": "can",
+          "arpabet": "K AE1 N"
+        },
+        {
+          "spelling": "I",
+          "input_token": "I",
+          "ipa": "aɪ",
+          "cmu_entry": "i",
+          "arpabet": "AY1"
+        },
+        {
+          "spelling": "pay",
+          "input_token": "pay",
+          "ipa": "peɪ",
+          "cmu_entry": "pay",
+          "arpabet": "P EY1"
+        },
+        {
+          "spelling": "by",
+          "input_token": "by",
+          "ipa": "baɪ",
+          "cmu_entry": "by",
+          "arpabet": "B AY1"
+        },
+        {
+          "spelling": "card",
+          "input_token": "card?",
+          "ipa": "kɑɹd",
+          "cmu_entry": "card",
+          "arpabet": "K AA1 R D"
+        }
+      ]
     },
     {
       "id": "shopping-size",
@@ -82,8 +333,66 @@
       "korean": "이것보다 작은 사이즈가 있나요?",
       "usage_ko": "보이는 물건을 가리킬 때 this가 자연스럽습니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Do",
+          "input_token": "Do",
+          "ipa": "duː",
+          "cmu_entry": "do",
+          "arpabet": "D UW1"
+        },
+        {
+          "spelling": "you",
+          "input_token": "you",
+          "ipa": "juː",
+          "cmu_entry": "you",
+          "arpabet": "Y UW1"
+        },
+        {
+          "spelling": "have",
+          "input_token": "have",
+          "ipa": "hæv",
+          "cmu_entry": "have",
+          "arpabet": "HH AE1 V"
+        },
+        {
+          "spelling": "this",
+          "input_token": "this",
+          "ipa": "ðɪs",
+          "cmu_entry": "this",
+          "arpabet": "DH IH1 S"
+        },
+        {
+          "spelling": "in",
+          "input_token": "in",
+          "ipa": "ɪn",
+          "cmu_entry": "in",
+          "arpabet": "IH0 N"
+        },
+        {
+          "spelling": "a",
+          "input_token": "a",
+          "ipa": "ə",
+          "cmu_entry": "a",
+          "arpabet": "AH0"
+        },
+        {
+          "spelling": "smaller",
+          "input_token": "smaller",
+          "ipa": "ˈsmɔ.ləɹ",
+          "cmu_entry": "smaller",
+          "arpabet": "S M AO1 L ER0"
+        },
+        {
+          "spelling": "size",
+          "input_token": "size?",
+          "ipa": "saɪz",
+          "cmu_entry": "size",
+          "arpabet": "S AY1 Z"
+        }
+      ]
     },
     {
       "id": "transport-route",
@@ -92,8 +401,45 @@
       "korean": "이 버스가 시내로 가나요?",
       "usage_ko": "도시마다 downtown의 실제 범위가 다르므로 목적지는 다시 확인합니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Does",
+          "input_token": "Does",
+          "ipa": "dʌz",
+          "cmu_entry": "does",
+          "arpabet": "D AH1 Z"
+        },
+        {
+          "spelling": "this",
+          "input_token": "this",
+          "ipa": "ðɪs",
+          "cmu_entry": "this",
+          "arpabet": "DH IH1 S"
+        },
+        {
+          "spelling": "bus",
+          "input_token": "bus",
+          "ipa": "bʌs",
+          "cmu_entry": "bus",
+          "arpabet": "B AH1 S"
+        },
+        {
+          "spelling": "go",
+          "input_token": "go",
+          "ipa": "ɡoʊ",
+          "cmu_entry": "go",
+          "arpabet": "G OW1"
+        },
+        {
+          "spelling": "downtown",
+          "input_token": "downtown?",
+          "ipa": "ˈdaʊn.ˈtaʊn",
+          "cmu_entry": "downtown",
+          "arpabet": "D AW1 N T AW1 N"
+        }
+      ]
     },
     {
       "id": "help-request",
@@ -102,8 +448,56 @@
       "korean": "도와주실 수 있을까요?",
       "usage_ko": "도움을 요청한 뒤 필요한 상황을 구체적으로 설명합니다.",
       "authoring_status": "AI-proposed pilot phrase",
-      "pronunciation_review": "pending-independent-review",
-      "accent": "ga"
+      "pronunciation_review": "cmudict-lexical-source-checked",
+      "accent": "ga",
+      "words": [
+        {
+          "spelling": "Could",
+          "input_token": "Could",
+          "ipa": "kʊd",
+          "cmu_entry": "could",
+          "arpabet": "K UH1 D"
+        },
+        {
+          "spelling": "you",
+          "input_token": "you",
+          "ipa": "juː",
+          "cmu_entry": "you",
+          "arpabet": "Y UW1"
+        },
+        {
+          "spelling": "help",
+          "input_token": "help",
+          "ipa": "hɛlp",
+          "cmu_entry": "help",
+          "arpabet": "HH EH1 L P"
+        },
+        {
+          "spelling": "me",
+          "input_token": "me,",
+          "ipa": "miː",
+          "cmu_entry": "me",
+          "arpabet": "M IY1"
+        },
+        {
+          "spelling": "please",
+          "input_token": "please?",
+          "ipa": "pliːz",
+          "cmu_entry": "please",
+          "arpabet": "P L IY1 Z"
+        }
+      ]
     }
-  ]
+  ],
+  "source": {
+    "name": "Carnegie Mellon Pronouncing Dictionary",
+    "repository": "https://github.com/cmusphinx/cmudict",
+    "file": "cmudict.dict",
+    "blob_sha": "2c0411740cce3e2026a80b90b650d5f6a7258164",
+    "source_ref": "https://api.github.com/repos/cmusphinx/cmudict/git/blobs/2c0411740cce3e2026a80b90b650d5f6a7258164",
+    "license_file": "LICENSE-CMUDICT.txt",
+    "license_blob_sha": "81a0ae8ec00962d2ccce9f93c1dcb17d3cb57abb",
+    "checked_on": "2026-12-11",
+    "method": "Exact source ARPAbet entry retained for every word. Manually projected to HMBR GA Broad conventions: R→ɹ, ER0→əɹ, AH0→ə, stressed IY/UW→iː/uː, IY0→i. Length marks are HMBR transcription choices, not measured duration. Explicit multisyllable boundaries and stress marks are editorial, not CMU syllabification. Monosyllable stress is unspecified in IPA; source stress digits retained. Weak a/an selected in context. Alternative variants exist; no audio, sentence intonation or independent human review."
+  }
 }

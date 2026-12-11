@@ -50,3 +50,20 @@ test('unsupported language, excessive input, unknown dictionary words and rate l
   assert.equal((await call('/v1/convert',{text:'pɪk',mode:'ipa'})).status,200);
   assert.equal((await call('/v1/convert',{text:'pɪk',mode:'ipa'})).status,429);
 });
+
+test('curated phrase IDs yield source provenance, exact viewer fragment and validated options',async t=>{
+  const {call}=await fixture(t);
+  const list=await call('/v1/capabilities');
+  assert.equal(list.body.pilot_phrases.length,10);
+  for(const p of list.body.pilot_phrases){
+    const r=await call('/v1/convert',{text:p.id,mode:'pilot',accent:'ga'});
+    assert.equal(r.status,200,p.id);
+    assert.equal(r.body.viewer_fragment,'#pilot='+p.id);
+    assert.equal(r.body.review.all_lexical_source_checked,true);
+    assert.equal(r.body.review.sentence_prosody_verified,false);
+    assert.ok(r.body.records.every(w=>w.availability.visual_display==='available'));
+  }
+  assert.equal((await call('/v1/convert',{text:'nonexistent',mode:'pilot'})).body.error.code,'E-PILOT-ID');
+  assert.equal((await call('/v1/connected',{text:'kætʃ ɪt',mode:'ipa',options:{pauses:'bad'}})).body.error.code,'E-OPTIONS');
+  assert.equal((await call('/v1/convert',{text:'???',mode:'english'})).body.error.code,'E-TEXT');
+});
