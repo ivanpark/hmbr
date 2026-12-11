@@ -1,5 +1,5 @@
 import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=20261211-coda';
-import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
+import { composeConnectedDisplay } from './connected-composition.js?v=20261212';
 
 const el = (tag,text,cls) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const $ = id => document.getElementById(id);
@@ -38,19 +38,23 @@ export function connectedController() {
     }
     $('connected-empty').hidden=snapshot.candidates.length>0;
     $('connected-hmbr').replaceChildren();
+    const composition=composeConnectedDisplay(snapshot);
+    const fused=new Set(composition.transfers.map(t=>t.boundary));
+    let group=null;
     snapshot.records.forEach((r,i)=>{
+      if(!group){group=el('span',undefined,'connected-render-group');$('connected-hmbr').append(group);}
       const part=el('span',undefined,'connected-render-word');part.title=model.words[i].label;
       if((r.availability?.visual_display==='available' || r.serialization.status==='available') && renderRun){
         const display=el('span',undefined,'hmbr');
-        for(const b of proportionalDisplayBlocks(r.display.blocks)){
+        for(const b of composition.words[i].blocks){
           const block=el('span',undefined,'block');block.append(el('span','〔','bracket'));
           b.runs.forEach(run=>block.append(renderRun(run)));block.append(el('span','〕','bracket'));display.append(block);
         }
         part.append(display);
       }else part.append(el('span','자형 미결','artic-unresolved'));
       for(const note of snapshot.words[i].display_notes)part.append(el('small',note,'connected-reference'));
-      $('connected-hmbr').append(part);
-      if(i<snapshot.records.length-1){const mark=options.pauses.includes(i)?' | ':snapshot.joins.includes(i)?'‿':'·';$('connected-hmbr').append(el('span',mark,'connected-join'));}
+      group.append(part);
+      if(i<snapshot.records.length-1&&!fused.has(i)){const mark=options.pauses.includes(i)?' | ':snapshot.joins.includes(i)?'‿':'·';$('connected-hmbr').append(el('span',mark,'connected-join'));group=null;}
     });
     if(focus)document.getElementById(focus)?.focus({preventScroll:true});
   }
@@ -69,7 +73,7 @@ export function connectedController() {
     },
     export(){if(!snapshot)return null;return {version:snapshot.version,accent:snapshot.accent,options:structuredClone(options),
       original_ipa:snapshot.original_ipa,connected_ipa:snapshot.connected_ipa,applied:[...snapshot.applied],
-      joins:[...snapshot.joins],candidates:structuredClone(snapshot.candidates),records:structuredClone(snapshot.records),
+      composition:composeConnectedDisplay(snapshot),joins:[...snapshot.joins],candidates:structuredClone(snapshot.candidates),records:structuredClone(snapshot.records),
       surface_annotations:structuredClone(snapshot.surface_annotations),surface_records:structuredClone(snapshot.surface_records)};}
   };
 }

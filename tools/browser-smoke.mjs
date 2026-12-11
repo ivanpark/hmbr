@@ -53,10 +53,13 @@ try{
   await wait("Array.from(document.querySelectorAll('#connected-hmbr .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Connected independent /dʒ/ coda');
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=payment#pilot=payment-card'});
   await wait("document.querySelector('#connected-ipa')?.textContent.includes('kən‿aɪ') && document.querySelector('#connected-hmbr svg.ink-glyph')",'Recommended weak form and linking');
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('#connected-hmbr svg text')).some(n=>n.textContent==='나')"));
   await evaluate("document.querySelector('#cs-weak-0').click()");
   await wait("document.querySelector('#connected-ipa').textContent.includes('kæn‿aɪ')",'Weak form independently disabled');
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('#connected-hmbr svg text')).some(n=>n.textContent==='캐')"));
   await evaluate("document.querySelector('#cs-link-0').click()");
   await wait("document.querySelector('#connected-ipa').textContent.includes('kæn aɪ')",'Link independently disabled');
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('#connected-hmbr svg text')).some(n=>n.textContent==='캔')"));
   assert.ok(await evaluate("document.querySelector('#connected-original').textContent.includes('kæn aɪ')"));
   await evaluate("document.querySelector('#connected-apply').click()");
   await wait("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')",'Recommended forms restored');
