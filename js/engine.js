@@ -164,6 +164,7 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
           missingCodaPosition = true;
           warnings.push(issue('W-CODA-POSITION', `/${t.ipa}/의 Unicode 종성 위치형은 미배당입니다. 구조형과 독립 표시형은 보존합니다.`, { token_id: t.id, role, jamo_value: entry.id }));
           consume(role, [t], [entry.id], [null], `coda-${t.ipa}`, { display_fallback: { codepoint: entry.onset, role: 'coda', scale: 0.75 }, positional_status: 'unassigned' });
+          chunks.coda.pop(); // Remove consume()'s unavailable-codepoint placeholder.
           chunks.coda.push(chr(entry.onset));
           continue;
         }
