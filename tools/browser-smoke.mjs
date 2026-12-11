@@ -49,6 +49,15 @@ try{
     assert.ok(await evaluate("(()=>{const a=document.querySelector('#pilot-course-link'),b=document.querySelector('#lab-link'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.left && Math.abs(x.top-y.top)<1 && Math.abs(x.width-y.width)<1 && Math.abs(x.height-y.height)<1 && x.right<=y.left && y.right<=innerWidth && a.querySelector('small').textContent==='학습자용' && b.querySelector('small').textContent==='교육자용' && b.getAttribute('href')==='app.html'})()"));
   }
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  assert.ok(await evaluate("(()=>{const a=document.querySelector('#learner-guide-link'),b=document.querySelector('#understanding-link'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.left && Math.abs(x.top-y.top)<1 && Math.abs(x.width-y.width)<1 && Math.abs(x.height-y.height)<1 && a.getAttribute('href')==='guide.html' && b.getAttribute('href')==='review-brief-260916.html'})()"));
+  await evaluate("document.querySelector('#learner-guide-link').click()");
+  await wait("document.title==='훈민바름 길라잡이' && document.querySelector('#guide-start')?.getBoundingClientRect().width>0",'Learner guide is reachable');
+  await cmd('Page.navigate',{url:origin+'/index.html'});
+  await wait("document.querySelector('#understanding-link')?.getBoundingClientRect().width>0",'Homepage restored');
+  await evaluate("document.querySelector('#understanding-link').click()");
+  await wait("document.title==='훈민바름의 이해 · 훈민바름' && !!document.querySelector('#documents')",'Research understanding is reachable');
+  await cmd('Page.navigate',{url:origin+'/index.html'});
+  await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Homepage restored again');
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.querySelectorAll('#phrase-buttons button').length===10 && !!document.querySelector('#results svg.ink-glyph')",'Curated phrase optical rendering');
   await wait("Array.from(document.querySelectorAll('#results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Independent /dʒ/ coda at 75%');
