@@ -78,8 +78,10 @@ test('RP linking r requires spelling evidence; GA does not acquire a second r',(
 
 test('unresolved and IPA-only input cannot trigger guessed weak forms',()=>{
   const m=model([['catch','kætʃ'],['it','ɪt'],['up','ʌp']]);
-  assert.deepEqual(recommendedConnections(m),['link:1']);
+  // /tʃ/ is a single coda phoneme even though it has two IPA characters.
+  assert.deepEqual(recommendedConnections(m),['link:0','link:1']);
   assert.equal(evaluateConnected(m).records[0].serialization.status,'unavailable');
+  assert.equal(evaluateConnected(m,{},['link:0']).connected_ipa,'kætʃ‿ɪt ʌp');
   assert.equal(evaluateConnected(model([['','kæn'],['','pleɪ']])).candidates.some(c=>c.kind==='weak'),false);
   assert.deepEqual(evaluateConnected(model([])).applied,[]);
 });
