@@ -68,7 +68,7 @@ try{
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.querySelector('#pilot-form') && document.querySelector('#phrase').value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel').hidden",'Clean learner entry');
   assert.ok(await evaluate("document.querySelector('#pilot-form').firstElementChild.id==='phrase-label'"));
-  assert.equal(await evaluate("document.querySelector('#phrase').placeholder"),'예: I think, therefore I am.');
+  assert.equal(await evaluate("document.querySelector('#phrase').placeholder"),'예: I am, therefore I think.');
   for(const width of [320,390,1280]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
     assert.ok(await evaluate("(()=>{const [a,b]=document.querySelectorAll('.input-settings fieldset');const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.abs(x.top-y.top)<1 && x.right<=y.left && Math.abs(x.width-y.width)<1 && y.right<=innerWidth && [...document.querySelectorAll('.input-settings label')].every(l=>l.scrollWidth<=l.clientWidth+1)})()"));
@@ -81,7 +81,7 @@ try{
   await evaluate("document.querySelector('#pilot-form [name=mode][value=ipa]').click()");
   assert.ok(await evaluate("document.querySelector('#phrase-label').textContent.includes('국제음성기호') && document.querySelector('#phrase').placeholder==='예: /kæt/'"));
   await evaluate("document.querySelector('#pilot-form [name=mode][value=english]').click()");
-  assert.equal(await evaluate("document.querySelector('#phrase').placeholder"),'예: I think, therefore I am.');
+  assert.equal(await evaluate("document.querySelector('#phrase').placeholder"),'예: I am, therefore I think.');
   assert.equal(await evaluate("document.querySelector('#phrase-label').textContent"),'영어 단어, 표현 또는 문장을 입력하세요.');
 
 

@@ -25,7 +25,7 @@ function radio(name) {return form.querySelector('input[name="'+name+'"]:checked'
 function updateInputGuide(){
   const ipa=radio('mode')==='ipa';
   document.getElementById('phrase-label').textContent=ipa?'넓은 IPA(국제음성기호)를 입력하세요.':'영어 단어, 표현 또는 문장을 입력하세요.';
-  area.placeholder=ipa?'예: /kæt/':'예: I think, therefore I am.';
+  area.placeholder=ipa?'예: /kæt/':'예: I am, therefore I think.';
 }
 form.addEventListener('change',event=>{if(event.target.name==='mode')updateInputGuide();});
 function message(text,cls='') {results.replaceChildren(element('p',text,cls));}
