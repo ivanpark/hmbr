@@ -22,7 +22,7 @@ test('/t+s/ consumes two tokens once; /tʃ/ is a different phoneme',()=>{
  const ch=convertWord('kætʃ');assert.equal(ch.serialization.text,null);assert.equal(ch.canonicalModel.phonemeTokens.at(-1).ipa,'tʃ');
 });
 for(const c of ['θ','ð','ʒ','tʃ','dʒ'])test(`missing coda /${c}/ preserves structure; no complete text`,()=>{
- const r=convertWord('æ'+c);assert.equal(r.serialization.status,'unavailable');assert.equal(r.serialization.text,null);assert.equal(r.canonicalModel.phonemeTokens.at(-1).ipa,c);assert.ok(r.canonicalModel.blocks[0].coda.length);assert.ok(r.issues.some(e=>e.code==='E-POSITION'));validateModel(r.canonicalModel);
+ const r=convertWord('æ'+c);assert.equal(r.serialization.status,'unavailable');assert.equal(r.serialization.text,null);assert.equal(r.canonicalModel.phonemeTokens.at(-1).ipa,c);assert.ok(r.canonicalModel.blocks[0].coda.length);assert.equal(r.canonicalModel.status,'complete');assert.equal(r.issues.length,0);assert.ok(r.warnings.some(e=>e.code==='W-CODA-POSITION'));assert.equal(r.availability.structural,'complete');assert.equal(r.availability.visual_display,'available');validateModel(r.canonicalModel);
 });
 test('unresolved GA /ɝ/ is not replaced with a guessed vowel',()=>{
  const r=convertWord('nɝs',{accent:'ga'});assert.equal(r.source.ipa,'nɝs');assert.equal(r.normalized_ipa,null);assert.equal(r.serialization.text,null);assert.ok(r.canonicalModel.phonemeTokens.some(t=>t.ipa==='ɝ'));

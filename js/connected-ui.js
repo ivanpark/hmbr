@@ -1,5 +1,5 @@
-import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=20261012-t-variants';
-import { proportionalDisplayBlocks } from './display.js?v=20261012-haerye';
+import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=20261211-coda';
+import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 
 const el = (tag,text,cls) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const $ = id => document.getElementById(id);
@@ -40,7 +40,7 @@ export function connectedController() {
     $('connected-hmbr').replaceChildren();
     snapshot.records.forEach((r,i)=>{
       const part=el('span',undefined,'connected-render-word');part.title=model.words[i].label;
-      if(r.serialization.status==='available' && renderRun){
+      if((r.availability?.visual_display==='available' || r.serialization.status==='available') && renderRun){
         const display=el('span',undefined,'hmbr');
         for(const b of proportionalDisplayBlocks(r.display.blocks)){
           const block=el('span',undefined,'block');block.append(el('span','〔','bracket'));

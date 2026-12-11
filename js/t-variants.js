@@ -6,9 +6,9 @@ export const T_SOURCES = {
   deletion:'https://tfcs.baruch.cuny.edu/deletion/',
   unreleased:'https://corpus.eduhk.hk/english_pronunciation/index.php/3-2-acoustic-aspects-of-consonants/'
 };
-const vowel=/^[aeiouæɑɒɔəɛɜɪʊʌɐɚɝ]$/u;
+const vowel=/^[aeiouæɑɒɔəɛɜɪʊʌɐɚɝ]/u;
 const sonorant=/^[mnŋlɹ]$/u;
-const consonant=/^[pbtdkɡfvθðszhʃʒmnŋlɹjw]$/u;
+const consonant=/^(?:tʃ|dʒ|[pbtdkɡfvθðszhʃʒmnŋlɹjw])$/u;
 const withoutMarks=s=>s.replace(/[ˈˌ.ː]/gu,'');
 
 export function tVariants(model,{pace,emphasis,pauses}) {
@@ -23,11 +23,11 @@ export function tVariants(model,{pace,emphasis,pauses}) {
       if(offset<0)return;
       cursor=offset+token.ipa.length;
       if(token.ipa!=='t')return;
-      const left=withoutMarks(w.ipa.slice(0,offset)).at(-1)||'';
-      const tail=w.ipa.slice(offset+1),right=withoutMarks(tail)[0]||'';
+      const left=tokens[j-1]?.ipa||'';
+      const tail=w.ipa.slice(offset+1),right=tokens[j+1]?.ipa||'';
       const final=j===tokens.length-1;
       const next=model.words[i+1];
-      const nextSound=final && next?.usable && !pauses.has(i) ? withoutMarks(next.ipa)[0]||'' : right;
+      const nextSound=final && next?.usable && !pauses.has(i) ? model.records[i+1].canonicalModel.phonemeTokens[0]?.ipa||'' : right;
       const nextToken=tokens[j+1];
       const nextUnit=record.canonicalModel.mappingUnits.find(u=>u.token_ids.includes(nextToken?.id));
       const nextBlock=record.canonicalModel.blocks.find(b=>[...b.onset,...b.nucleus,...b.coda].some(ref=>ref[0]===nextUnit?.id));

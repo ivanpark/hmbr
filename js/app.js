@@ -1,10 +1,10 @@
-import { connectedController } from './connected-ui.js?v=20261012-t-variants';
-import { convertWord, convertPhrase } from './engine.js';
-import { proportionalDisplayBlocks } from './display.js?v=20261012-haerye';
+import { connectedController } from './connected-ui.js?v=20261211-coda';
+import { convertWord, convertPhrase } from './engine.js?v=20261211-coda';
+import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';
 import { lookup } from './dict.js?v=20261012-t-variants';
 import { VERSION } from './registry.js';
-import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261012-haerye';
+import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261211-coda';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const connected = connectedController();
@@ -27,10 +27,11 @@ function render(result, renderRun, speech = false) {
   bundle = result;
   const records = result.records;
   const ready = records.length > 0 && records.every(r => r.serialization.status === 'available');
+  const displayReady = records.length > 0 && records.every(r => r.availability?.visual_display === 'available' || r.serialization.status === 'available');
   const review = records.some(r => r.analysis.status !== 'mapped' || r.source.provenance.review_status === 'unreviewed');
   $('word-results').replaceChildren(); $('record-inspector').replaceChildren(); $('result-notes').replaceChildren(); $('result-notes').hidden = true;
   $('manual-copy').hidden = true;
-  $('result-state').textContent = !ready ? '미결 항목 있음' : review ? '검토 필요 · 시범 변환' : '시범 변환';
+  $('result-state').textContent = !displayReady ? '미결 항목 있음' : !ready ? '표시 가능 · 평문 직렬화 제한' : review ? '검토 필요 · 시범 변환' : '시범 변환';
   $('result-state').className = `state${!ready || review ? ' warning' : ''}`;
   const notes = new Set();
   for (const r of records) {
@@ -39,7 +40,7 @@ function render(result, renderRun, speech = false) {
     const provenance = r.source.provenance;
     label.append(el('span', provenance.kind === 'document-example' ? '문서 예시' : provenance.kind === 'dictionary-correction' ? '사전 · 개별 교정' : provenance.kind === 'supplied-dictionary' ? '사전 · 검수 전' : '직접 입력', 'source-chip'));
     article.append(label);
-    if (r.serialization.status === 'available') {
+    if (r.availability?.visual_display === 'available' || r.serialization.status === 'available') {
       const display = el('div', undefined, 'hmbr');
       display.setAttribute('aria-label', `${r.source.spelling || r.source.ipa}, ${r.canonicalModel.blocks.length}개 음절블록`);
       for (const b of proportionalDisplayBlocks(r.display.blocks)) {
@@ -69,9 +70,9 @@ function render(result, renderRun, speech = false) {
   renderArticulation(records);
   if(speech)connected.start(records,{accent:accent(),tokens:result.input_tokens || []},renderRun);
   for (const note of notes) addNote(note);
-  if (!ready) addNote('미결 단어가 포함되어 자모열 전체 복사를 제공하지 않습니다. 전체 기록에는 모든 단어의 상태가 함께 저장됩니다.');
+  if (!ready) addNote('NFD 정본 평문을 만들 수 없는 단어가 포함되어 전체 자모열 복사를 제공하지 않습니다. 화면 표시와 구조형의 상태는 전체 기록에서 따로 확인할 수 있습니다.');
   $('btn-copy').disabled = !ready; $('btn-json').disabled = false;
-  status(!ready ? '변환 가능한 항목과 미결 사유를 확인해 주세요.' : '변환했습니다.', !ready ? '' : 'ok');
+  status(!displayReady ? '변환 가능한 항목과 미결 사유를 확인해 주세요.' : !ready ? '화면 표시 완료 · NFD 평문 제한은 전체 기록을 확인해 주세요.' : '변환했습니다.', displayReady ? 'ok' : '');
 }
 function clearArticulation() {
   $('articulation-panel').hidden = true;
@@ -112,7 +113,8 @@ function renderArticulation(records) {
           const source = el('a', `제2본 ${card.note.page}쪽`, 'artic-source');
           source.href = `${ARTICULATION_SOURCE.path}#page=${card.note.page}`; item.append(source);
         } else item.append(el('p', '현재 해례본에 독립 조음 설명이 없는 입력입니다. 원문을 보존하며 미결 대응을 임의로 채우지 않습니다.', 'artic-source-note'));
-        if (card.unresolved) item.append(el('p', '현재 입력의 자리별 자형은 미배당·미결입니다.', 'artic-source-note'));
+        if (card.positional_unassigned) item.append(el('p', 'Unicode 종성 위치형은 미배당이나 기존 초성형 자모를 독립 종성 자형으로 표시합니다.', 'artic-source-note'));
+        else if (card.unresolved) item.append(el('p', '현재 입력의 자리별 자형은 미배당·미결입니다.', 'artic-source-note'));
         list.append(item);
       }
       word.append(list);
@@ -166,7 +168,7 @@ async function doConvert(event, speech = false) {
       result={schema_version:VERSION,source_input:input,input_tokens:found.entries.map(e=>e.input_token),records:found.entries.map(e=>convertWord(e.ipa,{accent:selectedAccent,spelling:e.spelling,provenance:e.provenance}))};
     } else result=convertPhrase(input,{accent:selectedAccent});
     if(id!==request)return;
-    const renderRun=result.records.some(r=>r.serialization.status==='available')
+    const renderRun=result.records.some(r=>r.availability?.visual_display==='available' || r.serialization.status==='available')
       ? await prepareOpticalRenderer() : null;
     if(id===request){
       render(result,renderRun,speech);

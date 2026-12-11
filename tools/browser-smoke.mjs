@@ -1,0 +1,60 @@
+import {createServer} from 'node:http';
+import {spawn} from 'node:child_process';
+import {mkdtemp,readFile,rm,stat} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve,extname,sep} from 'node:path';
+import assert from 'node:assert/strict';
+const root=resolve('dist'), mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const server=createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url,'http://localhost');
+    const file=resolve(root,'.'+decodeURIComponent(url.pathname));
+    if(file!==root&&!file.startsWith(root+sep))throw Error('outside root');
+    const data=await readFile(file);
+    res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'});res.end(data);
+  }catch{res.writeHead(404);res.end('Not found')}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const profile=await mkdtemp(join(tmpdir(),'hmbr-browser-'));
+const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking','--disable-extensions','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+const origin='http://127.0.0.1:'+server.address().port;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let log='',socket;chrome.stderr.on('data',d=>{log+=d.toString()});
+try{
+  let port;
+  // Chrome writes this file when a dynamically allocated DevTools port is ready.
+  // The stderr banner alone can be delayed or suppressed on headless CI hosts.
+  for(let i=0;i<300&&!port;i++){
+    const raw=await readFile(join(profile,'DevToolsActivePort'),'utf8').catch(()=>null);
+    if(raw){const n=Number(raw.split(/\r?\n/)[0]);if(Number.isInteger(n)&&n>0)port=n;}
+    if(!port){if(chrome.exitCode!==null)throw Error(log);await sleep(100)}
+  }
+  assert.ok(port,'Chrome DevTools port did not become ready: '+log);
+  const list=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+  const target=list.find(t=>t.type==='page');
+  assert.ok(target,'No browser page');
+  socket=new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
+  let seq=0;const pending=new Map(),errors=[];
+  socket.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text+' '+(m.params.exceptionDetails.exception?.description||''))});
+  const cmd=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
+  const evaluate=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
+  const wait=async(expression,label)=>{for(let i=0;i<120;i++){try{if(await evaluate(expression))return;}catch(e){if(!/context|navigat|target/i.test(String(e)))throw e;}await sleep(100)}throw Error(label+'; page: '+await evaluate('document.body?.innerText?.slice(0,1200)')+'; exceptions: '+errors.join('; '))};
+  await cmd('Runtime.enable');await cmd('Page.enable');
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await cmd('Page.navigate',{url:origin+'/pilot.html#pilot=airport-baggage'});
+  await wait("document.querySelectorAll('#phrase-buttons button').length===10 && !!document.querySelector('#results svg.ink-glyph')",'Curated phrase optical rendering');
+  await wait("Array.from(document.querySelectorAll('#results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Independent /dʒ/ coda at 75%');
+  assert.equal(await evaluate("document.fonts.check('1000px HMBR')"),true);
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('#results svg.ink-glyph')).every(s=>s.getAttribute('viewBox').split(' ').map(Number).every(Number.isFinite))"));
+  assert.ok(await evaluate("document.querySelector('#results').textContent.includes('CMU 사전 대조')"));
+  await cmd('Page.navigate',{url:origin+'/app.html'});
+  await wait("!!document.querySelector('[data-example=\"catch\"]') && !document.querySelector('#btn-convert').disabled",'Reference application startup');
+  await evaluate("document.querySelector('[data-example=\"catch\"]').click()");
+  await wait("Array.from(document.querySelectorAll('#word-results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅉ')",'catch coda display');
+  assert.equal(await evaluate("document.querySelector('#btn-copy').disabled"),true);
+  await evaluate("document.querySelector('#in-ipa').value='/kætʃ ɪt/';document.querySelector('#btn-connect').click()");
+  await wait("Array.from(document.querySelectorAll('#connected-hmbr .el-coda svg text')).some(n=>n.textContent==='ᅉ')",'Connected-speech coda display');
+  assert.deepEqual(errors,[]);
+  console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard and connected display');
+}finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}

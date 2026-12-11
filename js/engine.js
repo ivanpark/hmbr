@@ -1,6 +1,7 @@
 import { CONSONANTS, VOWELS, VERSION } from './registry.js';
 
 const chr = code => String.fromCodePoint(parseInt(code, 16));
+export const ENGINE_REVISION = 'hmbr-engine-2026-12-11-coda';
 export const codepoints = text => [...text].map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
 const issue = (code, message, extra = {}) => ({ code, message, ...extra });
 const ALIASES = { g: 'ɡ', r: 'ɹ', 'ʧ': 'tʃ', 'ʤ': 'dʒ', 't͡ʃ': 'tʃ', 'd͡ʒ': 'dʒ' };
@@ -135,6 +136,7 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
     const nucleusAt = raw.tokens.findIndex(t => t.kind === 'nucleus');
     const b = { id: `b${model.blocks.length + 1}`, stress: raw.stress === 'unknown' && hasStress ? 'none' : raw.stress, onset: [], nucleus: [], coda: [] };
     const chunks = { onset: [], nucleus: [], coda: [] }; const codes = [];
+    let missingCodaPosition = false;
     const consume = (role, ts, ids, cp, rule, extra) => {
       b[role].push(...add(ts, ids, cp, rule, extra));
       chunks[role].push(...cp.map(c => c ? chr(c) : '□'));
@@ -156,6 +158,17 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
       } else if (entry) {
         let cp = entry[role];
         if (t.ipa === 's' && role === 'onset') cp = raw.tokens[i + 1]?.kind === 'nucleus' && !['uː', 'ʊ'].includes(raw.tokens[i + 1].ipa) ? '110A' : '1109';
+        // Author decision (2026-12-11): five codas have assigned graphemic identities
+        // but no Unicode T positional form. Render independently with their L glyph.
+        // Do not insert L codepoints into the L+V+T* canonical serialisation.
+        if (!cp && role === 'coda' && ['θ','ð','ʒ','tʃ','dʒ'].includes(t.ipa)) {
+          missingCodaPosition = true;
+          warnings.push(issue('W-CODA-POSITION', `/${t.ipa}/의 Unicode 종성 위치형은 미배당입니다. 구조형과 독립 표시형은 보존합니다.`, { token_id: t.id, role, jamo_value: entry.id }));
+          consume(role, [t], [entry.id], [null], `coda-${t.ipa}`, { display_fallback: { codepoint: entry.onset, role: 'coda', scale: 0.75 }, positional_status: 'unassigned' });
+          chunks.coda.pop(); // Remove consume()'s unavailable-codepoint placeholder.
+          chunks.coda.push(chr(entry.onset));
+          continue;
+        }
         if (!cp) issues.push(issue('E-POSITION', `/${t.ipa}/의 ${role === 'coda' ? '종성' : '초성'} 부호가 미배당입니다.`, { token_id: t.id, role }));
         if (['j', 'w'].includes(t.ipa)) warnings.push(issue('W-GLIDE', `/${t.ipa}/는 기저값 명시형입니다. 모음과의 최종 결합형은 미결입니다.`));
         consume(role, [t], [entry.id], [cp], `${role}-${t.ipa}`, t.ipa === 's' ? { rule_status: 'trial' } : {});
@@ -165,23 +178,28 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
       }
     }
     b.ipa = raw.tokens.map(t => t.ipa).join('');
+    b.missingCodaPosition = missingCodaPosition;
     model.blocks.push(b); serializedBlocks.push(codes.map(chr).join(''));
     displays.push({ ...chunks, stress: b.stress, ipa: b.ipa });
   }
   if (!tokens.length) issues.push(issue('E-EMPTY', '분석할 음소가 없습니다.'));
   validateModel(model);
-  let canonical = serializedBlocks.join('');
-  if (!issues.length) parseCanonical(canonical);
-  if (issues.length) { model.status = 'unresolved'; canonical = null; }
+  const positionUnavailable = model.blocks.some(b => b.missingCodaPosition);
+  let canonical = positionUnavailable || issues.length ? null : serializedBlocks.join('');
+  if (canonical !== null && !issues.length) parseCanonical(canonical);
+  if (issues.length) model.status = 'unresolved';
+  // A valid structured record may be complete even without a canonical Unicode string.
+  for (const block of model.blocks) delete block.missingCodaPosition;
   const normalized = model.blocks.map(b => (b.stress === 'primary' ? 'ˈ' : b.stress === 'secondary' ? 'ˌ' : '') + b.ipa).join('.');
   return {
-    schema_version: VERSION, module_id: `en-${accent.toUpperCase()}`, registry_version: VERSION,
+    schema_version: VERSION, engine_revision: ENGINE_REVISION, module_id: `en-${accent.toUpperCase()}`, registry_version: VERSION,
     source: { spelling, ipa: sourceIPA, provenance },
     normalized_ipa: issues.some(e => ['E-IPA','E-VOWEL','E-NARROW','E-EMPTY'].includes(e.code)) ? null : normalized,
     normalization_rules,
     analysis: { syllabification: split.inferred ? 'inferred-maximal-onset-trial-v1' : model.blocks.length > 1 ? 'source-boundaries' : 'single-nucleus', status: issues.length ? 'unresolved' : split.inferred ? 'review-needed' : 'mapped' },
     canonicalModel: model,
     serialization: { profile: 'hmbr-broad-nfd-draft-2026-09-08', status: canonical === null ? 'unavailable' : 'available', text: canonical, codepoints: canonical === null ? [] : codepoints(canonical) },
+    availability: { structural: issues.length ? 'unresolved' : 'complete', canonical_serialization: canonical === null ? 'unavailable' : 'available', visual_display: issues.length ? 'partial' : 'available', connected_speech: issues.length ? 'unavailable' : 'eligible' },
     display: { profile: 'conjoining-jamo-v1', blocks: displays }, issues, warnings
   };
 }
@@ -193,5 +211,5 @@ export function convertPhrase(ipa, options = {}) {
   const words = body.split(/\s+/).filter(Boolean);
   if (!words.length) throw new Error('IPA를 입력해 주세요.');
   if (words.length > 100) throw new Error('한 번에 100단어까지 변환할 수 있습니다.');
-  return { schema_version: VERSION, source_input: ipa, records: words.map((word, i) => convertWord(word, { ...options, spelling: options.spellings?.[i] || '' })) };
+  return { schema_version: VERSION, engine_revision: ENGINE_REVISION, source_input: ipa, records: words.map((word, i) => convertWord(word, { ...options, spelling: options.spellings?.[i] || '' })) };
 }

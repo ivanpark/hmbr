@@ -35,3 +35,7 @@ GA 항목에는 이미 `ˌ`가 있으므로 이번 교정에서 바꾸지 않았
 
 1. 두 사전의 원 출처(파일명·판·내려받은 곳)와 라이선스를 확인해 이 표를 채운다. 확인되지 않으면 저장소에서 빼고 웹앱을 예시 전용으로 돌리는 것이 안전하다.
 2. GA 사전을 실제 GA 자료(예: CMU Pronouncing Dictionary 원본)로 교체하거나, 최소한 /ɒ/·어말 /ə/ 항목을 걸러 낸다.
+
+## 여행 영어 시범 자료 · 2026-12-11
+
+`pilot-tourist-en-20261211.json`은 CMU Pronouncing Dictionary 원문의 선택 ARPAbet과 HMBR GA Broad 전사를 나란히 기록한다. 자료 출처, 원문 blob SHA, 전사 방법 및 한계는 JSON에 보존한다. 재배포 라이선스는 [LICENSE-CMUDICT.txt](LICENSE-CMUDICT.txt). 문장 발화나 오디오를 확인한 것은 아니며 기존 사전의 조회 순서는 바꾸지 않는다. 별도의 명시적 예시 모드만 이 자료를 사용한다.

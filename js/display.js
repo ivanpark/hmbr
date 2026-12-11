@@ -9,7 +9,10 @@
 //  5. 2026-09-17 저자 결정: 뒤 모음에는 읽기용 무음 초성 ㅇ을 붙인다.
 //     같은 핵의 요소이며 새 음소·음절이 아니다. 부우ㅅㅌ = 부(100) 우(50) ㅅㅌ(75).
 
-const NO_COMPOSE_CODA = new Set(['ᆺ', 'ᆾ']);   // ᆺ /s/ · ᆾ /t+s/
+const NO_COMPOSE_CODA = new Set(['ᆺ', 'ᆾ']);
+// Five positional-unassigned codas are onset-form glyphs in the display layer only.
+// A displayed L glyph must never be absorbed into the preceding syllable core.
+const INDEPENDENT_CODA = new Set(['ᅅ','ᅂ','ᅆ','ᅉ','ᅈ']);   // ᆺ /s/ · ᆾ /t+s/
 
 const COMPAT = new Map([
   // 초성
@@ -40,7 +43,7 @@ export function linearDisplayRuns(block) {
   push(onset.slice(0, -1).map(loose).join(''), 'onset');
   let core = (onset.at(-1) ?? '') + (nucleus[0] ?? '');
   let codaStart = 0;
-  if (nucleus.length === 1 && coda.length && !NO_COMPOSE_CODA.has(coda[0]) && coda[0].length === 1) {
+  if (nucleus.length === 1 && coda.length && !NO_COMPOSE_CODA.has(coda[0]) && !INDEPENDENT_CODA.has(coda[0]) && coda[0].length === 1) {
     core += coda[0]; codaStart = 1;
   }
   // NFC는 현대 완성자 범위에서만 합성되며, 옛한글 자모는 셰이핑 단계에서 합성된다.
@@ -73,4 +76,4 @@ export function proportionalDisplayBlocks(blocks) {
   }));
 }
 
-export const DISPLAY_PROFILE = 'linear-trial-v8-vowel-carrier';
+export const DISPLAY_PROFILE = 'linear-trial-v9-independent-coda';
