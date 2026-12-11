@@ -184,7 +184,7 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
   validateModel(model);
   const positionUnavailable = model.blocks.some(b => b.missingCodaPosition);
   let canonical = positionUnavailable || issues.length ? null : serializedBlocks.join('');
-  if (canonical !== null) parseCanonical(canonical);
+  if (canonical !== null && !issues.length) parseCanonical(canonical);
   if (issues.length) model.status = 'unresolved';
   // A valid structured record may be complete even without a canonical Unicode string.
   for (const block of model.blocks) delete block.missingCodaPosition;
