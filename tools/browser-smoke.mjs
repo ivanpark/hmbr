@@ -49,7 +49,7 @@ try{
   assert.ok(await evaluate("Array.from(document.querySelectorAll('#results svg.ink-glyph')).every(s=>s.getAttribute('viewBox').split(' ').map(Number).every(Number.isFinite))"));
   assert.ok(await evaluate("document.querySelector('#results').textContent.includes('CMU 사전 대조')"));
   await cmd('Page.navigate',{url:origin+'/app.html'});
-  await wait("!!document.querySelector('[data-example=\"catch\"]') && !document.querySelector('#btn-convert').disabled",'Reference application startup');
+  await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
   await evaluate("document.querySelector('[data-example=\"catch\"]').click()");
   await wait("Array.from(document.querySelectorAll('#word-results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅉ')",'catch coda display');
   assert.equal(await evaluate("document.querySelector('#btn-copy').disabled"),true);
