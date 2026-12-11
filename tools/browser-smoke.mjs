@@ -48,6 +48,18 @@ try{
   assert.equal(await evaluate("document.fonts.check('1000px HMBR')"),true);
   assert.ok(await evaluate("Array.from(document.querySelectorAll('#results svg.ink-glyph')).every(s=>s.getAttribute('viewBox').split(' ').map(Number).every(Number.isFinite))"));
   assert.ok(await evaluate("document.querySelector('#results').textContent.includes('CMU 사전 대조')"));
+  await wait("!document.querySelector('#connected-panel').hidden && document.querySelector('#connected-hmbr svg.ink-glyph') && document.querySelector('#connected-ipa').textContent.includes('wɛɹ‿ɪz')",'Phrase-first connected optical rendering');
+  assert.ok(await evaluate("document.querySelector('#connected-panel').compareDocumentPosition(document.querySelector('#results')) & Node.DOCUMENT_POSITION_FOLLOWING"));
+  await wait("Array.from(document.querySelectorAll('#connected-hmbr .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Connected independent /dʒ/ coda');
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=payment#pilot=payment-card'});
+  await wait("document.querySelector('#connected-ipa')?.textContent.includes('kən‿aɪ') && document.querySelector('#connected-hmbr svg.ink-glyph')",'Recommended weak form and linking');
+  await evaluate("document.querySelector('#cs-weak-0').click()");
+  await wait("document.querySelector('#connected-ipa').textContent.includes('kæn‿aɪ')",'Weak form independently disabled');
+  await evaluate("document.querySelector('#cs-link-0').click()");
+  await wait("document.querySelector('#connected-ipa').textContent.includes('kæn aɪ')",'Link independently disabled');
+  assert.ok(await evaluate("document.querySelector('#connected-original').textContent.includes('kæn aɪ')"));
+  await evaluate("document.querySelector('#connected-apply').click()");
+  await wait("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')",'Recommended forms restored');
   await cmd('Page.navigate',{url:origin+'/app.html'});
   await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
   await evaluate("document.querySelector('[data-example=\"catch\"]').click()");

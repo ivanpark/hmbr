@@ -58,13 +58,14 @@ export function connectedController() {
   $('connected-apply').addEventListener('click',()=>{if(!model)return;selected=recommendedConnections(model,options);draw();});
   $('connected-reset').addEventListener('click',()=>{selected=[];draw();});
   return {
-    clear(){model=null;snapshot=null;selected=[];$('connected-panel').hidden=true;$('btn-connect').setAttribute('aria-expanded','false');},
-    start(records,settings,renderer){
+    clear(){model=null;snapshot=null;selected=[];$('connected-panel').hidden=true;$('btn-connect')?.setAttribute('aria-expanded','false');},
+    start(records,settings,renderer,{recommend=false}={}){
       this.clear();if(!records.length)return;
       model=createConnectedModel(records,settings);renderRun=renderer;
       options={pace:$('connected-pace').value,emphasis:[],pauses:model.words.flatMap((w,i)=>w.pause?[i]:[])};
       if(records.length===1&&!evaluateConnected(model,options).candidates.length){model=null;return;}
-      $('connected-panel').hidden=false;$('btn-connect').setAttribute('aria-expanded','true');draw();
+      if(recommend)selected=recommendedConnections(model,options);
+      $('connected-panel').hidden=false;$('btn-connect')?.setAttribute('aria-expanded','true');draw();
     },
     export(){if(!snapshot)return null;return {version:snapshot.version,accent:snapshot.accent,options:structuredClone(options),
       original_ipa:snapshot.original_ipa,connected_ipa:snapshot.connected_ipa,applied:[...snapshot.applied],

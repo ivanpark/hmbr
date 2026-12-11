@@ -3,6 +3,8 @@ import { lookup,loadJSON } from './dict.js';
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
+import { connectedController } from './connected-ui.js?v=20261212';
+const connected=connectedController();
 
 const form = document.getElementById('pilot-form');
 const area = document.getElementById('phrase');
@@ -20,16 +22,18 @@ function message(text,cls='') {results.replaceChildren(element('p',text,cls));}
 async function convert(event, pilotId=null) {
   event?.preventDefault();
   const id=++request;
+  connected.clear();
   const text=area.value.trim(),accent=radio('accent'),mode=radio('mode');
   if(!text&&!pilotId) {message('변환할 표현이나 IPA를 입력해 주세요.','problem');return;}
   message('변환 및 글꼴 측정 중…');
   try {
-    let records, missing=[], curated=null;
-    if(pilotId){curated=pilotPhrase(await library,pilotId);if(!curated)throw Error('알 수 없는 예시');records=curated.records;}
+    let records, missing=[], curated=null, tokens=[];
+    if(pilotId){curated=pilotPhrase(await library,pilotId);if(!curated)throw Error('알 수 없는 예시');records=curated.records;tokens=curated.inputTokens;}
     else if(mode==='ipa')records=convertPhrase(text,{accent}).records;
     else {
       const found=await lookup(text,accent);
       missing=found.missing;
+      tokens=found.entries.map(e=>e.input_token);
       records=found.entries.map(e=>convertWord(e.ipa,{accent,spelling:e.spelling,provenance:e.provenance}));
     }
     const renderRun=records.some(r=>r.availability?.visual_display==='available')
@@ -65,6 +69,12 @@ async function convert(event, pilotId=null) {
       content.append(card);
     }
     results.replaceChildren(content);
+    // Do not connect across missing dictionary words or present partial input as a whole phrase.
+    if(records.length>1&&!missing.length){
+      document.getElementById('pilot-connected-expression').textContent=curated?.phrase.english||text;
+      document.getElementById('pilot-connected-meaning').textContent=curated?.phrase.korean||'';
+      connected.start(records,{accent:curated?'ga':accent,tokens},renderRun,{recommend:true});
+    }
   }catch(error){if(id===request)message('변환 실패: '+error.message,'problem');}
 }
 form.addEventListener('submit',convert);
