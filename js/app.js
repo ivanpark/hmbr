@@ -39,7 +39,7 @@ function render(result, renderRun, speech = false) {
     const provenance = r.source.provenance;
     label.append(el('span', provenance.kind === 'document-example' ? '문서 예시' : provenance.kind === 'dictionary-correction' ? '사전 · 개별 교정' : provenance.kind === 'supplied-dictionary' ? '사전 · 검수 전' : '직접 입력', 'source-chip'));
     article.append(label);
-    if (r.serialization.status === 'available') {
+    if (r.availability?.visual_display === 'available' || r.serialization.status === 'available') {
       const display = el('div', undefined, 'hmbr');
       display.setAttribute('aria-label', `${r.source.spelling || r.source.ipa}, ${r.canonicalModel.blocks.length}개 음절블록`);
       for (const b of proportionalDisplayBlocks(r.display.blocks)) {
@@ -166,7 +166,7 @@ async function doConvert(event, speech = false) {
       result={schema_version:VERSION,source_input:input,input_tokens:found.entries.map(e=>e.input_token),records:found.entries.map(e=>convertWord(e.ipa,{accent:selectedAccent,spelling:e.spelling,provenance:e.provenance}))};
     } else result=convertPhrase(input,{accent:selectedAccent});
     if(id!==request)return;
-    const renderRun=result.records.some(r=>r.serialization.status==='available')
+    const renderRun=result.records.some(r=>r.availability?.visual_display==='available' || r.serialization.status==='available')
       ? await prepareOpticalRenderer() : null;
     if(id===request){
       render(result,renderRun,speech);
