@@ -68,6 +68,12 @@ try{
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.querySelectorAll('#phrase-buttons button').length===10 && !!document.querySelector('#results svg.ink-glyph')",'Curated phrase optical rendering');
   assert.ok(await evaluate("(()=>{const f=document.querySelector('#pilot-form');return f===document.querySelector('main > header').nextElementSibling && f.getBoundingClientRect().bottom<=document.querySelector('#connected-panel').getBoundingClientRect().top && f.getBoundingClientRect().bottom<=document.querySelector('#phrase-library').getBoundingClientRect().top})()"));
+  assert.equal(await evaluate("document.querySelector('#phrase-label').textContent"),'영어 단어, 표현 또는 문장을 입력하세요.');
+  await evaluate("document.querySelector('#pilot-form [name=mode][value=ipa]').click()");
+  assert.ok(await evaluate("document.querySelector('#phrase-label').textContent.includes('국제음성기호') && document.querySelector('#phrase').placeholder==='예: /kæt/'"));
+  await evaluate("document.querySelector('#pilot-form [name=mode][value=english]').click()");
+  assert.equal(await evaluate("document.querySelector('#phrase-label').textContent"),'영어 단어, 표현 또는 문장을 입력하세요.');
+
 
   await wait("Array.from(document.querySelectorAll('#results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Independent /dʒ/ coda at 75%');
   assert.equal(await evaluate("document.fonts.check('1000px HMBR')"),true);
