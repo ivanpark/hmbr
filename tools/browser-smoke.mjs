@@ -67,6 +67,8 @@ try{
   await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Homepage restored again');
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.querySelectorAll('#phrase-buttons button').length===10 && !!document.querySelector('#results svg.ink-glyph')",'Curated phrase optical rendering');
+  assert.ok(await evaluate("(()=>{const f=document.querySelector('#pilot-form');return f===document.querySelector('main > header').nextElementSibling && f.getBoundingClientRect().bottom<=document.querySelector('#connected-panel').getBoundingClientRect().top && f.getBoundingClientRect().bottom<=document.querySelector('#phrase-library').getBoundingClientRect().top})()"));
+
   await wait("Array.from(document.querySelectorAll('#results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Independent /dʒ/ coda at 75%');
   assert.equal(await evaluate("document.fonts.check('1000px HMBR')"),true);
   assert.ok(await evaluate("Array.from(document.querySelectorAll('#results svg.ink-glyph')).every(s=>s.getAttribute('viewBox').split(' ').map(Number).every(Number.isFinite))"));
