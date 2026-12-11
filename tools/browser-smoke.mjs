@@ -66,7 +66,7 @@ try{
   await cmd('Page.navigate',{url:origin+'/index.html'});
   await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Homepage restored again');
   await evaluate("document.querySelector('#pilot-course-link').click()");
-  await wait("document.querySelector('#pilot-form') && document.querySelector('#phrase').value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel').hidden",'Clean learner entry');
+  await wait("document.querySelector('#pilot-form') && document.querySelector('#phrase')?.value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel')?.hidden===true",'Clean learner entry');
   assert.ok(await evaluate("document.querySelector('#pilot-form').firstElementChild.id==='phrase-label'"));
   assert.equal(await evaluate("document.querySelector('#phrase').placeholder"),'예: I am, therefore I think.');
   for(const width of [320,390,1280]){
