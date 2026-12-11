@@ -22,9 +22,16 @@ const element = (name,text,className) => {
   return e;
 };
 function radio(name) {return form.querySelector('input[name="'+name+'"]:checked')?.value;}
+function updateInputGuide(){
+  const ipa=radio('mode')==='ipa';
+  document.getElementById('phrase-label').textContent=ipa?'넓은 IPA(국제음성기호)를 입력하세요.':'영어 단어, 표현 또는 문장을 입력하세요.';
+  area.placeholder=ipa?'예: /kæt/':'예: Where is the hotel?';
+}
+form.addEventListener('change',event=>{if(event.target.name==='mode')updateInputGuide();});
 function message(text,cls='') {results.replaceChildren(element('p',text,cls));}
 async function convert(event, pilotId=null) {
   event?.preventDefault();
+  updateInputGuide();
   const id=++request;
   connected.clear();
   prosody.clear();
