@@ -43,7 +43,12 @@ try{
   await cmd('Runtime.enable');await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/index.html'});
-  await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Visible homepage pilot course link');
+  await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0 && document.querySelector('#lab-link')?.getBoundingClientRect().width>0",'Both audience entrances visible');
+  for(const width of [390,320,1280]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
+    assert.ok(await evaluate("(()=>{const a=document.querySelector('#pilot-course-link'),b=document.querySelector('#lab-link'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.left && Math.abs(x.top-y.top)<1 && Math.abs(x.width-y.width)<1 && Math.abs(x.height-y.height)<1 && x.right<=y.left && y.right<=innerWidth && a.querySelector('small').textContent==='학습자용' && b.querySelector('small').textContent==='교육자용' && b.getAttribute('href')==='app.html'})()"));
+  }
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.querySelectorAll('#phrase-buttons button').length===10 && !!document.querySelector('#results svg.ink-glyph')",'Curated phrase optical rendering');
   await wait("Array.from(document.querySelectorAll('#results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Independent /dʒ/ coda at 75%');
