@@ -1,0 +1,109 @@
+{
+  "schema": "barumi-tourist-phrases-0.1",
+  "date": "2026-12-11",
+  "scope": "Hawaii / US English traveller scenarios",
+  "status": "content candidates; not 10 individually reviewed pronunciation records",
+  "dictionary_coverage": "all component words found in the current GA book-examples/corrections/unreviewed dictionary precedence, checked against GitHub source 2026-12-11; this does not validate the pronunciations",
+  "phrases": [
+    {
+      "id": "airport-baggage",
+      "scenario_ko": "공항·수하물",
+      "english": "Where is baggage claim?",
+      "korean": "수하물 찾는 곳이 어디인가요?",
+      "usage_ko": "미국 공항에서는 baggage claim이라는 표지가 일반적입니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "immigration-purpose",
+      "scenario_ko": "입국·여행 목적",
+      "english": "I'm here on vacation.",
+      "korean": "휴가차 왔습니다.",
+      "usage_ko": "입국심사에서 방문 목적을 간결하게 말할 때 사용합니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "hotel-reservation",
+      "scenario_ko": "호텔·예약",
+      "english": "I have a reservation.",
+      "korean": "예약했어요.",
+      "usage_ko": "체크인할 때 예약 사실을 먼저 알리는 표현입니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "hotel-early",
+      "scenario_ko": "호텔·체크인",
+      "english": "Could I check in early?",
+      "korean": "일찍 체크인할 수 있을까요?",
+      "usage_ko": "가능 여부를 공손하게 묻는 표현이며 보장된 서비스를 뜻하지 않습니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "restaurant-table",
+      "scenario_ko": "음식점·좌석",
+      "english": "Could we have a table, please?",
+      "korean": "자리 하나 부탁드려도 될까요?",
+      "usage_ko": "인원수는 이어서 별도로 설명할 수 있습니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "cafe-order",
+      "scenario_ko": "카페·주문",
+      "english": "Could I get an iced coffee, please?",
+      "korean": "아이스커피 한 잔 주시겠어요?",
+      "usage_ko": "미국식 회화에서 자연스러운 공손한 주문 표현입니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "payment-card",
+      "scenario_ko": "결제",
+      "english": "Can I pay by card?",
+      "korean": "카드로 결제할 수 있나요?",
+      "usage_ko": "상점이나 식당에서 결제 수단을 묻습니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "shopping-size",
+      "scenario_ko": "쇼핑·크기",
+      "english": "Do you have this in a smaller size?",
+      "korean": "이것보다 작은 사이즈가 있나요?",
+      "usage_ko": "보이는 물건을 가리킬 때 this가 자연스럽습니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "transport-route",
+      "scenario_ko": "교통·노선",
+      "english": "Does this bus go downtown?",
+      "korean": "이 버스가 시내로 가나요?",
+      "usage_ko": "도시마다 downtown의 실제 범위가 다르므로 목적지는 다시 확인합니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    },
+    {
+      "id": "help-request",
+      "scenario_ko": "도움 요청",
+      "english": "Could you help me, please?",
+      "korean": "도와주실 수 있을까요?",
+      "usage_ko": "도움을 요청한 뒤 필요한 상황을 구체적으로 설명합니다.",
+      "authoring_status": "AI-proposed pilot phrase",
+      "pronunciation_review": "pending-independent-review",
+      "accent": "ga"
+    }
+  ]
+}
