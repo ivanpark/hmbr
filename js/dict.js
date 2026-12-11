@@ -2,13 +2,6 @@ const cache = new Map();
 export async function loadJSON(relative) {
   if (!cache.has(relative)) {
     const url = new URL(relative, import.meta.url);
-    // The browser uses HTTP fetch; the internal Node API reads the same source
-    // files from disk, preserving the existing examples > corrections > dictionary order.
-    if (url.protocol === 'file:') {
-      const pending = import('node:fs/promises').then(fs => fs.readFile(url, 'utf8')).then(JSON.parse);
-      cache.set(relative, pending.catch(error => { cache.delete(relative); throw error; }));
-      return cache.get(relative);
-    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     cache.set(relative, fetch(url, {signal: controller.signal}).then(r => {
