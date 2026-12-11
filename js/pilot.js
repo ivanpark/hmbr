@@ -51,7 +51,7 @@ async function convert(event, pilotId=null) {
     for(const r of records){
       const card=element('article',undefined,'word-card');
       card.append(element('p',r.source.spelling||'IPA 직접 입력','word-title'));
-      if(r.source.spelling&&mode!=='ipa')card.append(audio.wordButton(r.source.spelling));
+      if(r.source.spelling&&mode!=='ipa'&&!missing.length)card.append(audio.wordButton(r.source.spelling));
       card.append(element('p','/'+r.source.ipa.replace(/^[/]|[/]$/g,'')+'/','ipa'));
       if(renderRun&&r.availability?.visual_display==='available'){
         const surface=element('div',undefined,'hmbr');
