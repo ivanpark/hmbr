@@ -2,26 +2,30 @@ import {createBrowserAudio,accentLocale} from './core.js?v=20261212-audio';
 const $=id=>document.getElementById(id);
 export function pilotAudio(){
   const panel=$('audio-panel'),voiceSelect=$('audio-voice'),rate=$('audio-rate'),play=$('audio-play'),stop=$('audio-stop'),status=$('audio-status');
+  const accentSelect=$('audio-accent');
   let accent='ga',text='',wordButtons=[];
+  const audioAccent=()=>accentSelect.value==='match'?accent:accentSelect.value;
+  const preferred=new Map();
   const messages={idle:'',starting:'재생 준비 중…',playing:'재생 중…',ended:'재생 완료',unavailable:'사용 가능한 음성이 없습니다.',error:'음성 재생에 실패했습니다. 기기의 영어 음성 설정을 확인해 주세요.'};
   const core=createBrowserAudio({onStatus:s=>{status.textContent=messages[s]||'';}});
   function refresh(){
-    const previous=voiceSelect.value,voices=core.voices(accent);
+    const selectedAccent=audioAccent(),previous=preferred.get(selectedAccent),voices=core.voices(selectedAccent);
+    $('audio-locale').textContent=(selectedAccent==='ga'?'미국 영어 (en-US)':'영국 영어 (en-GB)')+(selectedAccent!==accent?' · 훈민바름과 다른 발음 기준의 비교 음성입니다.':' · 훈민바름 발음 기준 참고 음성');
     voiceSelect.replaceChildren();
     for(const v of voices){const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+(v.localService?' · 기기 음성':' · 외부 음성');voiceSelect.append(o);}
     if(voices.some(v=>v.voiceURI===previous))voiceSelect.value=previous;
     if(!voices.length){const o=document.createElement('option');o.textContent='사용 가능한 음성 없음';o.value='';voiceSelect.append(o);}
     play.disabled=!text||!voices.length;voiceSelect.disabled=!voices.length;
     wordButtons.forEach(b=>b.disabled=!voices.length);
-    status.textContent=!core.available?'이 브라우저는 음성 합성을 지원하지 않습니다.':!voices.length?'기기에 '+accentLocale(accent)+' 음성이 없습니다. 다른 발음 기준을 자동으로 대신 사용하지 않습니다.':'';
+    status.textContent=!core.available?'이 브라우저는 음성 합성을 지원하지 않습니다.':!voices.length?'기기에 '+accentLocale(selectedAccent)+' 음성이 없습니다. 다른 발음 기준을 자동으로 대신 사용하지 않습니다.':'';
   }
-  const speak=value=>core.play({text:value,accent,voiceURI:voiceSelect.value,rate:Number(rate.value)});
+  const speak=value=>core.play({text:value,accent:audioAccent(),voiceURI:voiceSelect.value,rate:Number(rate.value)});
   play.addEventListener('click',()=>speak(text));stop.addEventListener('click',()=>core.stop());
-  voiceSelect.addEventListener('change',()=>core.stop());rate.addEventListener('change',()=>core.stop());
+  voiceSelect.addEventListener('change',()=>{preferred.set(audioAccent(),voiceSelect.value);core.stop();});accentSelect.addEventListener('change',()=>{core.stop();refresh();});rate.addEventListener('change',()=>core.stop());
   core.subscribe(refresh);window.addEventListener('pagehide',()=>core.stop());
   return {
     clear(){core.stop();text='';wordButtons=[];panel.hidden=true;},
-    setTarget(value,newAccent,host){text=value;accent=newAccent;$('audio-locale').textContent=accent==='ga'?'GA 참고 · 미국 영어 (en-US)':'RP 참고 · 영국 영어 (en-GB)';host.append(panel);panel.hidden=false;refresh();},
-    wordButton(word){const b=document.createElement('button');b.type='button';b.className='audio-word';b.textContent='낱말 듣기';b.setAttribute('aria-label',word+' 낱말 듣기');b.disabled=!core.voices(accent).length;b.addEventListener('click',()=>speak(word));wordButtons.push(b);return b;}
+    setTarget(value,newAccent,host){text=value;accent=newAccent;host.append(panel);panel.hidden=false;refresh();},
+    wordButton(word){const b=document.createElement('button');b.type='button';b.className='audio-word';b.textContent='낱말 듣기';b.setAttribute('aria-label',word+' 낱말 듣기');b.disabled=!core.voices(audioAccent()).length;b.addEventListener('click',()=>speak(word));wordButtons.push(b);return b;}
   };
 }
