@@ -1,76 +1,27 @@
-# 바르미 Master 4 — 2026-12-11 α implementation log
+# 훈민바름 · 2026-12-11 구현 개정 기록
 
-**Scope:** Development branch only. This is an implementation record, not a replacement for 훈민바름 제1–4본 and not a declaration that the Sunday pilot is deployed.
+## 범위 및 근거
+2026-10-12 공개 기준판(`9161a84f`)의 제1–4본 파일은 보존한다. 이번 개정은 2026-12-11 저자 결정에 따른 표시·구조·연음 처리와 실험용 내부 API 및 여행 영어 학습 예시를 다룬다. 책의 PDF/DOCX 개정과 실제 모바일·학습 효과 검증은 별도 과제다.
 
-## SOURCE AUDIT / CONTEXT AUDIT
+## 다섯 종성
+/θ ð ʒ tʃ dʒ/의 자모값은 이미 배당돼 있다. Unicode 종성 위치형만 미배당이다. 기존 초성형 ᅅ ᅂ ᅆ ᅉ ᅈ을 각각 독립 종성 자형으로 표시하며 기본 글자 크기의 75%를 적용한다. 기존 자모값과 구조적 위치는 보존한다. catch와 cats의 /tʃ/와 /t+s/를 구별한다.
 
-- Directly received: the original Castilia03 handover (§§1–11) and supplementary reconstruction (§§12–18), 2026-12-11.
-- Directly inspected on GitHub: `main` at `9161a84f99257ccfa9655ba3026153c13f7d1f1f`, source files `js/engine.js`, `registry.js`, `display.js`, `optical.js`, `connected.js`, `t-variants.js`, `dict.js`, `app.js`, existing tests, `package.json`, `tools/build.mjs`, `tools/check.mjs`, source-data registry and `README.md`.
-- Directly inspected textual documents: `docs/BOOK_STATUS_20261012.md`, `docs/CONNECTED_SPEECH.md`, and the introductory part of `docs/HMBR_Book4_Guhyeonbon_20261012.md`. The PDF/DOCX page layouts were **not** re-inspected for this change.
-- Prior-context retrieval: 2026-12-11 author decision concerning five codas; older Master 2 architecture distinguishes HMBR visual, Audio Core auditory and MetaVoc data layer.
-- External research: the Open WebUI OpenAPI Tool Servers documentation (2026-12-11 retrieval). Documentation support does not establish installed Bridge support or configuration.
-- **Not directly inspected:** Castilia01 filesystem, Open WebUI installation, Bridge container/network topology, learner accounts, phones, external tunnel, audio or full dictionaries' IPA correctness. Neither handover substitutes for live verification.
+정본 평문은 기존 L+V+T* NFD 규격을 유지하므로 이 다섯 종성이 포함되면 unavailable이다. 구조형 complete와 표시 available은 별개이며 새로운 정본 교환 규격을 확정하지 않는다. 연결 가능성은 구조형의 유효성에 근거하며 연결 부호는 재음절화와 동일하지 않다.
 
-## Author decision preserved
-
-For the five assigned phonemes `/θ ð ʒ tʃ dʒ/`, the author approved onset-form glyphs `ᅅ ᅂ ᅆ ᅉ ᅈ` as **independent coda display elements** at 75% base font size. Jamo identity and structural coda role remain unchanged. The distinction `/tʃ/` versus `/t+s/` remains intact; `캐ᅉ` and `캐ㅊ` are not interchangeable.
-
-**Implementation choice, not a new authored interchange standard:** existing L+V+T* canonical NFD serialization remains `unavailable` for words containing these five codas. The canonicalModel can nevertheless be `complete` and optical visual display `available`. No onset-form glyph is inserted into canonical plain text. A future versioned interchange serialization would need separate author approval.
-
-## Branch implementation
-
-- `js/engine.js`: independently tracks missing positional Unicode form; retains structural mapping and display fallback, does not mislabel these five as phoneme mapping failures.
-- `js/display.js`: excludes onset-form coda glyphs from composed cores; absolute 75% sizing.
-- `js/connected.js`: evaluates structurally valid input even when its NFD plain text is unavailable; uses affricate-aware boundary tokenization for /tʃ/ and /dʒ/. Connecting a consonant to a following vowel does not, by itself, imply re-syllabification.
-- `js/app.js`: renders structurally complete display forms even when NFD serialization is unavailable; NFD copy remains disabled for any record without a canonical string.
-- `api/server.mjs`, `api/start.mjs`, `api/lexicon.mjs`, `api/openapi.mjs`: deterministic Node service, source/provenance-aware filesystem dictionary adapter, bearer-token protected OpenAPI integration and bounded JSON requests.
-- `pilot.html`, `css/pilot.css`, `js/pilot.js`: separate, public-compatible browser display companion using the original optical SVG renderer and font, without learner account or chat access. URL fragment `#ipa=...` or `#text=...` may prefill a phrase; no API secret is stored in a web page.
-- Regression tests: engine codas, 75% display and affricate connected speech, plus API authentication and input handling.
-
-## Run and verify the internal API (after reviewing the branch)
-
-Requires Node.js 22 or newer. Never install an unreviewed pilot branch into the public learner instance.
+## 실행 및 내부 API (시범)
+Node.js 22 이상. `npm run check`, `npm test`, `npm run build`로 검증한다. 다음 명령은 개발 호스트에서만 실행한다.
 
 ```sh
-git fetch origin barumi-master4-pilot-20261211
-git switch --track origin/barumi-master4-pilot-20261211
-npm run check
-npm test
-npm run build
 export HMBR_API_TOKEN="$(openssl rand -hex 32)"
 node api/start.mjs
 ```
 
-The service listens on `127.0.0.1:8734` by default. Its `/health` endpoint does not require a token; `/openapi.json` and every `/v1/*` operation require a bearer token. Sample **from the same host**:
+기본 주소는 127.0.0.1:8734이다. /health 이외의 API 및 /openapi.json은 bearer token을 요구한다. 외부 인터넷으로 직접 포트를 노출하지 않는다. OpenAPI 도구 서버를 지원하는 별도의 교육 인터페이스와 연결할 수 있으나 실제 모델 호출 및 권한 분리는 배포 환경별 검증 사항이다.
 
-```sh
-curl -fsS http://127.0.0.1:8734/health
-curl -fsS -H "Authorization: Bearer $HMBR_API_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"mode":"ipa","accent":"ga","text":"kætʃ ɪt"}' \
-  http://127.0.0.1:8734/v1/connected
-```
+`POST /v1/convert`, `/v1/connected`, `/v1/render`는 영어 또는 IPA를 처리한다. /v1/render는 화면 조각과 비율을 반환하며 완성된 SVG/PNG를 생성하지 않는다. 정적 `pilot.html`은 기존 글꼴 및 optical.js를 사용해 브라우저에서 시각화한다.
 
-The endpoints are `GET /health`, `GET /openapi.json`, `GET /v1/capabilities`, `POST /v1/convert`, `POST /v1/connected` and `POST /v1/render`. `/v1/render` returns layout runs, **not a finished raster/SVG image**. The mobile viewer makes the optical drawing in the browser.
+## 자료와 한계
+일반 사전의 정확도·라이선스 문제는 `data/SOURCES.md`를 참조한다. 문장 억양·자연 발화·오디오·교육 효과를 검증한 것은 아니다. 기존 사전의 조회 우선순위는 그대로다.
 
-If The Bridge runs inside Docker, `localhost` refers to that container, not necessarily the host. The deployment must be checked. For an **unpublished internal container network only**, `HMBR_API_HOST=0.0.0.0` additionally requires `HMBR_INTERNAL_CONTAINER=YES`. No host port must be published to the Internet. This is an opt-in networking escape hatch, **not** a recommendation to expose the service publicly.
-
-## The Bridge connection (pending host validation)
-
-Open WebUI documentation describes **Settings → Integrations → OpenAPI Tool Server**, entering the backend-reachable URL, Bearer authentication and `openapi.json` specification. Exact controls in installed v0.14.0 must be checked. The spec exposes `convert_hmbr`, `connected_hmbr` and `render_hmbr_runs`; model tool-calling capability must be tested with an actual tool invocation, not inferred from a normal successful chat.
-
-Create a restricted **learner-facing instance or independently verified permissions** before any Cloudflare Tunnel or similar remote access. No learner should have an account or tool with access to private conversations, MetaFly, Samba, Gavi/ComfyUI, shell or admin settings. Turn on rate and cost limits, test separate learner accounts and verify revocation.
-
-The public HMBR viewer is not an authentication gateway and must not be mistaken for an isolated learner service.
-
-## Sunday acceptance blockers (not completed by repository changes)
-
-1. Real Castilia deployment, startup/restart and Bridge connectivity.
-2. Actual native function/tool-call test with API GPT.
-3. An authenticated HTTPS learner entrance and account isolation.
-4. At least ten individually reviewed travel expressions (source IPA + GA/RP choice); unreviewed dictionary records cannot be presented as verified.
-5. Actual iPhone and Android tests of optical glyph sizes and shapes, including five codas.
-6. Error, rate-limit, key protection and off-switch checks.
-7. Explicit author review before merging to the public main branch, plus separate Book III/II/IV revisions preserving the 2026-10-12 editions.
-
-**Governance:** No new canonical interchange format authorised. No private MP correspondence, study records or credential has been published. The repository's main branch and October 12 PDFs remain unchanged at the time of this record.
+## 개정 및 배포 상태
+공개 문서(2026-10-12)와 이번 구현 차이를 이 기록과 README에 표시한다. CI의 자동시험은 별도로 확인한다. 공개 정적 변환기 및 내부 API의 배포와 보안 인증은 서로 다른 일이며 실제 서비스 환경에서 검증해야 한다.

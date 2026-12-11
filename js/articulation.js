@@ -57,8 +57,8 @@ export function articulationCards(record) {
         const note = noteFor(key);
         cards.push({ unit_id: id, key, sounds, syllable: index + 1, position,
           glyphs: unit.codepoints.every(Boolean) && unit.codepoints.length
-            ? unit.codepoints.map(isolatedJamo) : [],
-          note, unresolved: !unit.codepoints.length || unit.codepoints.some(cp => !cp) });
+            ? unit.codepoints.map(isolatedJamo) : unit.display_fallback ? [isolatedJamo(unit.display_fallback.codepoint)] : [],
+          note, positional_unassigned: !!unit.display_fallback, unresolved: !unit.display_fallback && (!unit.codepoints.length || unit.codepoints.some(cp => !cp)) });
       }
     }
     // Unresolved nuclei/phones may have no allocated jamo elements. They still
