@@ -1,0 +1,39 @@
+const inputSchema = {
+  type:'object',
+  additionalProperties:false,
+  properties:{
+    text:{type:'string',minLength:1,maxLength:500,description:'English spelling or broad IPA. Never invent IPA or HMBR text.'},
+    language:{type:'string',enum:['en'],default:'en'},
+    accent:{type:'string',enum:['rp','ga'],default:'rp'},
+    mode:{type:'string',enum:['english','ipa'],default:'english'}
+  },
+  required:['text']
+};
+const response = {description:'Structured HMBR record with source, review, availability, display runs and warnings',
+  content:{'application/json':{schema:{type:'object'}}}};
+const post = (operationId,summary,description,schema)=>({
+  operationId,summary,description,
+  requestBody:{required:true,content:{'application/json':{schema}}},
+  responses:{'200':response,'422':{description:'Invalid or unsupported request'},'401':{description:'Invalid bearer token'}}
+});
+export const openapi = {
+  openapi:'3.1.0',
+  info:{title:'HMBR Internal Tool API',version:'0.1.0',description:'Deterministic HMBR Engine. Authoritative output comes only from the tool, never an LLM-generated jamo string. Broad IPA only. Rendering needs the HMBR optical client.'},
+  servers:[{url:'/'}],
+  components:{securitySchemes:{bearerAuth:{type:'http',scheme:'bearer'}}},
+  security:[{bearerAuth:[]}],
+  paths:{
+    '/v1/convert':{post:post('convert_hmbr','Convert English or IPA to structured HMBR','Return true engine-generated HMBR structure, canonical availability, provenance and optical display runs. Do not copy plain preview as final rendering.',inputSchema)},
+    '/v1/connected':{post:post('connected_hmbr','Inspect optional connected speech','Give candidate links separately from chosen links. Keep original records and phonetically narrow annotations separate.',{
+      ...inputSchema,properties:{...inputSchema.properties,
+        selection:{type:'array',items:{type:'string'},default:[],maxItems:100,description:'Explicit candidate IDs selected by learner. Empty by default.'},
+        options:{type:'object',additionalProperties:false,properties:{
+          pace:{type:'string',enum:['slow','normal','fast']},
+          emphasis:{type:'array',items:{type:'integer',minimum:0}},
+          pauses:{type:'array',items:{type:'integer',minimum:0}}
+        }}
+      }
+    })},
+    '/v1/render':{post:post('render_hmbr_runs','Prepare HMBR optical display runs','Produces display layout and scale metadata. It does NOT produce a raster or finished SVG image.',inputSchema)}
+  }
+};
