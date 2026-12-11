@@ -40,3 +40,12 @@ body{font-family:HMBR,serif}
 .site-header nav,.site-footer nav,.button,.text-link,.review-actions,.site-brand small{font-family:HMBRGothic,sans-serif}
 
 .ipa{font-family:'Doulos SIL',HMBR,serif;font-weight:400;font-style:normal;font-synthesis:none}
+
+/* Equal audience entrances, kept side by side at phone widths. */
+.hero-actions{display:flex;flex-direction:column;align-items:flex-start;gap:15px}
+.audience-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:480px}
+.audience-actions .audience-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0;min-height:96px;padding:16px 6px;text-align:center}
+.audience-button strong{font:500 clamp(21px,3.5vw,28px)/1.3 HMBR,serif;white-space:nowrap}
+.audience-button small{font-size:12px;line-height:1.5;color:#d4e3e8}
+.review-entry{font-size:13px;text-underline-offset:.25em;color:var(--muted)}
+@media(max-width:360px){.audience-actions{gap:8px}.audience-button strong{font-size:20px}}
