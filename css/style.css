@@ -83,3 +83,7 @@ button,.segmented{font-family:HMBR,serif}
 .conversion-actions .primary{width:auto;min-width:180px}.speech-connect:focus-visible{outline:3px solid #168db1;outline-offset:4px}
 
 .connected-render-group{display:inline-flex;align-items:center;gap:0;flex-wrap:wrap;max-width:100%;min-width:0}
+
+/* Shared browser audio panel, identical controls in Lab and Practice. */
+.audio-panel{margin:12px 0;padding:12px;border:1px solid #d6e0e5;border-radius:9px;background:#f7fafb}.audio-panel h3{margin:0 0 6px;font-size:16px}.audio-panel p{margin:6px 0}.audio-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.audio-controls button,.audio-word{font-size:14px;min-height:40px;padding:7px 12px}.audio-panel select{max-width:100%;font:inherit;border:1px solid #a8bdca;border-radius:5px;padding:5px}.audio-voice-label{display:block;margin-top:8px;font-size:14px}.audio-voice-label select{display:block;width:100%;margin-top:4px}.audio-word{background:#fff;color:#275f7f;border:1px solid #a8bdca;margin:6px 0}
+.audio-panel .meta{font-size:12px;color:#516b7e;line-height:1.6}.audio-controls button{background:#275f7f;color:#fff;border:1px solid #275f7f;border-radius:5px}.audio-word{border-radius:5px}.connected-render-group{display:inline-flex;align-items:center;gap:0;flex-wrap:wrap;max-width:100%;min-width:0}
