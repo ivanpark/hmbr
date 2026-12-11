@@ -42,7 +42,9 @@ try{
   const wait=async(expression,label)=>{for(let i=0;i<120;i++){try{if(await evaluate(expression))return;}catch(e){if(!/context|navigat|target/i.test(String(e)))throw e;}await sleep(100)}throw Error(label+'; page: '+await evaluate('document.body?.innerText?.slice(0,1200)')+'; exceptions: '+errors.join('; '))};
   await cmd('Runtime.enable');await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
-  await cmd('Page.navigate',{url:origin+'/pilot.html#pilot=airport-baggage'});
+  await cmd('Page.navigate',{url:origin+'/index.html'});
+  await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Visible homepage pilot course link');
+  await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.querySelectorAll('#phrase-buttons button').length===10 && !!document.querySelector('#results svg.ink-glyph')",'Curated phrase optical rendering');
   await wait("Array.from(document.querySelectorAll('#results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Independent /dʒ/ coda at 75%');
   assert.equal(await evaluate("document.fonts.check('1000px HMBR')"),true);
@@ -51,6 +53,7 @@ try{
   await wait("!document.querySelector('#connected-panel').hidden && document.querySelector('#connected-hmbr svg.ink-glyph') && document.querySelector('#connected-ipa').textContent.includes('wɛɹ‿ɪz')",'Phrase-first connected optical rendering');
   assert.ok(await evaluate("document.querySelector('#connected-panel').compareDocumentPosition(document.querySelector('#results')) & Node.DOCUMENT_POSITION_FOLLOWING"));
   await wait("Array.from(document.querySelectorAll('#connected-hmbr .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅈ')",'Connected independent /dʒ/ coda');
+  await wait("!document.querySelector('#prosody-overlay').hasAttribute('hidden') && document.querySelector('#prosody-overlay path') && document.querySelector('#prosody-label').textContent.includes('하강')",'WH pedagogical overlay');
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=payment#pilot=payment-card'});
   await wait("document.querySelector('#connected-ipa')?.textContent.includes('kən‿aɪ') && document.querySelector('#connected-hmbr svg.ink-glyph')",'Recommended weak form and linking');
   assert.ok(await evaluate("Array.from(document.querySelectorAll('#connected-hmbr svg text')).some(n=>n.textContent==='나')"));
@@ -64,6 +67,24 @@ try{
   await evaluate("document.querySelector('#connected-apply').click()");
   await wait("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')",'Recommended forms restored');
   assert.ok(await evaluate("!document.querySelector('#audio-panel').hidden && document.querySelector('#connected-audio-host #audio-play') && document.querySelectorAll('#results .audio-word').length===5"));
+  await wait("!document.querySelector('#prosody-overlay').hasAttribute('hidden') && document.querySelector('#prosody-overlay path') && document.querySelector('#prosody-label').textContent.includes('상승')",'Yes/no pedagogical overlay');
+  const originalGlyphs=await evaluate("document.querySelector('#connected-hmbr').innerHTML");
+  const firstContour=await evaluate("document.querySelector('#prosody-overlay path').getAttribute('d')");
+  await evaluate("document.querySelector('#prosody-pattern').value='fallrise';document.querySelector('#prosody-pattern').dispatchEvent(new Event('input'))");
+  await wait("document.querySelector('#prosody-label').textContent.includes('하강–상승')",'Fall-rise choice');
+  assert.notEqual(await evaluate("document.querySelector('#prosody-overlay path').getAttribute('d')"),firstContour);
+  await evaluate("document.querySelector('#prosody-opacity').value='25';document.querySelector('#prosody-opacity').dispatchEvent(new Event('input'))");
+  await wait("document.querySelector('#prosody-overlay path')?.getAttribute('opacity')==='0.25'",'Overlay opacity');
+  await evaluate("document.querySelector('#prosody-enabled').click()");
+  await wait("document.querySelector('#prosody-overlay').hasAttribute('hidden')",'Overlay disabled');
+  assert.equal(await evaluate("document.querySelector('#connected-hmbr').innerHTML"),originalGlyphs);
+  await evaluate("document.querySelector('#prosody-enabled').click()");
+  await wait("!document.querySelector('#prosody-overlay').hasAttribute('hidden')",'Overlay restored');
+  const beforeResize=await evaluate("document.querySelector('#prosody-overlay').getAttribute('viewBox')");
+  await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:844,deviceScaleFactor:2,mobile:true});
+  await wait("document.querySelector('#prosody-overlay').getAttribute('viewBox')!=="+JSON.stringify(beforeResize)+" && document.querySelector('#prosody-overlay path')",'Overlay responsive geometry');
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('#prosody-overlay path')).every(p=>!p.getAttribute('d').includes('NaN'))"));
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   assert.equal(await evaluate("document.querySelector('#audio-accent').value"),'match');
   // Mock the browser voice inventory for deterministic UI verification, not acoustic testing.
   await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-us',name:'Mock US',lang:'en-US',localService:true},{voiceURI:'mock-uk-f',name:'Mock UK Female',lang:'en-GB',localService:true},{voiceURI:'mock-uk-m',name:'Mock UK Male',lang:'en-GB',localService:false}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
@@ -83,6 +104,7 @@ try{
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=ipa#ipa=k%C3%A6t%CA%83&accent=ga'});
   await wait("!!document.querySelector('#results svg.ink-glyph')",'IPA optical display');
   assert.equal(await evaluate("document.querySelector('#audio-panel').hidden"),true);
+  assert.equal(await evaluate("document.querySelector('#prosody-controls').hidden"),true);
   await cmd('Page.navigate',{url:origin+'/app.html'});
   await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
   await evaluate("document.querySelector('[data-example=\"catch\"]').click()");

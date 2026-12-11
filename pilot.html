@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
   <title>훈민바름 · 모바일 발음 보기</title>
-  <link rel="stylesheet" href="./css/pilot.css?v=20261212-audio">
+  <link rel="stylesheet" href="./css/pilot.css?v=20261212-prosody">
 </head>
 <body>
 <main>
@@ -20,7 +20,13 @@
     <h2 id="pilot-connected-expression"></h2>
     <p id="pilot-connected-meaning"></p>
     <h3 id="connected-title">훈민바름 · 문장 전체</h3>
-    <div id="connected-hmbr" aria-live="polite"></div>
+    <div id="prosody-stage"><div id="connected-hmbr" aria-live="polite"></div><svg id="prosody-overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" hidden></svg></div>
+    <div id="prosody-controls" class="prosody-controls" hidden>
+      <div class="prosody-heading"><strong>억양 표시 · 시범</strong><label><input id="prosody-enabled" type="checkbox" checked> ON/OFF</label></div>
+      <div class="prosody-options"><label for="prosody-pattern">억양 <select id="prosody-pattern"><option value="auto">권장 예시</option><option value="fall">하강</option><option value="rise">상승</option><option value="fallrise">하강–상승</option><option value="risefall">상승–하강</option></select></label><label for="prosody-opacity">곡선 투명도 <input id="prosody-opacity" type="range" min="10" max="100" step="5" value="45"><output id="prosody-opacity-value" for="prosody-opacity">45%</output></label></div>
+      <p id="prosody-label" class="meta" role="status"></p>
+      <p class="meta">교육용 억양 시안 · 실제 TTS 음성의 분석 결과가 아닙니다. 문맥에 따라 달라지며 곡선의 가로 위치는 발화 시간이 아닙니다. <a href="https://dictionary.cambridge.org/grammar/british-grammar/intonation">억양 참고</a></p>
+    </div>
     <p id="connected-ipa" class="ipa" aria-live="polite"></p>
     <p id="connected-count" class="meta" role="status"></p>
     <div id="connected-audio-host"></div>
@@ -64,6 +70,6 @@
     <p>미검수 사전 발음은 별도 표시합니다. NFD 평문 unavailable은 구조형과 화면 표시의 실패를 뜻하지 않을 수 있습니다. 본 페이지는 API 연결이나 실제 음성의 발음 정확성을 검증하지 않습니다.</p>
   </footer>
 </main>
-<script type="module" src="./js/pilot.js?v=20261212-voices"></script>
+<script type="module" src="./js/pilot.js?v=20261212-prosody"></script>
 </body>
 </html>

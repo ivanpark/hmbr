@@ -5,7 +5,9 @@ import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
 import { connectedController } from './connected-ui.js?v=20261212-compose';
 import { pilotAudio } from './audio/pilot-audio.js?v=20261212-voices';
+import { prosodyController } from './prosody/overlay.js?v=20261212';
 const connected=connectedController();
+const prosody=prosodyController();
 const audio=pilotAudio();
 
 const form = document.getElementById('pilot-form');
@@ -25,6 +27,7 @@ async function convert(event, pilotId=null) {
   event?.preventDefault();
   const id=++request;
   connected.clear();
+  prosody.clear();
   audio.clear();
   // Keep the reusable panel outside the result subtree while it is replaced.
   document.querySelector('main').insertBefore(document.getElementById('audio-panel'),results);
@@ -80,6 +83,7 @@ async function convert(event, pilotId=null) {
       document.getElementById('pilot-connected-expression').textContent=curated?.phrase.english||text;
       document.getElementById('pilot-connected-meaning').textContent=curated?.phrase.korean||'';
       connected.start(records,{accent:curated?'ga':accent,tokens},renderRun,{recommend:true});
+      if(mode!=='ipa'&&records.every(r=>r.availability?.visual_display==='available'))prosody.start(curated?.phrase.english||text);
     }
     if(mode!=='ipa'&&!missing.length){
       const host=records.length>1?document.getElementById('connected-audio-host'):results;
