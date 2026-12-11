@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
   <title>훈민바름 · 모바일 발음 보기</title>
-  <link rel="stylesheet" href="./css/pilot.css">
+  <link rel="stylesheet" href="./css/pilot.css?v=20261212">
 </head>
 <body>
 <main>
@@ -15,6 +15,21 @@
     <h1>훈민바름으로 발음 보기</h1>
     <p>여행 영어 표현 또는 IPA를 실제 훈민바름 엔진으로 변환하고 옛한글 전용 글꼴과 획 기반 렌더러로 살펴봅니다.</p>
   </header>
+  <section id="connected-panel" class="connected-panel" aria-labelledby="connected-title" hidden>
+    <p class="eyebrow">CONNECTED SPEECH · 연결 발음</p>
+    <h2 id="pilot-connected-expression"></h2>
+    <p id="pilot-connected-meaning"></p>
+    <h3 id="connected-title">훈민바름 · 문장 전체</h3>
+    <div id="connected-hmbr" aria-live="polite"></div>
+    <p id="connected-ipa" class="ipa" aria-live="polite"></p>
+    <p id="connected-count" class="meta" role="status"></p>
+    <div class="connected-actions"><label for="connected-pace">말하기 <select id="connected-pace"><option value="slow">또박또박</option><option value="normal" selected>보통 회화</option><option value="fast">빠른 회화</option></select></label><button id="connected-apply" type="button">추천 적용</button><button id="connected-reset" type="button">모두 해제</button></div>
+    <p class="meta">‿ 연결 · | 쉼 · 가운데점은 단어 구분입니다. 추천은 선택지이며 실제 발화의 전사나 음성 재생은 아닙니다. 미결 자형은 원형 참조로 남습니다.</p>
+    <p id="connected-warning" class="footnote"></p>
+    <ol id="connected-candidates"></ol>
+    <p id="connected-empty">현재 조건에서 제안할 연결이 없습니다.</p>
+    <details><summary>원형 IPA · 강조와 쉼 설정</summary><p id="connected-original" class="ipa"></p><div id="connected-words"></div></details>
+  </section>
   <section id="phrase-library" aria-label="여행 영어 예시"><h2>여행 영어 · 사전 출처 대조</h2><p>영어 표현을 선택하면 CMU 사전에서 대조한 어휘 IPA를 사용합니다. 문장 억양은 검증하지 않았습니다.</p><div id="phrase-buttons"></div></section>
   <form id="pilot-form">
     <fieldset>
@@ -39,6 +54,6 @@
     <p>미검수 사전 발음은 별도 표시합니다. NFD 평문 unavailable은 구조형과 화면 표시의 실패를 뜻하지 않을 수 있습니다. 본 페이지는 API 연결이나 음성 재생을 검증하지 않습니다.</p>
   </footer>
 </main>
-<script type="module" src="./js/pilot.js?v=20261211"></script>
+<script type="module" src="./js/pilot.js?v=20261212"></script>
 </body>
 </html>

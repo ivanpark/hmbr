@@ -16,3 +16,26 @@ footer{margin-top:30px;padding:0 5px;font-size:12px;line-height:1.8;color:#65758
 @media(max-width:520px){form,#results{padding:16px}.hmbr .block{flex-wrap:wrap;white-space:normal}fieldset{gap:8px 14px}}
 
 #phrase-library{margin:18px 0}#phrase-library h2{font-size:19px}#phrase-library p{font-size:14px;color:#506675}#phrase-buttons{display:flex;flex-wrap:wrap;gap:8px}.phrase-button{background:#fff;color:#275f7f;border:1px solid #a8bdca;font-weight:500;font-size:14px;text-align:left;min-height:44px}
+
+/* Phrase-first practice view, sharing the existing connected-speech controller and optical renderer. */
+.connected-panel{border:1px solid #b5cbd6;background:#fff;border-radius:12px;padding:20px;margin:12px 0 20px}
+.connected-panel h2{font-size:23px;margin:0 0 6px}.connected-panel h3{font-size:17px;margin:20px 0 4px}
+#pilot-connected-meaning{margin:0;color:#506675}
+#connected-hmbr{display:flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%;padding:8px 0}
+.connected-render-word{display:inline-flex;flex-direction:column;max-width:100%}
+.connected-render-word .hmbr{font-size:clamp(30px,7vw,46px)}
+.connected-join{font:22px Doulos,serif;color:#28658a}
+.connected-reference,.artic-unresolved{font:13px/1.5 system-ui,sans-serif;color:#97513c}
+.connected-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.connected-actions select{font:inherit;padding:6px;border:1px solid #a8bdca;border-radius:5px;background:#fff}
+.connected-actions button{font-size:14px;min-height:42px}
+#connected-candidates{list-style:none;padding:0;margin:12px 0}
+.connection-card{padding:10px 12px;margin:8px 0;border:1px solid #d6e0e5;border-radius:8px}
+.connection-card.active{border-color:#8ab4c9;background:#f2f8fb}
+.connection-choice{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+.connection-choice input{width:18px;height:18px;flex:none}
+.connection-badge{font-size:12px;color:#506675;margin-left:8px}
+.connection-change{font-size:16px;margin:4px 0}.connection-reason{font-size:13px;margin:4px 0}
+.connected-panel details{font-size:14px;margin-top:10px}.connected-panel summary{cursor:pointer;font-weight:600}
+.connected-word{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+@media(max-width:520px){.connected-panel{padding:14px}.connected-actions button{padding:8px 12px}}
