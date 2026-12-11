@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
   <title>소리익히기 · 훈민바름</title>
-  <link rel="stylesheet" href="./css/pilot.css?v=20261212-clean-input">
+  <link rel="stylesheet" href="./css/pilot.css?v=20261212-side-settings">
 </head>
 <body>
 <main>
@@ -18,17 +18,19 @@
   </header>
   <form id="pilot-form">
     <label class="label" id="phrase-label" for="phrase">영어 단어, 표현 또는 문장을 입력하세요.</label>
-    <fieldset>
-      <legend>입력 방식</legend>
-      <label><input type="radio" name="mode" value="english" checked> 영어 표현</label>
-      <label><input type="radio" name="mode" value="ipa"> IPA 직접 입력</label>
-    </fieldset>
-    <fieldset>
-      <legend>발음 기준</legend>
-      <label><input type="radio" name="accent" value="ga" checked> GA · 미국식</label>
-      <label><input type="radio" name="accent" value="rp"> RP · 영국식</label>
-    </fieldset>
-    <textarea id="phrase" maxlength="500" rows="3" placeholder="예: Where is the hotel?"></textarea>
+    <div class="input-settings">
+      <fieldset>
+        <legend>입력 방식</legend>
+        <label><input type="radio" name="mode" value="english" checked> 영어 표현</label>
+        <label><input type="radio" name="mode" value="ipa"> IPA 직접 입력</label>
+      </fieldset>
+      <fieldset>
+        <legend>발음 기준</legend>
+        <label><input type="radio" name="accent" value="ga" checked> GA · 미국식</label>
+        <label><input type="radio" name="accent" value="rp"> RP · 영국식</label>
+      </fieldset>
+    </div>
+    <textarea id="phrase" maxlength="500" rows="3" placeholder="예: I am, therefore I think."></textarea>
     <button type="submit">훈민바름으로 보기</button>
   </form>
   <section id="connected-panel" class="connected-panel" aria-labelledby="connected-title" hidden>
@@ -70,6 +72,6 @@
     <p>미검수 사전 발음은 별도 표시합니다. NFD 평문 unavailable은 구조형과 화면 표시의 실패를 뜻하지 않을 수 있습니다. 본 페이지는 API 연결이나 실제 음성의 발음 정확성을 검증하지 않습니다.</p>
   </footer>
 </main>
-<script type="module" src="./js/pilot.js?v=20261212-clean-input"></script>
+<script type="module" src="./js/pilot.js?v=20261212-ga-audit"></script>
 </body>
 </html>
