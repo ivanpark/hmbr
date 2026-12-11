@@ -35,7 +35,7 @@ async function convert(event) {
     for(const r of records){
       const card=element('article',undefined,'word-card');
       card.append(element('p',r.source.spelling||'IPA 직접 입력','word-title'));
-      card.append(element('p','/'+r.source.ipa.replace(/^\\/|\\/\\$/g,'')+'/','ipa'));
+      card.append(element('p','/'+r.source.ipa.replace(/^[/]|[/]$/g,'')+'/','ipa'));
       if(renderRun&&r.availability?.visual_display==='available'){
         const surface=element('div',undefined,'hmbr');
         surface.setAttribute('aria-label',r.source.ipa+' 훈민바름 시각화');
