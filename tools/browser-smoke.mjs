@@ -66,8 +66,11 @@ try{
   await cmd('Page.navigate',{url:origin+'/index.html'});
   await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Homepage restored again');
   await evaluate("document.querySelector('#pilot-course-link').click()");
-  await wait("document.querySelectorAll('#phrase-buttons button').length===10 && !!document.querySelector('#results svg.ink-glyph')",'Curated phrase optical rendering');
-  assert.ok(await evaluate("(()=>{const f=document.querySelector('#pilot-form');return f===document.querySelector('main > header').nextElementSibling && f.getBoundingClientRect().bottom<=document.querySelector('#connected-panel').getBoundingClientRect().top && f.getBoundingClientRect().bottom<=document.querySelector('#phrase-library').getBoundingClientRect().top})()"));
+  await wait("document.querySelector('#pilot-form') && document.querySelector('#phrase').value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel').hidden",'Clean learner entry');
+  assert.ok(await evaluate("document.querySelector('#pilot-form').firstElementChild.id==='phrase-label'"));
+  await cmd('Page.navigate',{url:origin+'/pilot.html#pilot=airport-baggage'});
+  await wait("!!document.querySelector('#results svg.ink-glyph')",'Preserved explicit curated phrase optical rendering');
+  assert.ok(await evaluate("(()=>{const f=document.querySelector('#pilot-form');return f===document.querySelector('main > header').nextElementSibling && f.getBoundingClientRect().bottom<=document.querySelector('#connected-panel').getBoundingClientRect().top && !document.querySelector('#phrase-library')})()"));
   assert.equal(await evaluate("document.querySelector('#phrase-label').textContent"),'영어 단어, 표현 또는 문장을 입력하세요.');
   await evaluate("document.querySelector('#pilot-form [name=mode][value=ipa]').click()");
   assert.ok(await evaluate("document.querySelector('#phrase-label').textContent.includes('국제음성기호') && document.querySelector('#phrase').placeholder==='예: /kæt/'"));

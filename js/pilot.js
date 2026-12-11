@@ -105,10 +105,8 @@ const fromText=shared.get('text');
 const sharedAccent=shared.get('accent');
 const sharedPilot=shared.get('pilot');
 library.then(pack=>{
-  const buttons=document.getElementById('phrase-buttons');
-  for(const p of pack.phrases){const b=element('button',p.english,'phrase-button');b.type='button';b.addEventListener('click',()=>{area.value=p.english;form.querySelector('[name=accent][value=ga]').checked=true;form.querySelector('[name=mode][value=english]').checked=true;convert(null,p.id);});buttons.append(b);}
   if(sharedPilot){const p=pack.phrases.find(p=>p.id===sharedPilot);if(p){area.value=p.english;convert(null,p.id);}else message('알 수 없는 여행 예시','problem');}
-}).catch(()=>{document.getElementById('phrase-buttons').textContent='예시 자료를 불러오지 못했습니다.';});
+}).catch(()=>{if(sharedPilot)message('예시 자료를 불러오지 못했습니다.','problem');});
 if(!sharedPilot&&(fromIpa||fromText)){
   const choose=fromIpa?'ipa':'english';
   form.querySelector('input[name="mode"][value="'+choose+'"]').checked=true;

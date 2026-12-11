@@ -55,3 +55,5 @@ footer{margin-top:30px;padding:0 5px;font-size:12px;line-height:1.8;color:#65758
 .prosody-options select{font:inherit;padding:5px;border:1px solid #a8bdca;border-radius:5px;background:white}
 .prosody-options input[type=range]{width:110px;max-width:100%}
 .prosody-controls .meta{margin:5px 0}
+
+#pilot-form > #phrase-label{display:block;font-size:17px;line-height:1.5;margin:0 0 20px;word-break:keep-all}

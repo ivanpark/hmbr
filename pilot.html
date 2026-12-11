@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
   <title>소리익히기 · 훈민바름</title>
-  <link rel="stylesheet" href="./css/pilot.css?v=20261212-prosody">
+  <link rel="stylesheet" href="./css/pilot.css?v=20261212-clean-input">
 </head>
 <body>
 <main>
@@ -14,9 +14,10 @@
     <p class="meta"><a href="index.html">훈민바름 대문</a> · <a href="guide.html">훈민바름 길라잡이</a> · <a href="app.html">소리풀기</a></p>
     <p class="eyebrow">바르미 α · HMBR Practice</p>
     <h1>소리익히기</h1>
-    <p>여행 영어 표현 또는 IPA를 실제 훈민바름 엔진으로 변환하고 옛한글 전용 글꼴과 획 기반 렌더러로 살펴봅니다.</p>
+    <p>훈민바름으로 영어 소리를 보고, 듣고, 따라 말해 보세요.</p>
   </header>
   <form id="pilot-form">
+    <label class="label" id="phrase-label" for="phrase">영어 단어, 표현 또는 문장을 입력하세요.</label>
     <fieldset>
       <legend>입력 방식</legend>
       <label><input type="radio" name="mode" value="english" checked> 영어 표현</label>
@@ -27,7 +28,6 @@
       <label><input type="radio" name="accent" value="ga" checked> GA · 미국식</label>
       <label><input type="radio" name="accent" value="rp"> RP · 영국식</label>
     </fieldset>
-    <label class="label" id="phrase-label" for="phrase">영어 단어, 표현 또는 문장을 입력하세요.</label>
     <textarea id="phrase" maxlength="500" rows="3" placeholder="예: Where is the hotel?"></textarea>
     <button type="submit">훈민바름으로 보기</button>
   </form>
@@ -53,7 +53,6 @@
     <p id="connected-empty">현재 조건에서 제안할 연결이 없습니다.</p>
     <details><summary>원형 IPA · 강조와 쉼 설정</summary><p id="connected-original" class="ipa"></p><div id="connected-words"></div></details>
   </section>
-  <section id="phrase-library" aria-label="여행 영어 예시"><h2>여행 영어 · 사전 출처 대조</h2><p>영어 표현을 선택하면 CMU 사전에서 대조한 어휘 IPA를 사용합니다. 문장 억양은 검증하지 않았습니다.</p><div id="phrase-buttons"></div></section>
   <section id="audio-panel" class="audio-panel" aria-labelledby="audio-title" hidden>
     <h3 id="audio-title">소리듣기 · 참고 음성</h3>
     <p id="audio-locale" class="meta"></p>
@@ -71,6 +70,6 @@
     <p>미검수 사전 발음은 별도 표시합니다. NFD 평문 unavailable은 구조형과 화면 표시의 실패를 뜻하지 않을 수 있습니다. 본 페이지는 API 연결이나 실제 음성의 발음 정확성을 검증하지 않습니다.</p>
   </footer>
 </main>
-<script type="module" src="./js/pilot.js?v=20261212-input-guide"></script>
+<script type="module" src="./js/pilot.js?v=20261212-clean-input"></script>
 </body>
 </html>
