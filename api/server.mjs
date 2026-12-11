@@ -35,14 +35,15 @@ const visual = record => ({
 async function readBody(req, maxBytes) {
   if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json'))
     throw failure('E-CONTENT-TYPE', 'application/json is required');
-  let size = 0, body = '';
+  let size = 0; const chunks = [];
   for await (const chunk of req) {
     size += chunk.length;
     if (size > maxBytes) throw failure('E-INPUT-LIMIT', 'Request body too large');
-    body += chunk.toString('utf8');
+    chunks.push(chunk);
   }
   let value;
-  try { value = JSON.parse(body); } catch { throw failure('E-JSON', 'Invalid JSON body'); }
+  try { value = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  catch { throw failure('E-JSON', 'Invalid JSON body'); }
   if (!value || Array.isArray(value) || typeof value !== 'object')
     throw failure('E-JSON', 'Expected an object');
   return value;
