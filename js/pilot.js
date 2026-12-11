@@ -4,7 +4,7 @@ import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
 import { connectedController } from './connected-ui.js?v=20261212-compose';
-import { pilotAudio } from './audio/pilot-audio.js?v=20261212-audio';
+import { pilotAudio } from './audio/pilot-audio.js?v=20261212-voices';
 const connected=connectedController();
 const audio=pilotAudio();
 

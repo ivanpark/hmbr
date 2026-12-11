@@ -64,6 +64,19 @@ try{
   await evaluate("document.querySelector('#connected-apply').click()");
   await wait("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')",'Recommended forms restored');
   assert.ok(await evaluate("!document.querySelector('#audio-panel').hidden && document.querySelector('#connected-audio-host #audio-play') && document.querySelectorAll('#results .audio-word').length===5"));
+  assert.equal(await evaluate("document.querySelector('#audio-accent').value"),'match');
+  // Mock the browser voice inventory for deterministic UI verification, not acoustic testing.
+  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-us',name:'Mock US',lang:'en-US',localService:true},{voiceURI:'mock-uk-f',name:'Mock UK Female',lang:'en-GB',localService:true},{voiceURI:'mock-uk-m',name:'Mock UK Male',lang:'en-GB',localService:false}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
+  assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'mock-us');
+  const opticalBeforeVoice=await evaluate("document.querySelector('#connected-hmbr').innerHTML");
+  await evaluate("document.querySelector('#audio-accent').value='rp';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelectorAll('#audio-voice option').length"),2);
+  assert.ok(await evaluate("document.querySelector('#audio-locale').textContent.includes('다른 발음 기준')"));
+  await evaluate("document.querySelector('#audio-voice').value='mock-uk-m';document.querySelector('#audio-voice').dispatchEvent(new Event('change'));document.querySelector('#audio-accent').value='match';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'mock-us');
+  await evaluate("document.querySelector('#audio-accent').value='rp';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'mock-uk-m');
+  assert.equal(await evaluate("document.querySelector('#connected-hmbr').innerHTML"),opticalBeforeVoice);
   assert.equal(await evaluate("document.querySelector('#audio-rate').value"),'1');
   await evaluate("document.querySelector('#audio-rate').value='0.75';document.querySelector('#audio-rate').dispatchEvent(new Event('change'))");
   assert.ok(await evaluate("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')"));
