@@ -4,7 +4,9 @@ import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
 import { connectedController } from './connected-ui.js?v=20261212-compose';
+import { pilotAudio } from './audio/pilot-audio.js?v=20261212-audio';
 const connected=connectedController();
+const audio=pilotAudio();
 
 const form = document.getElementById('pilot-form');
 const area = document.getElementById('phrase');
@@ -23,6 +25,9 @@ async function convert(event, pilotId=null) {
   event?.preventDefault();
   const id=++request;
   connected.clear();
+  audio.clear();
+  // Keep the reusable panel outside the result subtree while it is replaced.
+  document.querySelector('main').insertBefore(document.getElementById('audio-panel'),results);
   const text=area.value.trim(),accent=radio('accent'),mode=radio('mode');
   if(!text&&!pilotId) {message('변환할 표현이나 IPA를 입력해 주세요.','problem');return;}
   message('변환 및 글꼴 측정 중…');
@@ -46,6 +51,7 @@ async function convert(event, pilotId=null) {
     for(const r of records){
       const card=element('article',undefined,'word-card');
       card.append(element('p',r.source.spelling||'IPA 직접 입력','word-title'));
+      if(r.source.spelling&&mode!=='ipa')card.append(audio.wordButton(r.source.spelling));
       card.append(element('p','/'+r.source.ipa.replace(/^[/]|[/]$/g,'')+'/','ipa'));
       if(renderRun&&r.availability?.visual_display==='available'){
         const surface=element('div',undefined,'hmbr');
@@ -74,6 +80,10 @@ async function convert(event, pilotId=null) {
       document.getElementById('pilot-connected-expression').textContent=curated?.phrase.english||text;
       document.getElementById('pilot-connected-meaning').textContent=curated?.phrase.korean||'';
       connected.start(records,{accent:curated?'ga':accent,tokens},renderRun,{recommend:true});
+    }
+    if(mode!=='ipa'&&!missing.length){
+      const host=records.length>1?document.getElementById('connected-audio-host'):results;
+      audio.setTarget(curated?.phrase.english||text,curated?'ga':accent,host);
     }
   }catch(error){if(id===request)message('변환 실패: '+error.message,'problem');}
 }
