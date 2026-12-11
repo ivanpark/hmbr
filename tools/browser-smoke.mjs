@@ -50,9 +50,9 @@ try{
   }
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   assert.ok(await evaluate("(()=>{const a=document.querySelector('#learner-guide-link'),b=document.querySelector('#understanding-link'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.left && Math.abs(x.top-y.top)<1 && Math.abs(x.width-y.width)<1 && Math.abs(x.height-y.height)<1 && a.getAttribute('href')==='guide.html' && b.getAttribute('href')==='review-brief-260916.html'})()"));
-  assert.ok(await evaluate("!document.querySelector('.statement') && !document.querySelector('.book-shelf') && !!document.querySelector('#more-link')"));
+  assert.ok(await evaluate("!document.querySelector('.statement') && !document.querySelector('.book-shelf') && !document.querySelector('.hero-specimen') && !!document.querySelector('#more-link') && document.querySelector('.hero-lead').textContent==='훈민바름은 세상 모든 말의 소리를 한글로 나타내려는 연구입니다.'"));
   await evaluate("document.querySelector('#more-link').click()");
-  await wait("document.title==='훈민바름 더 알아보기' && document.querySelectorAll('.book-card').length===4 && !!document.querySelector('#status') && !!document.querySelector('#principles')",'Research content relocated');
+  await wait("document.title==='훈민바름 더 알아보기' && document.querySelector('.specimen-card .word')?.textContent==='boost' && document.querySelectorAll('.book-card').length===4 && !!document.querySelector('#status') && !!document.querySelector('#principles')",'Research content relocated');
   await cmd('Page.navigate',{url:origin+'/index.html#books'});
   await wait("document.querySelector('#books a')?.getBoundingClientRect().width>0",'Old research fragment remains navigable');
   await cmd('Page.navigate',{url:origin+'/index.html'});

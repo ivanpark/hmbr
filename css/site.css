@@ -67,3 +67,15 @@ body{font-family:HMBR,serif}
 .more-heading h1{font:400 clamp(32px,5vw,56px)/1.3 HMBR,serif;margin:14px 0}
 .more-heading p:last-child{margin:0;color:var(--muted)}
 @media(max-width:650px){.home-page .hero{padding-bottom:24px}.home-more{padding-inline:18px;margin-bottom:28px}.home-footer{padding-block:20px}.more-heading{padding-block:40px 30px}}
+
+/* Single-column entrance; the specimen is now part of the research page. */
+.home-page .hero{display:block;text-align:center;max-width:980px;padding-top:clamp(45px,8vh,100px);padding-bottom:30px}
+.home-page .hero-copy{max-width:100%;margin:auto}
+.home-page .hero-lead{margin-inline:auto;max-width:100%;word-break:keep-all}
+.home-page .hero .hero-actions{align-items:center;margin-top:32px}
+.home-page .hero h1{font-size:clamp(32px,5.2vw,64px);word-break:keep-all}
+.research-specimen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:50px;padding-block:20px 50px}
+.research-specimen h2{font:400 clamp(28px,4vw,42px)/1.4 HMBR,serif}
+.research-specimen .hero-specimen{min-width:0}
+.research-specimen .hero-specimen:before{max-width:100%;aspect-ratio:1;height:auto}
+@media(max-width:650px){.home-page .hero{padding-top:42px}.home-page .hero h1{font-size:clamp(28px,6.8vw,39px)}.research-specimen{grid-template-columns:1fr;gap:12px}.research-specimen .hero-specimen{min-height:410px}}
