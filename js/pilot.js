@@ -1,11 +1,14 @@
 import { convertPhrase, convertWord } from './engine.js';
-import { lookup } from './dict.js';
+import { lookup,loadJSON } from './dict.js';
+import { pilotPhrase } from './pilot-lexicon.js';
 import { proportionalDisplayBlocks } from './display.js';
 import { prepareOpticalRenderer } from './optical.js';
 
 const form = document.getElementById('pilot-form');
 const area = document.getElementById('phrase');
 const results = document.getElementById('results');
+let request=0;
+const library=loadJSON('../data/pilot-tourist-en-20261211.json?v=20261211');
 const element = (name,text,className) => {
   const e=document.createElement(name);
   if(text!==undefined)e.textContent=text;
@@ -14,14 +17,16 @@ const element = (name,text,className) => {
 };
 function radio(name) {return form.querySelector('input[name="'+name+'"]:checked')?.value;}
 function message(text,cls='') {results.replaceChildren(element('p',text,cls));}
-async function convert(event) {
+async function convert(event, pilotId=null) {
   event?.preventDefault();
+  const id=++request;
   const text=area.value.trim(),accent=radio('accent'),mode=radio('mode');
-  if(!text) {message('변환할 표현이나 IPA를 입력해 주세요.','problem');return;}
+  if(!text&&!pilotId) {message('변환할 표현이나 IPA를 입력해 주세요.','problem');return;}
   message('변환 및 글꼴 측정 중…');
   try {
-    let records, missing=[];
-    if(mode==='ipa')records=convertPhrase(text,{accent}).records;
+    let records, missing=[], curated=null;
+    if(pilotId){curated=pilotPhrase(await library,pilotId);if(!curated)throw Error('알 수 없는 예시');records=curated.records;}
+    else if(mode==='ipa')records=convertPhrase(text,{accent}).records;
     else {
       const found=await lookup(text,accent);
       missing=found.missing;
@@ -29,7 +34,9 @@ async function convert(event) {
     }
     const renderRun=records.some(r=>r.availability?.visual_display==='available')
       ?await prepareOpticalRenderer():null;
+    if(id!==request)return;
     const content=document.createDocumentFragment();
+    if(curated){content.append(element('h2',curated.phrase.english),element('p',curated.phrase.korean),element('p',curated.phrase.usage_ko,'meta'));}
     if(missing.length)content.append(element('p','사전에 없는 낱말: '+missing.join(', ')+' — IPA를 직접 입력해 주세요.','problem'));
     if(!records.length){content.append(element('p','변환할 수 있는 낱말이 없습니다.'));results.replaceChildren(content);return;}
     for(const r of records){
@@ -51,21 +58,27 @@ async function convert(event) {
       const status=r.serialization.status==='available'?'NFD 정본 사용 가능':'NFD 정본 평문 unavailable';
       card.append(element('p',status,'meta'));
       const source=r.source.provenance||{};
-      const provenance=source.review_status==='document-example'?'제2·3본 예시값':source.review_status==='unreviewed'?'사전 · 검수 전':'직접 입력 · 발음 확인 별도';
+      const provenance=source.review_status==='cmudict-lexical-source-checked'?'CMU 사전 대조 · 어휘 IPA':source.review_status==='document-example'?'제2·3본 예시값':source.review_status==='unreviewed'?'사전 · 검수 전':'직접 입력 · 발음 확인 별도';
       card.append(element('p',provenance,'meta'));
       if(r.issues.length||r.warnings.length)
         card.append(element('p',[...r.issues,...r.warnings].map(x=>x.message).join(' '),'footnote'));
       content.append(card);
     }
     results.replaceChildren(content);
-  }catch(error){message('변환 실패: '+error.message,'problem');}
+  }catch(error){if(id===request)message('변환 실패: '+error.message,'problem');}
 }
 form.addEventListener('submit',convert);
 const shared=new URLSearchParams(location.hash.slice(1));
 const fromIpa=shared.get('ipa');
 const fromText=shared.get('text');
 const sharedAccent=shared.get('accent');
-if(fromIpa||fromText){
+const sharedPilot=shared.get('pilot');
+library.then(pack=>{
+  const buttons=document.getElementById('phrase-buttons');
+  for(const p of pack.phrases){const b=element('button',p.english,'phrase-button');b.type='button';b.addEventListener('click',()=>{area.value=p.english;form.querySelector('[name=accent][value=ga]').checked=true;form.querySelector('[name=mode][value=english]').checked=true;convert(null,p.id);});buttons.append(b);}
+  if(sharedPilot){const p=pack.phrases.find(p=>p.id===sharedPilot);if(p){area.value=p.english;convert(null,p.id);}else message('알 수 없는 여행 예시','problem');}
+}).catch(()=>{document.getElementById('phrase-buttons').textContent='예시 자료를 불러오지 못했습니다.';});
+if(!sharedPilot&&(fromIpa||fromText)){
   const choose=fromIpa?'ipa':'english';
   form.querySelector('input[name="mode"][value="'+choose+'"]').checked=true;
   if(['rp','ga'].includes(sharedAccent))

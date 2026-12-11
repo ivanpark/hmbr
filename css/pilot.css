@@ -14,3 +14,5 @@ button{border:0;border-radius:8px;min-height:48px;padding:9px 16px;background:#2
 .hmbr .ink-glyph{display:block;flex:none;overflow:visible}.hmbr .bracket{font-size:.5em;color:#657a8b;line-height:1.3}
 footer{margin-top:30px;padding:0 5px;font-size:12px;line-height:1.8;color:#657580}
 @media(max-width:520px){form,#results{padding:16px}.hmbr .block{flex-wrap:wrap;white-space:normal}fieldset{gap:8px 14px}}
+
+#phrase-library{margin:18px 0}#phrase-library h2{font-size:19px}#phrase-library p{font-size:14px;color:#506675}#phrase-buttons{display:flex;flex-wrap:wrap;gap:8px}.phrase-button{background:#fff;color:#275f7f;border:1px solid #a8bdca;font-weight:500;font-size:14px;text-align:left;min-height:44px}

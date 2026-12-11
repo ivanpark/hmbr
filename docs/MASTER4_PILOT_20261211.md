@@ -18,10 +18,10 @@ node api/start.mjs
 
 기본 주소는 127.0.0.1:8734이다. /health 이외의 API 및 /openapi.json은 bearer token을 요구한다. 외부 인터넷으로 직접 포트를 노출하지 않는다. OpenAPI 도구 서버를 지원하는 별도의 교육 인터페이스와 연결할 수 있으나 실제 모델 호출 및 권한 분리는 배포 환경별 검증 사항이다.
 
-`POST /v1/convert`, `/v1/connected`, `/v1/render`는 영어 또는 IPA를 처리한다. /v1/render는 화면 조각과 비율을 반환하며 완성된 SVG/PNG를 생성하지 않는다. 정적 `pilot.html`은 기존 글꼴 및 optical.js를 사용해 브라우저에서 시각화한다.
+`POST /v1/convert`, `/v1/connected`, `/v1/render`는 영어, IPA 또는 명시적으로 선택한 GA 예시 ID(`mode: "pilot"`)를 처리한다. `GET /v1/capabilities`에 예시 ID가 제공된다. /v1/render는 화면 조각과 비율을 반환하며 완성된 SVG/PNG를 생성하지 않는다. 정적 `pilot.html`은 기존 글꼴 및 optical.js를 사용해 브라우저에서 시각화한다. API가 반환하는 `viewer_fragment`를 같은 버전의 모바일 보기 주소에 붙이면 원래 어휘형을 다시 시각화할 수 있다. `#pilot=<id>`는 동일한 예시 자료를 사용한다. 연결 발음의 실제 화면이나 음성을 반환하는 것은 아니다.
 
 ## 자료와 한계
-일반 사전의 정확도·라이선스 문제는 `data/SOURCES.md`를 참조한다. 문장 억양·자연 발화·오디오·교육 효과를 검증한 것은 아니다. 기존 사전의 조회 우선순위는 그대로다.
+`data/pilot-tourist-en-20261211.json`은 CMUdict 원문 ARPAbet 및 해당 HMBR GA Broad 전사, 출처 blob SHA, 전사 방법과 검수 범위를 함께 기록한다. 원문 자료 라이선스는 `data/LICENSE-CMUDICT.txt`에 보존한다. 일반 사전의 정확도·라이선스 문제는 `data/SOURCES.md`를 참조한다. 문장 억양·자연 발화·오디오·교육 효과를 검증한 것은 아니다. 기존 사전의 조회 우선순위는 그대로다.
 
 ## 개정 및 배포 상태
 공개 문서(2026-10-12)와 이번 구현 차이를 이 기록과 README에 표시한다. CI의 자동시험은 별도로 확인한다. 공개 정적 변환기 및 내부 API의 배포와 보안 인증은 서로 다른 일이며 실제 서비스 환경에서 검증해야 한다.

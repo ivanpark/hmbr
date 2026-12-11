@@ -1,10 +1,10 @@
-import { connectedController } from './connected-ui.js?v=20261012-t-variants';
-import { convertWord, convertPhrase } from './engine.js';
-import { proportionalDisplayBlocks } from './display.js?v=20261012-haerye';
+import { connectedController } from './connected-ui.js?v=20261211-coda';
+import { convertWord, convertPhrase } from './engine.js?v=20261211-coda';
+import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';
 import { lookup } from './dict.js?v=20261012-t-variants';
 import { VERSION } from './registry.js';
-import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261012-haerye';
+import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261211-coda';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const connected = connectedController();

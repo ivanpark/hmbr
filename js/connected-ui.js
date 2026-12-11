@@ -1,5 +1,5 @@
-import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=20261012-t-variants';
-import { proportionalDisplayBlocks } from './display.js?v=20261012-haerye';
+import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=20261211-coda';
+import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 
 const el = (tag,text,cls) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const $ = id => document.getElementById(id);

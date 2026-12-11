@@ -1,5 +1,5 @@
-import { convertWord } from './engine.js';
-import { tVariants, resolveTChoices } from './t-variants.js?v=20261012-t-variants';
+import { convertWord } from './engine.js?v=20261211-coda';
+import { tVariants, resolveTChoices } from './t-variants.js?v=20261211-coda';
 
 export const CONNECTED_VERSION = 'connected-speech-t-variants-20261012';
 export const CONNECTED_SOURCES = {
