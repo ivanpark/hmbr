@@ -16,6 +16,21 @@
     <h1>소리익히기</h1>
     <p>여행 영어 표현 또는 IPA를 실제 훈민바름 엔진으로 변환하고 옛한글 전용 글꼴과 획 기반 렌더러로 살펴봅니다.</p>
   </header>
+  <form id="pilot-form">
+    <fieldset>
+      <legend>입력 방식</legend>
+      <label><input type="radio" name="mode" value="english" checked> 영어 표현</label>
+      <label><input type="radio" name="mode" value="ipa"> IPA 직접 입력</label>
+    </fieldset>
+    <fieldset>
+      <legend>발음 기준</legend>
+      <label><input type="radio" name="accent" value="ga" checked> GA · 미국식</label>
+      <label><input type="radio" name="accent" value="rp"> RP · 영국식</label>
+    </fieldset>
+    <label class="label" for="phrase">표현 또는 넓은 IPA (Broad)</label>
+    <textarea id="phrase" maxlength="500" rows="3" placeholder="Where is the hotel?"></textarea>
+    <button type="submit">훈민바름으로 보기</button>
+  </form>
   <section id="connected-panel" class="connected-panel" aria-labelledby="connected-title" hidden>
     <p class="eyebrow">CONNECTED SPEECH · 연결 발음</p>
     <h2 id="pilot-connected-expression"></h2>
@@ -39,21 +54,6 @@
     <details><summary>원형 IPA · 강조와 쉼 설정</summary><p id="connected-original" class="ipa"></p><div id="connected-words"></div></details>
   </section>
   <section id="phrase-library" aria-label="여행 영어 예시"><h2>여행 영어 · 사전 출처 대조</h2><p>영어 표현을 선택하면 CMU 사전에서 대조한 어휘 IPA를 사용합니다. 문장 억양은 검증하지 않았습니다.</p><div id="phrase-buttons"></div></section>
-  <form id="pilot-form">
-    <fieldset>
-      <legend>입력 방식</legend>
-      <label><input type="radio" name="mode" value="english" checked> 영어 표현</label>
-      <label><input type="radio" name="mode" value="ipa"> IPA 직접 입력</label>
-    </fieldset>
-    <fieldset>
-      <legend>발음 기준</legend>
-      <label><input type="radio" name="accent" value="ga" checked> GA · 미국식</label>
-      <label><input type="radio" name="accent" value="rp"> RP · 영국식</label>
-    </fieldset>
-    <label class="label" for="phrase">표현 또는 넓은 IPA (Broad)</label>
-    <textarea id="phrase" maxlength="500" rows="3" placeholder="Where is the hotel?"></textarea>
-    <button type="submit">훈민바름으로 보기</button>
-  </form>
   <section id="audio-panel" class="audio-panel" aria-labelledby="audio-title" hidden>
     <h3 id="audio-title">소리듣기 · 참고 음성</h3>
     <p id="audio-locale" class="meta"></p>
