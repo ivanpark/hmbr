@@ -2,12 +2,11 @@ import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { VERSION } from '../js/registry.js';
 import { convertPhrase, convertWord } from '../js/engine.js';
-import { lookup } from '../js/dict.js';
+import { lookupLocal } from './lexicon.mjs';
 import { proportionalDisplayBlocks, linearDisplay, DISPLAY_PROFILE } from '../js/display.js';
 import { createConnectedModel, evaluateConnected, recommendedConnections } from '../js/connected.js';
 
 const API_VERSION = 'barumi-alpha-api-0.1.0';
-const limits = new Map();
 const send = (res, status, data) => {
   const body = JSON.stringify(data);
   res.writeHead(status, {
@@ -65,7 +64,7 @@ async function convertInput(input) {
   let records, inputTokens = [];
   if (mode === 'ipa') records = convertPhrase(text, {accent}).records;
   else {
-    const found = await lookup(text, accent);
+    const found = await lookupLocal(text, accent);
     if (found.missing.length) throw failure('E-LOOKUP', 'Some words are missing from the pronunciation sources', {missing:found.missing});
     records = found.entries.map(e => convertWord(e.ipa, {accent, spelling:e.spelling, provenance:e.provenance}));
     inputTokens = found.entries.map(e => e.input_token);
@@ -84,6 +83,7 @@ function result(input, conversion, includeDisplay = true) {
   };
 }
 export function createHmbrServer({token = '', maxBytes = 16384, maxRequestsPerMinute = 120} = {}) {
+  const limits = new Map();
   return createServer(async (req, res) => {
     try {
       req.setTimeout(5000);
