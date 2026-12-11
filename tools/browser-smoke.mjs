@@ -74,7 +74,7 @@ try{
     assert.ok(await evaluate("(()=>{const [a,b]=document.querySelectorAll('.input-settings fieldset');const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.abs(x.top-y.top)<1 && x.right<=y.left && Math.abs(x.width-y.width)<1 && y.right<=innerWidth && [...document.querySelectorAll('.input-settings label')].every(l=>l.scrollWidth<=l.clientWidth+1)})()"));
   }
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
-  await cmd('Page.navigate',{url:origin+'/pilot.html#pilot=airport-baggage'});
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=curated#pilot=airport-baggage'});
   await wait("!!document.querySelector('#results svg.ink-glyph')",'Preserved explicit curated phrase optical rendering');
   assert.ok(await evaluate("(()=>{const f=document.querySelector('#pilot-form');return f===document.querySelector('main > header').nextElementSibling && f.getBoundingClientRect().bottom<=document.querySelector('#connected-panel').getBoundingClientRect().top && !document.querySelector('#phrase-library')})()"));
   assert.equal(await evaluate("document.querySelector('#phrase-label').textContent"),'영어 단어, 표현 또는 문장을 입력하세요.');

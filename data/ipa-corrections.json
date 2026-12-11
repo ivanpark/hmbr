@@ -55,6 +55,42 @@
       "checked_on": "2026-10-12",
       "review_scope": "single-entry-broad-ipa",
       "note": "Collins American English와 대조해 빠진 어말 r을 복원했습니다. r은 기존 정규화 규칙에 따라 ɹ로 적습니다. 문자 IPA만 대조했으며 사전 전수 검수는 아닙니다."
+    },
+    "where": {
+      "ipa": "wɛɹ",
+      "original_ipa": "wɛː",
+      "reference_ipa": "wɛɹ",
+      "ref": "CMUdict Python package 1.1.3, entry where · W EH1 R · https://github.com/cmusphinx/cmudict",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "설치된 CMUdict 1.1.3의 ARPAbet을 직접 대조하여 기존 훈민바름 GA 모듈의 넓은 IPA로 옮겼습니다. 음성 및 사전 전체 검수는 아닙니다."
+    },
+    "hotel": {
+      "ipa": "hoʊˈtɛl",
+      "original_ipa": "ˌhəʊˈtɛl",
+      "reference_ipa": "hoʊˈtɛl",
+      "ref": "CMUdict Python package 1.1.3, entry hotel · HH OW0 T EH1 L · https://github.com/cmusphinx/cmudict",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "설치된 CMUdict 1.1.3의 ARPAbet을 직접 대조하여 기존 훈민바름 GA 모듈의 넓은 IPA로 옮겼습니다. 음성 및 사전 전체 검수는 아닙니다."
+    },
+    "i": {
+      "ipa": "aɪ",
+      "original_ipa": "ʌɪ",
+      "reference_ipa": "aɪ",
+      "ref": "CMUdict Python package 1.1.3, entry i · AY1 · https://github.com/cmusphinx/cmudict",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "설치된 CMUdict 1.1.3의 ARPAbet을 직접 대조하여 기존 훈민바름 GA 모듈의 넓은 IPA로 옮겼습니다. 음성 및 사전 전체 검수는 아닙니다."
+    },
+    "therefore": {
+      "ipa": "ˈðɛɹ.ˌfɔɹ",
+      "original_ipa": "ˈðɛːfɔː",
+      "reference_ipa": "ˈðɛɹ.ˌfɔɹ",
+      "ref": "CMUdict Python package 1.1.3, entry therefore · DH EH1 R F AO2 R · https://github.com/cmusphinx/cmudict",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "설치된 CMUdict 1.1.3의 ARPAbet을 직접 대조하여 기존 훈민바름 GA 모듈의 넓은 IPA로 옮겼습니다. 음성 및 사전 전체 검수는 아닙니다."
     }
   }
 }

@@ -1,5 +1,5 @@
 import { convertPhrase, convertWord } from './engine.js?v=20261211-coda';
-import { lookup,loadJSON } from './dict.js';
+import { lookup,loadJSON } from './dict.js?v=20261212-ga-audit';
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
