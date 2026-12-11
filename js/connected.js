@@ -9,10 +9,13 @@ export const CONNECTED_SOURCES = {
   r: 'https://www.collinsdictionary.com/dictionary/english/linking-r'
 };
 const vowel = /^[aeiouæɑɒɔəɛɜɪʊʌɐɚɝ]/u;
-const consonant = /^[pbtdkɡfvθðszhʃʒmnŋlɹjw]$/u;
+const consonant = /^(?:tʃ|dʒ|[pbtdkɡfvθðszhʃʒmnŋlɹjw])$/u;
 const plain = s => s.replace(/[\/ˈˌ.]/gu, '').replaceAll(':', 'ː');
-const first = s => [...plain(s)][0] || '';
-const last = s => [...plain(s)].at(-1) || '';
+// IPA phoneme boundaries, not Unicode character boundaries: tʃ and dʒ are single tokens.
+const PHONEME = /tʃ|dʒ|[a-zɡɹæɑɒɔəɛɜɪʊʌɐɚɝʃʒθðŋː]/gu;
+const phones = s => plain(s).match(PHONEME) || [];
+const first = s => phones(s)[0] || '';
+const last = s => phones(s).at(-1) || '';
 const weakForms = { a:'ə', an:'ən', and:'ənd', of:'əv', to:'tə', the:'ðə', can:'kən' };
 
 // Original records are immutable. This is an explicitly separate practice layer.
@@ -23,7 +26,7 @@ export function createConnectedModel(records, { accent = 'rp', tokens = [] } = {
       label: r.source.spelling || `IPA ${i + 1}`,
       spelling: r.source.spelling.toLowerCase(),
       ipa: r.normalized_ipa || r.source.ipa.replace(/^\/|\/$/gu, ''),
-      usable: r.serialization.status === 'available',
+      usable: r.canonicalModel?.status === 'complete' && !!r.normalized_ipa && !r.issues?.length,
       pause: /[,;:.!?…—–][”'’")\]]*$/u.test(tokens[i] || '')
     }))
   };
@@ -83,7 +86,7 @@ export function evaluateConnected(model, options = {}, selection = []) {
         source:CONNECTED_SOURCES.assimilation,reason:'뒤의 양순음에 맞춰 /n/의 조음 위치가 입술 쪽으로 옮겨갈 수 있습니다.',
         practice:'혀끝으로 /n/을 완전히 만든 뒤 이동하기보다, 입술을 미리 닫아 /m/에서 다음 소리로 이어 보세요.'}, () => {left.ipa = left.ipa.slice(0,-1)+'m'; joins.add(i);});
     }
-    const preceding = [...plain(left.ipa)].at(-2);
+    const preceding = phones(left.ipa).at(-2);
     if (/[td]/u.test(a) && consonant.test(preceding || '') && consonant.test(b) && b !== 'h' && b !== 'j') {
       const stop = blocked || (protectedWord ? '강조한 단어 주변의 탈락은 보호합니다.' : '');
       add({id:`elision:${i}`,kind:'elision',title:`탈락 · ${a} → ∅`,index:i,boundary:i,label,before,
