@@ -63,6 +63,13 @@ try{
   assert.ok(await evaluate("document.querySelector('#connected-original').textContent.includes('kæn aɪ')"));
   await evaluate("document.querySelector('#connected-apply').click()");
   await wait("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')",'Recommended forms restored');
+  assert.ok(await evaluate("!document.querySelector('#audio-panel').hidden && document.querySelector('#connected-audio-host #audio-play') && document.querySelectorAll('#results .audio-word').length===5"));
+  assert.equal(await evaluate("document.querySelector('#audio-rate').value"),'1');
+  await evaluate("document.querySelector('#audio-rate').value='0.75';document.querySelector('#audio-rate').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')"));
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=ipa#ipa=k%C3%A6t%CA%83&accent=ga'});
+  await wait("!!document.querySelector('#results svg.ink-glyph')",'IPA optical display');
+  assert.equal(await evaluate("document.querySelector('#audio-panel').hidden"),true);
   await cmd('Page.navigate',{url:origin+'/app.html'});
   await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
   await evaluate("document.querySelector('[data-example=\"catch\"]').click()");
