@@ -16,19 +16,21 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const profile=await mkdtemp(join(tmpdir(),'hmbr-browser-'));
-const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking','--disable-extensions','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
 const origin='http://127.0.0.1:'+server.address().port;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let log='',socket;chrome.stderr.on('data',d=>{log+=d.toString()});
 try{
-  let ws;
-  for(let i=0;i<100&&!ws;i++){
-    ws=log.match(/DevTools listening on (ws:\/\/[^\s]+)/)?.[1];
-    if(!ws){if(chrome.exitCode!==null)throw Error(log);await sleep(100)}
+  let port;
+  // Chrome writes this file when a dynamically allocated DevTools port is ready.
+  // The stderr banner alone can be delayed or suppressed on headless CI hosts.
+  for(let i=0;i<300&&!port;i++){
+    const raw=await readFile(join(profile,'DevToolsActivePort'),'utf8').catch(()=>null);
+    if(raw){const n=Number(raw.split(/\r?\n/)[0]);if(Number.isInteger(n)&&n>0)port=n;}
+    if(!port){if(chrome.exitCode!==null)throw Error(log);await sleep(100)}
   }
-  assert.ok(ws,'Chrome DevTools did not start: '+log);
-  const addr=new URL(ws);
-  const list=await (await fetch('http://'+addr.host+'/json/list')).json();
+  assert.ok(port,'Chrome DevTools port did not become ready: '+log);
+  const list=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
   const target=list.find(t=>t.type==='page');
   assert.ok(target,'No browser page');
   socket=new WebSocket(target.webSocketDebuggerUrl);
@@ -37,7 +39,7 @@ try{
   socket.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text+' '+(m.params.exceptionDetails.exception?.description||''))});
   const cmd=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
   const evaluate=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
-  const wait=async(expression,label)=>{for(let i=0;i<120;i++){if(await evaluate(expression))return;await sleep(100)}throw Error(label+'; page: '+await evaluate('document.body?.innerText?.slice(0,1200)')+'; exceptions: '+errors.join('; '))};
+  const wait=async(expression,label)=>{for(let i=0;i<120;i++){try{if(await evaluate(expression))return;}catch(e){if(!/context|navigat|target/i.test(String(e)))throw e;}await sleep(100)}throw Error(label+'; page: '+await evaluate('document.body?.innerText?.slice(0,1200)')+'; exceptions: '+errors.join('; '))};
   await cmd('Runtime.enable');await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/pilot.html#pilot=airport-baggage'});
