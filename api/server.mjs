@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { openapi } from './openapi.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { VERSION } from '../js/registry.js';
 import { convertPhrase, convertWord } from '../js/engine.js';
@@ -100,6 +101,7 @@ export function createHmbrServer({token = '', maxBytes = 16384, maxRequestsPerMi
       const current = previous.filter(t => now - t < 60000);
       if (current.length >= maxRequestsPerMinute) throw failure('E-RATE-LIMIT', 'Rate limit exceeded');
       current.push(now); limits.set(identity, current);
+      if (req.method === 'GET' && path === '/openapi.json') { send(res,200,openapi); return; }
       if (req.method === 'GET' && path === '/v1/capabilities') {
         send(res, 200, {api_version:API_VERSION, engine_version:VERSION, languages:['en'],
           accents:['rp','ga'], modes:['english','ipa'], connected_speech:true,
