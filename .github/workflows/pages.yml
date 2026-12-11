@@ -23,6 +23,8 @@ jobs:
         run: npm test
       - name: Package static site
         run: npm run build
+      - name: Verify optical rendering in mobile-size Chromium
+        run: node tools/browser-smoke.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

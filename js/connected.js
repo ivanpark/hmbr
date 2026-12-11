@@ -1,7 +1,7 @@
 import { convertWord } from './engine.js?v=20261211-coda';
 import { tVariants, resolveTChoices } from './t-variants.js?v=20261211-coda';
 
-export const CONNECTED_VERSION = 'connected-speech-t-variants-20261012';
+export const CONNECTED_VERSION = 'connected-speech-t-variants-20261211';
 export const CONNECTED_SOURCES = {
   linking: 'https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/connected-speech-part-2',
   weak: 'https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/connected-speech-part-1',
@@ -12,8 +12,7 @@ const vowel = /^[aeiouæɑɒɔəɛɜɪʊʌɐɚɝ]/u;
 const consonant = /^(?:tʃ|dʒ|[pbtdkɡfvθðszhʃʒmnŋlɹjw])$/u;
 const plain = s => s.replace(/[\/ˈˌ.]/gu, '').replaceAll(':', 'ː');
 // IPA phoneme boundaries, not Unicode character boundaries: tʃ and dʒ are single tokens.
-const PHONEME = /tʃ|dʒ|[a-zɡɹæɑɒɔəɛɜɪʊʌɐɚɝʃʒθðŋː]/gu;
-const phones = s => plain(s).match(PHONEME) || [];
+const phones = s => convertWord(s).canonicalModel.phonemeTokens.map(t=>t.ipa);
 const first = s => phones(s)[0] || '';
 const last = s => phones(s).at(-1) || '';
 const weakForms = { a:'ə', an:'ən', and:'ənd', of:'əv', to:'tə', the:'ðə', can:'kən' };
@@ -114,7 +113,7 @@ export function evaluateConnected(model, options = {}, selection = []) {
   const phrase = values => values.map((s,i) => s + (i === values.length-1 ? '' : pauses.has(i) ? ' | ' : joins.has(i) ? '‿' : ' ')).join('');
   const records = words.map((w,i) => w.ipa === model.words[i].ipa ? model.records[i] : convertWord(w.ipa, {
     accent:model.accent,spelling:model.records[i].source.spelling,
-    provenance:{...model.records[i].source.provenance,kind:'connected-speech-practice',original_ipa:model.records[i].source.ipa,connected_rule_version:CONNECTED_VERSION,derived:true}
+    provenance:{...model.records[i].source.provenance,kind:'connected-speech-practice',original_review_status:model.records[i].source.provenance.review_status??'not-reviewed',review_status:'derived-practice',original_ipa:model.records[i].source.ipa,connected_rule_version:CONNECTED_VERSION,derived:true}
   }));
   return { version:CONNECTED_VERSION, accent:model.accent, pace, emphasis:[...emphasis], pauses:[...pauses],
     candidates, applied, joins:[...joins], words, records,surface_annotations,

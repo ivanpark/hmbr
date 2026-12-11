@@ -5,7 +5,7 @@ const pilotPack=JSON.parse(await readFile(new URL('../data/pilot-tourist-en-2026
 import { openapi } from './openapi.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { VERSION } from '../js/registry.js';
-import { convertPhrase, convertWord } from '../js/engine.js';
+import { convertPhrase, convertWord, ENGINE_REVISION } from '../js/engine.js';
 import { lookupLocal } from './lexicon.mjs';
 import { proportionalDisplayBlocks, linearDisplay, DISPLAY_PROFILE } from '../js/display.js';
 import { createConnectedModel, evaluateConnected, recommendedConnections } from '../js/connected.js';
@@ -85,7 +85,7 @@ async function convertInput(input) {
 }
 function result(input, conversion, includeDisplay = true) {
   return {
-    api_version: API_VERSION, engine_version: VERSION,
+    api_version: API_VERSION, engine_version: ENGINE_REVISION, registry_version: VERSION,
     request: {text: conversion.input, accent: conversion.accent, mode: conversion.mode, language:'en'},
     ...(conversion.pilot_id ? {pilot_id:conversion.pilot_id,phrase:conversion.phrase} : {}),
     viewer_fragment:conversion.pilot_id ? '#pilot='+encodeURIComponent(conversion.pilot_id) : '#'+new URLSearchParams({[conversion.mode==='ipa'?'ipa':'text']:conversion.input,accent:conversion.accent}).toString(),
@@ -106,7 +106,7 @@ export function createHmbrServer({token = '', maxBytes = 16384, maxRequestsPerMi
       req.setTimeout(5000,()=>req.destroy());
       const path = new URL(req.url || '/', 'http://localhost').pathname;
       if (req.method === 'GET' && path === '/health') {
-        send(res, 200, {status:'ok', api_version:API_VERSION, engine_version:VERSION});
+        send(res, 200, {status:'ok', api_version:API_VERSION, engine_version:ENGINE_REVISION, registry_version:VERSION});
         return;
       }
       if (!authorized(req.headers.authorization, token))
@@ -121,7 +121,7 @@ export function createHmbrServer({token = '', maxBytes = 16384, maxRequestsPerMi
       current.push(now); limits.set(identity, current);
       if (req.method === 'GET' && path === '/openapi.json') { send(res,200,openapi); return; }
       if (req.method === 'GET' && path === '/v1/capabilities') {
-        send(res, 200, {api_version:API_VERSION, engine_version:VERSION, languages:['en'],
+        send(res, 200, {api_version:API_VERSION, engine_version:ENGINE_REVISION, registry_version:VERSION, languages:['en'],
           accents:['rp','ga'], modes:['english','ipa','pilot'], connected_speech:true,
           pilot_phrases:pilotPack.phrases.map(({id,english,korean,scenario_ko})=>({id,english,korean,scenario_ko})),
           rendering:{method:'client-optical-render-required', display_profile:DISPLAY_PROFILE},

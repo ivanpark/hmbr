@@ -1,6 +1,7 @@
 import { CONSONANTS, VOWELS, VERSION } from './registry.js';
 
 const chr = code => String.fromCodePoint(parseInt(code, 16));
+export const ENGINE_REVISION = 'hmbr-engine-2026-12-11-coda';
 export const codepoints = text => [...text].map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
 const issue = (code, message, extra = {}) => ({ code, message, ...extra });
 const ALIASES = { g: 'ɡ', r: 'ɹ', 'ʧ': 'tʃ', 'ʤ': 'dʒ', 't͡ʃ': 'tʃ', 'd͡ʒ': 'dʒ' };
@@ -191,7 +192,7 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
   for (const block of model.blocks) delete block.missingCodaPosition;
   const normalized = model.blocks.map(b => (b.stress === 'primary' ? 'ˈ' : b.stress === 'secondary' ? 'ˌ' : '') + b.ipa).join('.');
   return {
-    schema_version: VERSION, module_id: `en-${accent.toUpperCase()}`, registry_version: VERSION,
+    schema_version: VERSION, engine_revision: ENGINE_REVISION, module_id: `en-${accent.toUpperCase()}`, registry_version: VERSION,
     source: { spelling, ipa: sourceIPA, provenance },
     normalized_ipa: issues.some(e => ['E-IPA','E-VOWEL','E-NARROW','E-EMPTY'].includes(e.code)) ? null : normalized,
     normalization_rules,
@@ -210,5 +211,5 @@ export function convertPhrase(ipa, options = {}) {
   const words = body.split(/\s+/).filter(Boolean);
   if (!words.length) throw new Error('IPA를 입력해 주세요.');
   if (words.length > 100) throw new Error('한 번에 100단어까지 변환할 수 있습니다.');
-  return { schema_version: VERSION, source_input: ipa, records: words.map((word, i) => convertWord(word, { ...options, spelling: options.spellings?.[i] || '' })) };
+  return { schema_version: VERSION, engine_revision: ENGINE_REVISION, source_input: ipa, records: words.map((word, i) => convertWord(word, { ...options, spelling: options.spellings?.[i] || '' })) };
 }

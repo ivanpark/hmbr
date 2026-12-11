@@ -1,4 +1,4 @@
-import { convertWord } from './engine.js';
+import { convertWord } from './engine.js?v=20261211-coda';
 
 // Explicit curated mode; does not alter general dictionary precedence.
 export function pilotPhrase(pack,id) {

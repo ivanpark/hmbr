@@ -76,4 +76,4 @@ export function proportionalDisplayBlocks(blocks) {
   }));
 }
 
-export const DISPLAY_PROFILE = 'linear-trial-v8-vowel-carrier';
+export const DISPLAY_PROFILE = 'linear-trial-v9-independent-coda';

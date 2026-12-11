@@ -1,7 +1,7 @@
-import { convertPhrase, convertWord } from './engine.js';
+import { convertPhrase, convertWord } from './engine.js?v=20261211-coda';
 import { lookup,loadJSON } from './dict.js';
-import { pilotPhrase } from './pilot-lexicon.js';
-import { proportionalDisplayBlocks } from './display.js';
+import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
+import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
 
 const form = document.getElementById('pilot-form');
