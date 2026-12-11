@@ -1,4 +1,4 @@
-import { connectedController } from './connected-ui.js?v=20261211-coda';
+import { connectedController } from './connected-ui.js?v=20261212-compose';
 import { convertWord, convertPhrase } from './engine.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';

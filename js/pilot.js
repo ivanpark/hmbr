@@ -3,7 +3,7 @@ import { lookup,loadJSON } from './dict.js';
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
-import { connectedController } from './connected-ui.js?v=20261212';
+import { connectedController } from './connected-ui.js?v=20261212-compose';
 const connected=connectedController();
 
 const form = document.getElementById('pilot-form');

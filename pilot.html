@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
   <title>훈민바름 · 모바일 발음 보기</title>
-  <link rel="stylesheet" href="./css/pilot.css?v=20261212">
+  <link rel="stylesheet" href="./css/pilot.css?v=20261212-compose">
 </head>
 <body>
 <main>
@@ -24,7 +24,7 @@
     <p id="connected-ipa" class="ipa" aria-live="polite"></p>
     <p id="connected-count" class="meta" role="status"></p>
     <div class="connected-actions"><label for="connected-pace">말하기 <select id="connected-pace"><option value="slow">또박또박</option><option value="normal" selected>보통 회화</option><option value="fast">빠른 회화</option></select></label><button id="connected-apply" type="button">추천 적용</button><button id="connected-reset" type="button">모두 해제</button></div>
-    <p class="meta">‿ 연결 · | 쉼 · 가운데점은 단어 구분입니다. 추천은 선택지이며 실제 발화의 전사나 음성 재생은 아닙니다. 미결 자형은 원형 참조로 남습니다.</p>
+    <p class="meta">선택한 자음–모음 연결은 가능한 경우 종성을 다음 음절의 초성으로 옮겨 조자합니다. ‿는 합자하지 않은 연결 · | 쉼 · 가운데점은 단어 구분입니다. 연습형이며 실제 발화의 전사는 아닙니다. 미결 자형은 원형 참조로 남습니다.</p>
     <p id="connected-warning" class="footnote"></p>
     <ol id="connected-candidates"></ol>
     <p id="connected-empty">현재 조건에서 제안할 연결이 없습니다.</p>
@@ -54,6 +54,6 @@
     <p>미검수 사전 발음은 별도 표시합니다. NFD 평문 unavailable은 구조형과 화면 표시의 실패를 뜻하지 않을 수 있습니다. 본 페이지는 API 연결이나 음성 재생을 검증하지 않습니다.</p>
   </footer>
 </main>
-<script type="module" src="./js/pilot.js?v=20261212"></script>
+<script type="module" src="./js/pilot.js?v=20261212-compose"></script>
 </body>
 </html>
