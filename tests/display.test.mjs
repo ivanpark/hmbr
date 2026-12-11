@@ -97,3 +97,24 @@ test('silent vowel carriers preserve the nucleus and canonical codepoints', () =
   assert.deepEqual(linearDisplayRuns({onset:['ᄇ'], nucleus:['ᅮ','ᅮ','ᆞ'], coda:[]})
     .map(r => [r.text,r.scale]), [['부',1],['우',.5],['ᄋᆞ',.5]]);
 });
+
+test('2026-12-11 five coda identities display as independent 75% onset-form glyphs', () => {
+  const cases = [
+    ['kætʃ','캐ᅉ'],
+    ['kæts','캐ㅊ'],
+    ['bæθ','배ᅅ'],
+    ['beɪð','베ᄋᆝᅂ'],
+    ['beɪʒ','베ᄋᆝᅆ'],
+    ['dʒʌdʒ','ᅈᅥᅈ'],
+  ];
+  for (const [ipa, expected] of cases) {
+    const r = convertWord(ipa);
+    assert.equal(r.display.blocks.map(linearDisplay).join(''),expected,ipa);
+    assert.equal(r.availability.structural,'complete',ipa);
+  }
+  for (const ipa of ['kætʃ','bæθ','beɪð','beɪʒ','dʒʌdʒ']) {
+    const runs = proportionalDisplayBlocks(convertWord(ipa).display.blocks).flatMap(b => b.runs);
+    assert.equal(runs.at(-1).role,'coda');
+    assert.equal(runs.at(-1).scale,.75);
+  }
+});
