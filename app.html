@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#122d43">
   <meta name="description" content="훈민바름 영어확장판의 시범 변환기. 영어와 IPA를 음절블록으로 살펴보고, 원문과 자모 대응 정보를 함께 보존합니다.">
-  <title>소리 써보기 · 훈민바름</title>
+  <title>소리풀기 · 훈민바름</title>
   <link rel="preload" href="fonts/HMBR-Myeongjo-YetHangul-Full.woff2?v=20261012-ttf" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/DoulosSIL-Regular.woff2?v=7.000" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-compose">
+  <link rel="stylesheet" href="css/style.css?v=20261212-lab-audio">
 </head>
 <body>
 <a class="skip" href="#converter">변환기로 바로 가기</a>
 <header class="masthead">
   <a class="brand" href="index.html" aria-label="훈민바름 홈"><span class="brand-mark" aria-hidden="true">ㅎ</span><span>훈민바름<small>우리 글, 바른 소리</small></span></a>
-  <nav aria-label="주요 메뉴"><a href="index.html">연구 소개</a><a href="#documents">제1–4본</a><a href="review-brief-260916.html">검토 안내</a><span class="edition">영어확장판 · 시범</span></nav>
+  <nav aria-label="주요 메뉴"><a href="index.html">연구 소개</a><a href="pilot.html#pilot=airport-baggage">소리익히기</a><a href="#documents">제1–4본</a><a href="review-brief-260916.html">검토 안내</a><span class="edition">영어확장판 · 시범</span></nav>
 </header>
 <main>
-  <div class="page-title"><div><p class="eyebrow">HUNMIN BAREUM / ENGLISH</p><h1>우리 글로 담는 영어의 소리</h1></div><p>영어 발음을 음절마다 살펴보세요.<br>문장에서는 이어 말할 구간을 직접 골라 보세요.</p></div>
+  <div class="page-title"><div><p class="eyebrow">HMBR LAB / ENGLISH</p><h1>소리풀기</h1></div><p>영어 발음을 음절마다 살펴보세요.<br>문장에서는 이어 말할 구간을 직접 골라 보세요.</p></div>
   <section id="converter" class="workspace" aria-label="영어 발음 변환기">
     <div class="input-panel">
       <form id="convert-form">
@@ -26,7 +26,7 @@
         <div id="english-field" class="field"><label for="in-english">영어 단어 또는 짧은 문장</label><textarea id="in-english" aria-describedby="english-hint input-limits status" rows="3" spellcheck="false" maxlength="5000" placeholder="pick it up, we can play">boost</textarea><p id="english-hint" class="hint">책의 예시를 우선 조회합니다. 일반 사전은 검수 전이며, GA 선택만으로 미국식 발음의 정확도가 보장되지는 않습니다.</p></div>
         <div id="ipa-field" class="field" hidden><label for="in-ipa">IPA 발음기호</label><textarea id="in-ipa" aria-describedby="ipa-hint input-limits status" rows="3" lang="en" spellcheck="false" maxlength="5000" placeholder="/buːst/ 또는 /ə.ˈbaʊt/"></textarea><p id="ipa-hint" class="hint">공백은 단어, 점(.)은 음절 경계입니다. 넓은 표기(Broad)를 입력하세요.</p></div>
         <fieldset class="accent-field"><legend>발음 기준</legend><div class="segmented"><label><input type="radio" name="accent" value="rp" checked><span>RP <small>영국식</small></span></label><label><input type="radio" name="accent" value="ga"><span>GA <small>미국식</small></span></label></div></fieldset>
-        <p id="input-limits" class="hint">최대 100단어 · 5,000자. Ctrl/⌘ + Enter로 변환합니다.</p>
+        <p id="input-limits" class="hint">최대 100단어 · 5,000자. 참고 음성은 영어 입력 500자까지. Ctrl/⌘ + Enter로 변환합니다.</p>
         <div class="conversion-actions"><button class="primary" id="btn-convert" type="submit">훈민바름으로 보기 <span aria-hidden="true">→</span></button><button id="btn-connect" class="speech-connect" type="button" aria-controls="connected-panel" aria-expanded="false">연음화 <span lang="en">Speech connector</span></button></div>
         <p class="hint">구·문장을 입력하고 ‘연음화’를 누르면 연결별 추천과 ON/OFF를 볼 수 있습니다. GA 단어의 t 변이도 여기서 연습하세요.</p>
         <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -41,6 +41,15 @@
       <div class="output-toolbar"><label for="font-size">글자 크기 <input id="font-size" type="range" min="28" max="76" value="48"><output id="size-value" for="font-size">48</output></label><button id="btn-copy" type="button" disabled>원형 자모열 복사</button><button id="btn-json" type="button" disabled>전체 기록 저장</button></div>
       <p class="result-caption">〔 〕 한 쌍이 하나의 음절입니다. 뒤 모음의 읽기용 ㅇ은 새 음소·음절이 아닙니다. 자모열 복사에는 이 표시용 ㅇ과 괄호가 들어가지 않습니다. 전체 기록(JSON)은 원문·강세·출처·미결 상태를 함께 보존합니다.</p>
       <div id="result-notes" class="result-notes" hidden></div>
+      <div id="lab-audio-host"><section id="audio-panel" class="audio-panel" aria-labelledby="audio-title" hidden>
+    <h3 id="audio-title">소리듣기 · 참고 음성</h3>
+    <p id="audio-locale" class="meta"></p>
+    <div class="audio-controls"><button id="audio-play" type="button">표현 듣기</button><button id="audio-stop" type="button">정지</button><label for="audio-rate">재생 속도 <select id="audio-rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label></div>
+    <label class="audio-voice-label" for="audio-accent">음성 발음 기준 <select id="audio-accent"><option value="match" selected>훈민바름 발음 기준과 동일</option><option value="ga">미국 영어 (en-US)</option><option value="rp">영국 영어 (en-GB)</option></select></label>
+    <label class="audio-voice-label" for="audio-voice">음성 선택 <select id="audio-voice"></select></label>
+    <p id="audio-status" class="meta" role="status"></p>
+    <p class="meta">영어 철자를 기기·브라우저의 음성으로 읽습니다. 선택한 연음·약형의 정확한 소리 또는 RP/GA의 검증된 음성이 아닙니다. 외부 음성을 선택하면 읽을 영어 표현이 해당 음성 서비스로 전송될 수 있습니다.</p>
+  </section></div>
       <section id="connected-panel" class="connected-panel" aria-labelledby="connected-title" hidden>
         <div class="connected-heading"><div><p class="eyebrow">CONNECTED SPEECH · 시범</p><h3 id="connected-title" tabindex="-1">연결 발음과 t 변이</h3></div><span id="connected-count" class="state" role="status"></span></div>
         <p>추천을 먼저 살펴보고 연결마다 켜거나 끄세요. 원형 변환은 위에 그대로 남습니다.</p>
@@ -49,7 +58,8 @@
         <p id="connected-warning" class="hint"></p>
         <ol id="connected-candidates"></ol><p id="connected-empty">현재 조건에서 제안할 연결이 없습니다. 필요한 구간만 골라 연습할 수 있습니다.</p>
         <div class="connected-comparison"><div><h4>원형 IPA</h4><p id="connected-original" class="ipa"></p></div><div class="connected-current"><h4>선택한 흐름 · 표면 IPA</h4><p id="connected-ipa" class="ipa" aria-live="polite"></p><h4>선택한 흐름 · 훈민바름</h4><div id="connected-hmbr"></div></div></div>
-        <p class="hint">‿ 연결 · | 쉼 · 가운데점은 단어 구분입니다. 훈민바름은 선택한 자음–모음 연결을 가능한 경우 종성→초성으로 옮겨 조자하며 원형과 강세를 보존합니다. [ ]는 선택한 변이만 반영한 부분 전사입니다. [ʔ]·[n̩]의 자형은 미결이므로 해당 단어는 ‘원형 참조’로 표시합니다. 문장 억양과 음성 재생은 포함하지 않습니다. 선택 내역은 ‘전체 기록 저장’에 함께 담깁니다.</p>
+        <div id="connected-audio-host"></div>
+        <p class="hint">‿ 연결 · | 쉼 · 가운데점은 단어 구분입니다. 훈민바름은 선택한 자음–모음 연결을 가능한 경우 종성→초성으로 옮겨 조자하며 원형과 강세를 보존합니다. [ ]는 선택한 변이만 반영한 부분 전사입니다. [ʔ]·[n̩]의 자형은 미결이므로 해당 단어는 ‘원형 참조’로 표시합니다. 문장 억양은 정본 변환에 포함하지 않습니다. 참고 음성은 원래 영어 철자를 읽으며 선택한 표면 IPA를 합성하지 않습니다. 선택 내역은 ‘전체 기록 저장’에 함께 담깁니다.</p>
         <details class="connected-scope t-guide"><summary>t가 안 들릴 때 네 가지를 구별하세요</summary><div class="table-scroll"><table><thead><tr><th>현상</th><th>소리와 조음</th><th>이 앱의 범위</th></tr></thead><tbody><tr><td>탈락 ∅</td><td>별도의 t 폐쇄·파열 생략</td><td>자음군, GA n 뒤 무강세 모음 앞</td></tr><tr><td>성문음화 [ʔ]</td><td>성대에서 흐름을 제한. 치경 폐쇄와 함께 나는 [ʔt]도 가능</td><td>GA 자음·쉼 앞과 button형. 선택한 [ʔ]는 자형 미정</td></tr><tr><td>미파열 [t̚]</td><td>혀의 폐쇄 유지, 분명한 파열 없음</td><td>GA 어말 자음·쉼 앞, 수동 선택</td></tr><tr><td>탄설음 [ɾ]</td><td>혀끝이 치경을 짧게 한 번 스침</td><td>water형과 구별해 설명. 자동 변환은 아직 미지원</td></tr></tbody></table></div><p>성문음화는 GA에만 있는 현상이 아닙니다. 이번 자동 후보는 GA 범위로 제한했습니다. 쉼은 단어 사이의 연결을 막지만, 쉼 앞 단어의 t 성문음화·미파열은 수동으로 선택할 수 있습니다.</p></details>
         <details class="connected-scope"><summary>추천 범위와 근거</summary><p>자음–모음 연결, RP linking r, 약형, n → m 동화, 자음군 t/d 탈락과 GA의 n 뒤 t 탈락·성문음화·미파열 t를 다룹니다. 같은 t의 실현은 하나씩 선택합니다. 모음 사이의 j/w·intrusive r 삽입, 미국식 flapping과 의미·문법 분석은 아직 추천하지 않습니다. 영어 철자가 없는 IPA 입력에서는 약형과 RP linking r을 추정하지 않습니다.</p><p>속도별 추천 강도와 강조 보호는 이 앱의 보수적인 연습 기준입니다. 말하는 사람과 문맥에 따라 다른 선택도 가능합니다.</p><a href="https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/connected-speech-part-1">British Council · weak forms</a> · <a href="https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/connected-speech-part-2">linking &amp; elision</a> · <a href="https://www.britishcouncil.org.br/sites/default/files/lesson_plan_-_eng.pdf">assimilation</a> · <a href="https://www.collinsdictionary.com/dictionary/english/linking-r">Collins · linking r</a> · <a href="docs/CONNECTED_SPEECH.md">구현·검증 기록</a></details>
       </section>
@@ -73,6 +83,6 @@
 </main>
 <footer><p><a href="review-brief-260916.html">검토 안내</a> · <a href="legacy/index.html" title="현재 책과 다른 규칙을 사용하는 구버전">이전 앱(v2.0) 비교</a></p><p>훈민바름 · HMBR <span>가표본 연구 · 참조 실험</span></p><p>앱 개정 2026.10.12 · 조음 해례·나눔명조·바른고딕옛한글 전체본 · 제1–4본 10.12 증보판</p></footer>
 <noscript><p class="noscript">변환기를 사용하려면 JavaScript를 켜 주세요. 문서 PDF는 바로 열 수 있습니다.</p></noscript>
-<script type="module" src="js/app.js?v=20261212-compose"></script>
+<script type="module" src="js/app.js?v=20261212-lab-audio"></script>
 </body>
 </html>

@@ -7,7 +7,9 @@ import { VERSION } from './registry.js';
 import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261211-coda';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+import { pilotAudio } from './audio/pilot-audio.js?v=20261212-voices';
 const connected = connectedController();
+const audio = pilotAudio();
 let request = 0, bundle = null;
 const mode = () => document.querySelector('[name="mode"]:checked').value;
 const accent = () => document.querySelector('[name="accent"]:checked').value;
@@ -17,13 +19,13 @@ function invalidate() {
   request++; bundle = null; busy(false); status();
   $('btn-copy').disabled = true; $('btn-json').disabled = true;
   $('manual-copy').hidden = true; $('result-notes').hidden = true;
-  clearArticulation(); connected.clear();
+  clearArticulation(); connected.clear(); audio.clear();
   $('word-results').replaceChildren(el('p', '입력을 바꿨습니다. 변환하면 새 결과가 나타납니다.', 'empty-message'));
   $('record-inspector').replaceChildren(el('p', '변환 후 대응 정보를 확인할 수 있습니다.'));
   $('result-state').textContent = '입력 대기'; $('result-state').className = 'state';
 }
 function addNote(text) { $('result-notes').append(el('p', text)); $('result-notes').hidden = false; }
-function render(result, renderRun, speech = false) {
+function render(result, renderRun, speech = false, audioText = '') {
   bundle = result;
   const records = result.records;
   const ready = records.length > 0 && records.every(r => r.serialization.status === 'available');
@@ -40,6 +42,7 @@ function render(result, renderRun, speech = false) {
     const provenance = r.source.provenance;
     label.append(el('span', provenance.kind === 'document-example' ? '문서 예시' : provenance.kind === 'dictionary-correction' ? '사전 · 개별 교정' : provenance.kind === 'supplied-dictionary' ? '사전 · 검수 전' : '직접 입력', 'source-chip'));
     article.append(label);
+    if(audioText && r.source.spelling)article.append(audio.wordButton(r.source.spelling));
     if (r.availability?.visual_display === 'available' || r.serialization.status === 'available') {
       const display = el('div', undefined, 'hmbr');
       display.setAttribute('aria-label', `${r.source.spelling || r.source.ipa}, ${r.canonicalModel.blocks.length}개 음절블록`);
@@ -68,7 +71,8 @@ function render(result, renderRun, speech = false) {
   }
   if ($('record-details').open) renderInspectors();
   renderArticulation(records);
-  if(speech)connected.start(records,{accent:accent(),tokens:result.input_tokens || []},renderRun);
+  if(speech || records.length>1)connected.start(records,{accent:accent(),tokens:result.input_tokens || []},renderRun,{recommend:!speech});
+  if(audioText)audio.setTarget(audioText,accent(),$('connected-panel').hidden?$('lab-audio-host'):$('connected-audio-host'));
   for (const note of notes) addNote(note);
   if (!ready) addNote('NFD 정본 평문을 만들 수 없는 단어가 포함되어 전체 자모열 복사를 제공하지 않습니다. 화면 표시와 구조형의 상태는 전체 기록에서 따로 확인할 수 있습니다.');
   $('btn-copy').disabled = !ready; $('btn-json').disabled = false;
@@ -156,7 +160,7 @@ function renderInspector(r) {
 async function doConvert(event, speech = false) {
   event?.preventDefault(); const id=++request; const selectedMode=mode(), selectedAccent=accent();
   const input=(selectedMode==='english' ? $('in-english'):$('in-ipa')).value.trim();
-  connected.clear();
+  connected.clear(); audio.clear();
   bundle=null;$('btn-copy').disabled=true;$('btn-json').disabled=true;busy(true);status('소리를 살펴보는 중…');
   try {
     if (!input) throw new Error('영어 단어나 IPA를 입력해 주세요.');
@@ -171,14 +175,15 @@ async function doConvert(event, speech = false) {
     const renderRun=result.records.some(r=>r.availability?.visual_display==='available' || r.serialization.status==='available')
       ? await prepareOpticalRenderer() : null;
     if(id===request){
-      render(result,renderRun,speech);
+      render(result,renderRun,speech,selectedMode==='english'&&input.length<=500?input:'');
+      if(selectedMode==='english'&&input.length>500)addNote('참고 음성은 500자 이하의 영어 표현에 제공됩니다.');
       if(speech){
         const panel=$('connected-panel');
         if(panel.hidden)status('이 입력에서 제안할 연결 발음이 없습니다. 구·문장이나 GA button·winter로 연습해 보세요.');
         else {status('연결 후보를 준비했습니다. 추천을 살펴보고 원하는 부분을 켜세요.','ok');$('connected-title').focus({preventScroll:true});panel.scrollIntoView({behavior:'smooth',block:'start'});}
       }
     }
-  }catch(error){if(id===request){clearArticulation();$('word-results').replaceChildren(el('p','결과를 만들지 못했습니다. 입력을 확인해 주세요.','empty-message'));$('record-inspector').replaceChildren();$('result-notes').hidden=true;$('manual-copy').hidden=true;$('result-state').textContent='입력 확인';status(error.message,'error');}}
+  }catch(error){if(id===request){clearArticulation();connected.clear();audio.clear();$('word-results').replaceChildren(el('p','결과를 만들지 못했습니다. 입력을 확인해 주세요.','empty-message'));$('record-inspector').replaceChildren();$('result-notes').hidden=true;$('manual-copy').hidden=true;$('result-state').textContent='입력 확인';status(error.message,'error');}}
   finally{if(id===request)busy(false);}
 }
 $('convert-form').addEventListener('submit',doConvert);

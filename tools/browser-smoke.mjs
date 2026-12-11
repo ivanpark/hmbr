@@ -107,9 +107,18 @@ try{
   assert.equal(await evaluate("document.querySelector('#prosody-controls').hidden"),true);
   await cmd('Page.navigate',{url:origin+'/app.html'});
   await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
+  await wait("!document.querySelector('#audio-panel').hidden && document.querySelector('#word-results .audio-word')",'Lab word audio');
+  assert.equal(await evaluate("document.title"),'소리풀기 · 훈민바름');
+  await evaluate("document.querySelector('[data-example=\"pick it up\"]').click()");
+  await wait("!document.querySelector('#connected-panel').hidden && document.querySelector('#connected-hmbr svg.ink-glyph') && document.querySelector('#connected-audio-host #audio-panel:not([hidden])')",'Lab phrase connected and audio');
+  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'lab-us',name:'Mock US',lang:'en-US',localService:true},{voiceURI:'lab-uk',name:'Mock UK',lang:'en-GB',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
+  assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'lab-uk');
+  await evaluate("document.querySelector('#audio-accent').value='ga';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'lab-us');
   await evaluate("document.querySelector('[data-example=\"catch\"]').click()");
   await wait("Array.from(document.querySelectorAll('#word-results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅉ')",'catch coda display');
   assert.equal(await evaluate("document.querySelector('#btn-copy').disabled"),true);
+  assert.equal(await evaluate("document.querySelector('#audio-panel').hidden"),true);
   await evaluate("document.querySelector('#in-ipa').value='/kætʃ ɪt/';document.querySelector('#btn-connect').click()");
   await wait("Array.from(document.querySelectorAll('#connected-hmbr .el-coda svg text')).some(n=>n.textContent==='ᅉ')",'Connected-speech coda display');
   assert.deepEqual(errors,[]);
