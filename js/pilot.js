@@ -1,5 +1,5 @@
 import { convertPhrase } from './engine.js?v=aus-trial';
-import { lookup,loadJSON } from './dict.js?v=aus-trial';
+import { lookup,loadJSON } from './dict.js?v=20261212-rp-unsweetened';
 import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=aus-trial';
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
