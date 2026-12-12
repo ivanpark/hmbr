@@ -23,7 +23,7 @@ function table(title,rows,thai=false){
 }
 function notes(title,rows){
  const box=el('section',null,'mapping-notes');box.append(el('h3',title));
- for(const [ipa,glyph,description,extra] of rows){const d=el('details',null,'mapping-note'),s=el('summary');s.append(el('span',ipa,'mapping-ipa'),el('span',glyph,'mapping-glyph'));d.append(s,el('p',description));if(extra)d.append(el('p',extra,'mapping-practice'));box.append(d);}return box;
+ for(const [ipa,glyph,description,extra,script] of rows){const d=el('details',null,'mapping-note'),s=el('summary');if(script){const th=el('span',script,'mapping-thai-script');s.append(th);}s.append(el('span',ipa,'mapping-ipa'),el('span',glyph,'mapping-glyph'));d.append(s,el('p',description));if(extra)d.append(el('p',extra,'mapping-practice'));box.append(d);}return box;
 }
 const commonOrder=['p','b','t','d','k','ɡ','tʃ','dʒ','f','v','θ','ð','s','z','ʃ','ʒ','h','m','n','ŋ','l','ɹ','j','w'];
 const consonants=commonOrder.map(p=>[p,[p==='s'?'ㅅ · ㅆ':code(CONSONANTS[p].onset??CONSONANTS[p].coda)]]);
@@ -60,7 +60,7 @@ function thaiMap(root){
  root.append(el('p','장모음은 같은 모음 요소를 거듭 적고, 복모음은 소리의 이동 순서대로 잇는다. /j/, /w/, /ʔ/의 종성은 독립 표시형(75%)이며 /ʔ/는 태국어 실험용 신규 배당이다. 태국어 표기는 정본이 아니다.','mapping-caption'));
  const tones=el('div',null,'mapping-tones');const ns='http://www.w3.org/2000/svg';
  for(const [label,d] of [['중평','M3 16 L47 17'],['저','M3 23 Q25 26 47 28'],['하강','M3 12 Q21 3 29 16 T47 29'],['고','M3 15 Q30 15 47 5'],['상승','M3 24 Q20 33 30 19 T47 5']]){const cell=el('div',null,'mapping-tone'),svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 50 34');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path);cell.append(svg,el('span',label));tones.append(cell);}root.append(el('h3','다섯 성조'),tones,el('p','성조 곡선은 어휘 성조의 범주를 나타낸 도식이며 실측 음높이가 아니다.','mapping-caption'));
- root.append(notes('자음 조음법 · 훈민정음식 해설',Object.entries(THAI_ONSETS).map(([p,c])=>['/'+p+'/',shape(c),thNotes[p]])),notes('모음 조음법 · 훈민정음식 해설',Object.entries(THAI_VOWELS).map(([p,c])=>['/'+p+'/',shape(c),tvNotes[p]])));
+ root.append(notes('자음 조음법 · 훈민정음식 해설',Object.entries(THAI_ONSETS).map(([p,c])=>['/'+p+'/',shape(c),thNotes[p],null,THAI_ONSET_SCRIPT[p]])),notes('모음 조음법 · 훈민정음식 해설',Object.entries(THAI_VOWELS).map(([p,c])=>['/'+p+'/',shape(c),tvNotes[p],null,[THAI_VOWEL_SCRIPT[p],THAI_VOWEL_SCRIPT[p+'ː']].filter(Boolean).join(' · ')])));
  root.append(el('p','태국어 해설: 2026.12.12 신규 실험안. 파열 종성은 일반적으로 터뜨리지 않고 마친다. 표준 태국어 조음 자료: Tingsabadh & Abramson (1993).','mapping-caption'));
  const a=el('a','음성학 참고 자료');a.href='https://doi.org/10.1017/S0025100300004746';root.append(a);
  const orth=el('p',null,'mapping-caption'),con=el('a','태국 문자 · 자음 대응'),vow=el('a','태국 문자 · 모음 표기');con.href='https://en.wikipedia.org/wiki/Thai_script';vow.href='https://thaihabit.com/learn/thai-vowels-chart';orth.append('철자 참고: ',con,' · ',vow);root.append(orth);
