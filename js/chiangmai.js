@@ -1,3 +1,4 @@
+import {createCachedAudio} from './audio/cached.js?v=1';
 'use strict';
 const DATA=JSON.parse(document.querySelector('#lessonData').textContent);
 const $=id=>document.getElementById(id);
@@ -7,10 +8,13 @@ const fmt=(x)=>x?'/'+String(x).trim().replace(/^[/]|[/]$/g,'')+'/':'미수록 ·
 const safeHref=url=>{try{const u=new URL(url);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}};
 let tab='essential',single=null,voices=[];
 const selectFor=l=>$(l==='th'?'thVoice':'enVoice');
+const localeFor=l=>l==='th'?'th-TH':$('enAccent').value;
+const cached=createCachedAudio({onReady:()=>initAudio(),onStatus:s=>{$('audioState').textContent=({'starting':'저장 음성 재생 준비 중','playing':'Google Cloud 저장 음성 재생 중','ended':'재생 완료','error':'저장 음성 재생 실패','unavailable':'저장 음성 없음'})[s]||'';}});
+const canPlay=(lang,txt)=>!!cached.lookup(localeFor(lang),txt)||!!window.SpeechSynthesisUtterance&&options(lang).length>0;
 function options(lang){return voices.filter(v=>lang==='th'?/^th(?:-|_|$)/i.test(v.lang):String(v.lang).replaceAll('_','-').toLowerCase()===$('enAccent').value.toLowerCase());}
 function refreshPlaybackButtons(){
  for(const b of document.querySelectorAll('[data-speech-lang]')){
-  const lang=b.dataset.speechLang;const available=!!window.SpeechSynthesisUtterance&&options(lang).length>0;
+  const lang=b.dataset.speechLang;const available=canPlay(lang,b.dataset.speechText);
   b.disabled=!available;b.title=available?'':(lang==='th'?'태국어':$('enAccent').value)+' 음성이 기기/브라우저에 없습니다.';
  }
 }
@@ -24,12 +28,14 @@ function initAudio(){
   if(match.some(v=>v.voiceURI===old))s.value=old;s.disabled=!match.length;
  }
  $('audioState').textContent=!window.speechSynthesis?'이 브라우저에서는 합성 듣기를 지원하지 않습니다.':[
-   options('th').length?'태국어: 재생 가능':'태국어: 음성 없음',
-   options('en').length?$('enAccent').value+': 재생 가능':$('enAccent').value+': 음성 없음'
+   cached.hasLocale('th-TH')?'태국어: Google 저장 음성 (일부/전체 항목)':options('th').length?'태국어: 재생 가능':'태국어: 음성 없음',
+   cached.hasLocale(localeFor('en'))?localeFor('en')+': Google 저장 음성 (일부/전체 항목)':options('en').length?$('enAccent').value+': 재생 가능':$('enAccent').value+': 음성 없음'
  ].join(' · ');
  refreshPlaybackButtons();
 }
 function speak(txt,lang){
+ cached.stop();window.speechSynthesis?.cancel();
+ if(cached.lookup(localeFor(lang),txt)){cached.play(localeFor(lang),txt,Number($('rate').value));return;}
  const list=options(lang),chosen=list.find(v=>v.voiceURI===selectFor(lang).value);
  if(!chosen||!window.SpeechSynthesisUtterance){$('audioState').textContent=(lang==='th'?'태국어':$('enAccent').value)+' 합성 음성이 없습니다. 기기의 음성 설정에서 설치할 수 있습니다.';return;}
  window.speechSynthesis.cancel();
@@ -40,7 +46,7 @@ function speak(txt,lang){
  window.speechSynthesis.speak(u);
 }
 function btn(t,action){const b=elt('button',t,'small');b.type='button';b.addEventListener('click',action);return b;}
-function audioButton(label,txt,lang){const b=btn(label,()=>speak(txt,lang));b.dataset.speechLang=lang;b.disabled=!window.SpeechSynthesisUtterance||!options(lang).length;return b;}
+function audioButton(label,txt,lang){const b=btn(label,()=>speak(txt,lang));b.dataset.speechLang=lang;b.dataset.speechText=txt;b.disabled=!canPlay(lang,txt);return b;}
 function links(sources){const u=elt('ul',null,'small');for(const s of (sources??[])){const href=safeHref(s.url);if(!href)continue;const li=elt('li'),a=elt('a',s.label??href);a.href=href;a.target='_blank';a.rel='noopener noreferrer';li.append(a);u.append(li);}return u;}
 
 // Category contours, not observed pitch; unknown never defaults to mid.
@@ -96,7 +102,7 @@ function render(){
  for(const a of document.querySelectorAll('[data-mode]'))a.setAttribute('aria-pressed',String(a.dataset.mode===tab));
 }
 for(const a of document.querySelectorAll('[data-mode]'))a.addEventListener('click',()=>{tab=a.dataset.mode;single=null;render();});
-$('find').addEventListener('input',()=>{single=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{for(const p of document.querySelectorAll('.tone-preview'))p.hidden=!$('showTones').checked;});$('enAccent').addEventListener('change',()=>{window.speechSynthesis?.cancel();initAudio();});
+$('find').addEventListener('input',()=>{single=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{for(const p of document.querySelectorAll('.tone-preview'))p.hidden=!$('showTones').checked;});$('enAccent').addEventListener('change',()=>{cached.stop();window.speechSynthesis?.cancel();initAudio();});
 $('pick').addEventListener('click',()=>{const l=filtered();single=single?null:l[Math.floor(Math.random()*l.length)]?.id;render();});
-$('stop').addEventListener('click',()=>{window.speechSynthesis?.cancel();$('audioState').textContent='재생을 멈췄습니다.';});
-window.speechSynthesis?.addEventListener('voiceschanged',initAudio);initAudio();render();
+$('stop').addEventListener('click',()=>{cached.stop();window.speechSynthesis?.cancel();$('audioState').textContent='재생을 멈췄습니다.';});
+window.speechSynthesis?.addEventListener('voiceschanged',initAudio);initAudio();render();cached.load();
