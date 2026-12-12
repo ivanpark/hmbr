@@ -162,11 +162,11 @@ function manageButtons(x){
   if(sharedPosting||!sharedBase)return;
   sharedPosting=true;$('shared-submit').disabled=true;
   for(const b of row.querySelectorAll('button'))b.disabled=true;
-  status.textContent=action==='delete'?'삭제 중…':'회화를 갱신하고 있어요…';
+  status.textContent=action==='delete'?'삭제 중…':action==='upgrade'?'훈민바름 표기를 생성·보완하고 있어요…':'회화를 갱신하고 있어요…';
   try{
    const res=await fetch(sharedBase+'/entries/'+x.id+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ko===undefined?{}:{ko}),signal:AbortSignal.timeout(180000)});
    const data=await res.json();if(!res.ok)throw Error(data.error||'변경 실패');
-   stopShared();single=null;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':'회화를 수정했어요.');
+   stopShared();single=null;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':action==='upgrade'?'훈민바름 표기를 갱신했어요.':'회화를 수정했어요.');
   }catch(e){status.textContent=e.message;sharedStatus(e.message);}
   finally{sharedPosting=false;$('shared-submit').disabled=false;for(const b of row.querySelectorAll('button'))b.disabled=false;}
  };
@@ -177,7 +177,7 @@ function manageButtons(x){
  });
  const del=btn('삭제',()=>{if(window.confirm('이 회화를 모두의 회화장에서 삭제할까요?'))perform('delete');});
  row.append(edit,del);
- if(x.content_version<3||!x.ipa||!x.response_ipa||!x.follow_ipa)row.append(btn('발음 보완',()=>perform('upgrade')));
+ if(x.content_version<3||!x.ipa||!x.response_ipa||!x.follow_ipa)row.append(btn(x.ipa?'훈민바름 보완':'훈민바름 생성',()=>perform('upgrade')));
  row.append(status);return row;
 }
 function dialoguePronunciation(x,key){
