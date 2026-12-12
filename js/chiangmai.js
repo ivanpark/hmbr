@@ -155,6 +155,8 @@ function englishRp(english){
  }).catch(()=>{row.replaceChildren(elt('span','영국식 발음 표기 준비 중','tone-help'));wrap.dataset.ready='error';});
  return wrap;
 }
+function completeThaiDisplay(ipa){const syllables=thaiSyllables(ipa);return syllables.length>0&&syllables.every(s=>s.tone&&!s.unresolved&&s.runs.length>0&&!s.runs.some(r=>r.role==='unassigned'));}
+function needsThaiGeneration(x){return x.content_version<3||!x.ga||!['ipa','response_ipa','follow_ipa'].every(k=>completeThaiDisplay(x[k]));}
 function manageButtons(x){
  const row=elt('div',null,'card-manage');
  const status=elt('p',null,'notice');status.setAttribute('role','status');
@@ -162,11 +164,11 @@ function manageButtons(x){
   if(sharedPosting||!sharedBase)return;
   sharedPosting=true;$('shared-submit').disabled=true;
   for(const b of row.querySelectorAll('button'))b.disabled=true;
-  status.textContent=action==='delete'?'삭제 중…':action==='upgrade'?'훈민바름 표기를 생성·보완하고 있어요…':'회화를 갱신하고 있어요…';
+  status.textContent=action==='delete'?'삭제 중…':action==='upgrade'?'훈민바름 표기를 생성하고 있어요…':'회화를 갱신하고 있어요…';
   try{
    const res=await fetch(sharedBase+'/entries/'+x.id+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ko===undefined?{}:{ko}),signal:AbortSignal.timeout(180000)});
    const data=await res.json();if(!res.ok)throw Error(data.error||'변경 실패');
-   stopShared();single=null;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':action==='upgrade'?'훈민바름 표기를 갱신했어요.':'회화를 수정했어요.');
+   stopShared();single=null;if(data.entry?.id)deckId=data.entry.id;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':action==='upgrade'?'훈민바름 표기를 갱신했어요.':'회화를 수정했어요.');
   }catch(e){status.textContent=e.message;sharedStatus(e.message);}
   finally{sharedPosting=false;$('shared-submit').disabled=false;for(const b of row.querySelectorAll('button'))b.disabled=false;}
  };
@@ -177,7 +179,7 @@ function manageButtons(x){
  });
  const del=btn('삭제',()=>{if(window.confirm('이 회화를 모두의 회화장에서 삭제할까요?'))perform('delete');});
  row.append(edit,del);
- if(x.content_version<3||!x.ipa||!x.response_ipa||!x.follow_ipa)row.append(btn(x.ipa?'훈민바름 보완':'훈민바름 생성',()=>perform('upgrade')));
+ if(needsThaiGeneration(x))row.append(btn('훈민바름 생성',()=>perform('upgrade')));
  row.append(status);return row;
 }
 function dialoguePronunciation(x,key){
@@ -281,12 +283,12 @@ $('shared-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!sharedBase||sharedPosting)return;
  const ko=$('shared-ko').value.trim();
  if(!ko)return;
- sharedPosting=true;$('shared-submit').disabled=true;sharedStatus(simple?'새 표현을 만들고 있어요…':'번역과 6개 음성을 생성 중입니다…');
+ sharedPosting=true;$('shared-submit').disabled=true;sharedStatus(simple?'번역·훈민바름·음성을 함께 만들고 있어요…':'번역·IPA 검증·6개 음성을 생성 중입니다…');
  try{
   const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
   const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'생성 실패');
   if(!validShared(data.entry))throw Error('생성 결과 형식 오류');
-  $('shared-ko').value='';tab='shared';single=null;deckId=data.entry.id;$('find').value='';await refreshShared();render();if(deckReady()&&deckMode&&DATA.shared.some(x=>x.id===data.entry.id))$('cards').scrollIntoView({block:'start',behavior:'auto'});if(simple)sharedStatus(data.entry.ipa?'새 표현이 저장됐어요!':'저장 완료 · 태국어 발음 표기 준비 중');else if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
+  $('shared-ko').value='';tab='shared';single=null;deckId=data.entry.id;$('find').value='';await refreshShared();render();if(deckReady()&&deckMode&&DATA.shared.some(x=>x.id===data.entry.id))$('cards').scrollIntoView({block:'start',behavior:'auto'});if(simple)sharedStatus(needsThaiGeneration(data.entry)?'기존 또는 미완성 표현 · 훈민바름 생성 버튼으로 다시 시도할 수 있어요.':'새 표현과 훈민바름이 저장됐어요!');else if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
  }catch(err){sharedStatus('생성 실패: '+err.message);}
  finally{sharedPosting=false;$('shared-submit').disabled=false;}
 });
