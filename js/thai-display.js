@@ -3,12 +3,15 @@
 import {linearDisplayRuns,SCALE} from './display.js';
 import {CONSONANTS} from './registry.js';
 export const THAI_DISPLAY_PROFILE='th-hmbr-trial-20261212b';
-const onset={p:'ᄈ','pʰ':'ᄑ',b:'ᄇ',t:'ᄄ','tʰ':'ᄐ',d:'ᄃ',k:'ᄁ','kʰ':'ᄏ','tɕ':'ᄍ','tɕʰ':'ᄎ',f:'ᅋ',s:'ᄉ',h:'ᄒ',m:'ᄆ',n:'ᄂ','ŋ':'ᅌ',l:'ᄅ',r:'ᄙ',j:String.fromCodePoint(parseInt(CONSONANTS.j.onset,16)),w:String.fromCodePoint(parseInt(CONSONANTS.w.onset,16)),'ʔ':'ᅘ'};
-const vowel={i:'ᅵ',e:'ᅦ','ɛ':'ᅢ','ɯ':'ᅳ','ɤ':'ᅥ',a:'ᅡ',u:'ᅮ',o:'ᅩ','ɔ':'ᆂ','ə':'ᆞ'};
+export const THAI_ONSETS={p:'ᄈ','pʰ':'ᄑ',b:'ᄇ',t:'ᄄ','tʰ':'ᄐ',d:'ᄃ',k:'ᄁ','kʰ':'ᄏ','tɕ':'ᄍ','tɕʰ':'ᄎ',f:'ᅋ',s:'ᄉ',h:'ᄒ',m:'ᄆ',n:'ᄂ','ŋ':'ᅌ',l:'ᄅ',r:'ᄙ',j:String.fromCodePoint(parseInt(CONSONANTS.j.onset,16)),w:String.fromCodePoint(parseInt(CONSONANTS.w.onset,16)),'ʔ':'ᅘ'};
+export const THAI_VOWELS={i:'ᅵ',e:'ᅦ','ɛ':'ᅢ','ɯ':'ᅳ','ɤ':'ᅥ',a:'ᅡ',u:'ᅮ',o:'ᅩ','ɔ':'ᆂ','ə':'ᆞ'};
 // Thai-only display trial: reuse the established glide identities as independent codas.
 // U+1158 ssanghieuh is a provisional distinct sign for /ʔ/, not a historical sound claim.
-const independentCoda={j:onset.j,w:onset.w,'ʔ':onset['ʔ']};
-const coda={p:'ᇁ',t:'ᇀ',k:'ᆿ',m:'ᆷ',n:'ᆫ','ŋ':'ᆼ'};
+const onset=THAI_ONSETS, vowel=THAI_VOWELS;
+export const THAI_INDEPENDENT_CODAS={j:onset.j,w:onset.w,'ʔ':onset['ʔ']};
+const independentCoda=THAI_INDEPENDENT_CODAS;
+export const THAI_CODAS={p:'ᇁ',t:'ᇀ',k:'ᆿ',m:'ᆷ',n:'ᆫ','ŋ':'ᆼ'};
+const coda=THAI_CODAS;
 const toneMarks={'\u0300':'low','\u0301':'high','\u0302':'falling','\u030c':'rising'};
 const pitchMarks={'˧':'mid','˨˩':'low','˩':'low','˥˩':'falling','˦˥':'high','˥':'high','˩˩˦':'rising','˩˦':'rising'};
 export function lexicalTone(source){
