@@ -13,3 +13,11 @@ test('browser provider passes original English and rate, no IPA; no invented suc
  u.onstart();assert.equal(status.at(-1),'playing');a.stop();u.onend();assert.equal(status.at(-1),'idle');
 });
 test('no browser voice means unavailable',()=>{const a=createBrowserAudio({synth:null,Utterance:null});assert.equal(a.available,false);assert.deepEqual(a.voices('ga'),[]);assert.equal(a.play({text:'Hello',accent:'ga',voiceURI:'us'}),false);});
+
+test('AUS reference playback uses only en-AU voices and original English',()=>{
+ assert.deepEqual(matchingVoices([uk,other,us],'aus'),[other]);assert.deepEqual(matchingVoices([uk,us],'aus'),[]);
+ const calls=[];const a=createBrowserAudio({synth:{getVoices:()=>[us,uk,other],cancel(){},speak(u){calls.push(u)}},Utterance:class{constructor(text){this.text=text}}});
+ assert.equal(a.play({text:'I am, therefore I think.',accent:'aus',voiceURI:'uk'}),false);
+ assert.equal(a.play({text:'I am, therefore I think.',accent:'aus',voiceURI:'au'}),true);
+ assert.equal(calls[0].lang,'en-AU');assert.equal(calls[0].voice,other);assert.equal(calls[0].text,'I am, therefore I think.');
+});
