@@ -56,7 +56,7 @@ try{
     await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
     assert.ok(await evaluate("(()=>{const a=document.querySelector('#thai-travel-link'),b=document.querySelector('#thai-research-link'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),old=document.querySelector('#understanding-link').getBoundingClientRect();return x.left<y.left && Math.abs(x.top-y.top)<1 && Math.abs(x.width-y.width)<1 && Math.abs(x.height-y.height)<1 && x.right<=y.left && y.right<=innerWidth && x.top>old.bottom && a.getAttribute('href')==='chiangmai-travel.html' && b.getAttribute('href')==='chiangmai.html' && document.querySelector('#thai-entrances-title').textContent==='훈민바름 태국어 실험판'})()"));
   }
-  assert.ok(await evaluate("!document.querySelector('.statement') && !document.querySelector('.book-shelf') && !document.querySelector('.hero-specimen') && !!document.querySelector('#more-link') && document.querySelector('.hero-lead').textContent==='훈민바름은 세상 모든 말의 소리를 한글로 나타내려는 연구입니다.'"));
+  assert.ok(await evaluate("!document.querySelector('.statement') && !document.querySelector('.book-shelf') && !document.querySelector('.hero-specimen') && !!document.querySelector('.site-header #more-link') && !document.querySelector('.home-more') && document.querySelector('.hero-lead').textContent==='훈민바름은 세상 모든 말의 소리를 한글로 나타내려는 연구입니다.'"));
   await evaluate("document.querySelector('#more-link').click()");
   await wait("document.title==='훈민바름 더 알아보기' && document.querySelector('.specimen-card .word')?.textContent==='boost' && document.querySelectorAll('.book-card').length===4 && !!document.querySelector('#status') && !!document.querySelector('#principles')",'Research content relocated');
   await cmd('Page.navigate',{url:origin+'/index.html#books'});
@@ -222,6 +222,7 @@ try{
   await evaluate("localStorage.removeItem('barumi.chiangmai.personal.v1')");
   await cmd('Page.navigate',{url:origin+'/chiangmai-travel.html'});
   await wait("document.querySelectorAll('#cards article').length===30 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Simple traveler page RP lookup');
+  assert.ok(await evaluate("!document.querySelector('#cards .lexical-curve .unknown') && [...document.querySelectorAll('#cards .hmbr-unresolved,#cards .role-unassigned')].every(e=>!e.textContent.includes('?')) && getComputedStyle(document.querySelector('#cards .travel-glyph')).fontFamily.includes('HMBR')"));
   assert.ok(await evaluate("document.querySelector('#enAccent').value==='en-GB' && !document.querySelector('#cards .ipa') && !document.querySelector('#cards .tone-cell b') && !!document.querySelector('#cards .tone-cell svg path') && [...document.querySelectorAll('#cards .english-hmbr')].every(x=>x.dataset.accent==='rp')"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
