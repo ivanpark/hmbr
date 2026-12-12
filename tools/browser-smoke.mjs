@@ -65,6 +65,8 @@ try{
   await wait("document.querySelector('#learner-guide-link')?.getBoundingClientRect().width>0",'Home restored');
   await evaluate("document.querySelector('#learner-guide-link').click()");
   await wait("document.title==='훈민바름 길라잡이' && document.querySelector('#guide-start')?.getBoundingClientRect().width>0",'Learner guide is reachable');
+  await wait("document.querySelectorAll('[data-mapping-guide=english] .mapping-table').length===3 && document.querySelectorAll('[data-mapping-guide=english] .mapping-note').length>30",'English reference maps and haerye');
+  assert.ok(await evaluate("document.querySelectorAll('.mapping-table thead tr').length===3 && [...document.querySelectorAll('.mapping-table thead tr')].every(r=>r.cells.length===2) && document.documentElement.scrollWidth<=innerWidth+1"));
   await cmd('Page.navigate',{url:origin+'/index.html'});
   await wait("document.querySelector('#understanding-link')?.getBoundingClientRect().width>0",'Homepage restored');
   await evaluate("document.querySelector('#understanding-link').click()");
@@ -222,6 +224,10 @@ try{
   await evaluate("localStorage.removeItem('barumi.chiangmai.personal.v1')");
   await cmd('Page.navigate',{url:origin+'/chiangmai-travel.html'});
   await wait("document.querySelectorAll('#cards article').length===30 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Simple traveler page RP lookup');
+  await wait("document.querySelectorAll('[data-mapping-guide=thai] .mapping-table').length===3 && document.querySelectorAll('.mapping-tone').length===5",'Thai reference maps and tones');
+  await evaluate("document.querySelector('#thai-mapping').open=true");
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('[data-mapping-guide=thai] .mapping-note').length===31"));
+  await evaluate("document.querySelector('#thai-mapping').open=false");
   await wait("document.querySelector('#entry-E14 .english-hmbr[data-ready=true]')",'RP unsweetened lookup');
   assert.ok(await evaluate("!document.querySelector('#entry-E14 .english-hmbr .hmbr-unresolved') && [...document.querySelectorAll('#entry-E12 > .solution > .thai-hmbr .tone-cell')].map(e=>e.getAttribute('aria-label')).join(',')==='중평 성조,저 성조,중평 성조,하강 성조,중평 성조,중평 성조,상승 성조,고 성조'"));
   assert.ok(await evaluate("!document.querySelector('#cards .travel-glyph .role-unassigned')"));
