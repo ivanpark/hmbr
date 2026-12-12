@@ -111,8 +111,8 @@ function card(x){
  const body=elt('div',null,'solution'),practice=$('practice').checked&&!isV;
  body.hidden=practice;
  if(practice){const reveal=btn('태국어·대답 보기',()=>{body.hidden=!body.hidden;reveal.setAttribute('aria-expanded',String(!body.hidden));reveal.textContent=body.hidden?'태국어·대답 보기':'다시 가리기';});reveal.classList.add('reveal');reveal.setAttribute('aria-expanded','false');body.id='answer-'+id;reveal.setAttribute('aria-controls',body.id);p.append(reveal);}
- const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',fmt(x.ipa),'ipa'),text('English',x.en,'en'),elt('p',fmt(x.ga),'ipa'));if(tab==='shared'&&x.content_version!==2)body.append(elt('p','초기 생성 자료 · IPA와 설명 재검토 필요','notice'));
- if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(x.ipa));
+ const legacy=tab==='shared'&&x.content_version!==2;const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',legacy?'태국어 IPA · 교정 대기':fmt(x.ipa),'ipa'),text('English',x.en,'en'),elt('p',legacy?'영어 IPA · 교정 대기':fmt(x.ga),'ipa'));if(legacy)body.append(elt('p','초기 생성 자료 · IPA와 설명 재검토 필요','notice'));
+ if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(legacy?null:x.ipa));
  const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(cardAudio(x,'태국어 합성음',x.th,'th'));if(x.en)play.append(cardAudio(x,'영어 합성음',x.en,'en'));body.append(play);
  const d=elt('details');d.append(elt('summary',isV?'쓰임과 출처':'돌아오는 말 · 한마디 더 · 출처'));
  if(!isV){const t=elt('div',null,'turns');t.append(text(tab==='shared'?'현지인 대답':'대답 예',x.response_th,'th'),text('뜻',x.response_ko),text(tab==='shared'?(x.content_version===2?'내가 한마디 더':'초기 후속 표현 · 화자 검토 필요'):'한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(cardAudio(x,'대답 듣기',x.response_th,'th','response'));if(x.follow_th)dialogAudio.append(cardAudio(x,'한마디 더 듣기',x.follow_th,'th','follow'));t.append(dialogAudio);d.append(t);

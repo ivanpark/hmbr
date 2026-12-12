@@ -18,8 +18,8 @@ class Rejected(Exception):
         self.status=status
 # Format checks are not phonetic or translation verification.
 TONES=('˧','˨˩','˥˩','˦˥','˩˩˦')
-THAI_SYLLABLE=re.compile(r'[ptkbdɡmnŋɲfshɕtʰkʰpʰʔwrljaeiouɛɔɤɯəː̯̚]+(?:˧|˨˩|˥˩|˦˥|˩˩˦)')
-GA_CHARS=re.compile(r"[a-zɡɹɚɝɪʊɛæɑɔʌəʃʒθðŋˈˌː. ]+")
+THAI_SYLLABLE=re.compile(r'[ptkbdɡmnŋɲfshɕtʰkʰpʰʔwrljaeiouɛɔɤɯəː̯̚͡]+(?:˧|˨˩|˥˩|˦˥|˩˩˦)')
+GA_CHARS=re.compile(r"[pbtdkɡgfvθðszʃʒhmnŋlɹrjwɪiɛeæɑaɔoʊuʌəɚɝˈˌː. ]+")
 def ipa_core(value):
     return value.strip().strip('/').strip()
 def valid_thai_ipa(value):
