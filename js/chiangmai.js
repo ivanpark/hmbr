@@ -1,5 +1,5 @@
 import {lookup} from './dict.js?v=20261212-rp-coverage';
-import {thaiSyllables} from './thai-display.js?v=2';
+import {thaiSyllables} from './thai-display.js?v=3';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
