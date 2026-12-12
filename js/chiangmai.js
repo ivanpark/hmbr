@@ -17,7 +17,7 @@ const mobileView=window.matchMedia('(max-width: 700px)');
 let deckMode=simple&&mobileView.matches,viewOverride=false,deckId=null;
 const deckReady=()=>simple&&!!$('deck-controls');
 function stopPlayback(){stopShared();cached.stop();window.speechSynthesis?.cancel();}
-function moveDeck(delta){const list=filtered();const at=list.findIndex(x=>x.id===deckId),next=list[at+delta];if(!next)return;stopPlayback();deckId=next.id;render();$('deck-controls').scrollIntoView({block:'start',behavior:'auto'});}
+function moveDeck(delta){const list=filtered();const at=list.findIndex(x=>x.id===deckId),next=list[at+delta];if(!next)return;stopPlayback();deckId=next.id;render();$('cards').scrollIntoView({block:'start',behavior:'auto'});}
 DATA.shared=[];
 const sharedBase=/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.run\.app$/.test(sharedEndpoint)?sharedEndpoint:null;
 function stopShared(){if(sharedAudio){sharedAudio.pause();sharedAudio=null;}}
@@ -281,7 +281,7 @@ $('shared-form').addEventListener('submit',async e=>{
   const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
   const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'생성 실패');
   if(!validShared(data.entry))throw Error('생성 결과 형식 오류');
-  $('shared-ko').value='';tab='shared';single=null;deckId=data.entry.id;$('find').value='';await refreshShared();render();if(deckReady()&&deckMode&&DATA.shared.some(x=>x.id===data.entry.id))$('deck-controls').scrollIntoView({block:'start',behavior:'auto'});if(simple)sharedStatus(data.entry.ipa?'새 표현이 저장됐어요!':'저장 완료 · 태국어 발음 표기 준비 중');else if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
+  $('shared-ko').value='';tab='shared';single=null;deckId=data.entry.id;$('find').value='';await refreshShared();render();if(deckReady()&&deckMode&&DATA.shared.some(x=>x.id===data.entry.id))$('cards').scrollIntoView({block:'start',behavior:'auto'});if(simple)sharedStatus(data.entry.ipa?'새 표현이 저장됐어요!':'저장 완료 · 태국어 발음 표기 준비 중');else if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
  }catch(err){sharedStatus('생성 실패: '+err.message);}
  finally{sharedPosting=false;$('shared-submit').disabled=false;}
 });
