@@ -1,9 +1,10 @@
-import { connectedController } from './connected-ui.js?v=20261212-compose';
-import { convertWord, convertPhrase } from './engine.js?v=20261211-coda';
+import { connectedController } from './connected-ui.js?v=priority-I';
+import { convertPhrase } from './engine.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';
-import { lookup } from './dict.js?v=20261012-t-variants';
+import { lookup } from './dict.js?v=priority-I';
 import { VERSION } from './registry.js';
+import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=priority-I';
 import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261211-coda';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -28,21 +29,30 @@ function addNote(text) { $('result-notes').append(el('p', text)); $('result-note
 function render(result, renderRun, speech = false, audioText = '') {
   bundle = result;
   const records = result.records;
-  const ready = records.length > 0 && records.every(r => r.serialization.status === 'available');
-  const displayReady = records.length > 0 && records.every(r => r.availability?.visual_display === 'available' || r.serialization.status === 'available');
+  const slots = lexicalSlots(records,result.token_results);
+  const incomplete = !!result.token_results?.some(t=>t.status!=='converted');
+  const ready = !incomplete && records.length > 0 && records.every(r => r.serialization.status === 'available');
+  const displayReady = !incomplete && records.length > 0 && records.every(r => r.availability?.visual_display === 'available' || r.serialization.status === 'available');
   const review = records.some(r => r.analysis.status !== 'mapped' || r.source.provenance.review_status === 'unreviewed');
   $('word-results').replaceChildren(); $('record-inspector').replaceChildren(); $('result-notes').replaceChildren(); $('result-notes').hidden = true;
   $('manual-copy').hidden = true;
   $('result-state').textContent = !displayReady ? '미결 항목 있음' : !ready ? '표시 가능 · 평문 직렬화 제한' : review ? '검토 필요 · 시범 변환' : '시범 변환';
   $('result-state').className = `state${!ready || review ? ' warning' : ''}`;
   const notes = new Set();
-  for (const r of records) {
+  for (const {record:r,token} of slots) {
     const article = el('article', undefined, 'word-result');
+    if (token) article.dataset.tokenIndex=String(token.token_index);
+    if (!r) {
+      article.append(el('p',token.spelling,'word-label'),el('p',token.error.message,'unavailable'));
+      if (typeof token.source?.ipa==='string') article.append(el('p','사전 원문: '+token.source.ipa,'word-ipa'));
+      $('word-results').append(article);
+      continue;
+    }
     const label = el('p', undefined, 'word-label'); label.append(el('span', r.source.spelling || 'IPA 직접 입력'));
     const provenance = r.source.provenance;
     label.append(el('span', provenance.kind === 'document-example' ? '문서 예시' : provenance.kind === 'dictionary-correction' ? '사전 · 개별 교정' : provenance.kind === 'supplied-dictionary' ? '사전 · 검수 전' : '직접 입력', 'source-chip'));
     article.append(label);
-    if(audioText && r.source.spelling)article.append(audio.wordButton(r.source.spelling));
+    if(audioText && !incomplete && r.source.spelling)article.append(audio.wordButton(r.source.spelling));
     if (r.availability?.visual_display === 'available' || r.serialization.status === 'available') {
       const display = el('div', undefined, 'hmbr');
       display.setAttribute('aria-label', `${r.source.spelling || r.source.ipa}, ${r.canonicalModel.blocks.length}개 음절블록`);
@@ -67,12 +77,12 @@ function render(result, renderRun, speech = false, audioText = '') {
     article.append(el('p', `/${r.source.ipa.replace(/^\/|\/$/g,'')}/`, 'word-ipa'));
     $('word-results').append(article);
     for (const msg of [...r.issues, ...r.warnings]) notes.add(`${r.source.spelling || r.source.ipa}: ${msg.message}`);
-    if (provenance.review_status === 'unreviewed') notes.add(provenance.note.replace(/[.。]$/u,'') + '. 사전의 IPA가 올바른지는 별도로 확인해 주세요.');
+    if (provenance.review_status === 'unreviewed') notes.add((provenance.note || '출처 미검수').replace(/[.。]$/u,'') + '. 사전의 IPA가 올바른지는 별도로 확인해 주세요.');
   }
   if ($('record-details').open) renderInspectors();
   renderArticulation(records);
-  if(speech || records.length>1)connected.start(records,{accent:accent(),tokens:result.input_tokens || []},renderRun,{recommend:!speech});
-  if(audioText)audio.setTarget(audioText,accent(),$('connected-panel').hidden?$('lab-audio-host'):$('connected-audio-host'));
+  if(records.length && (speech || slots.length>1))connected.start(records,{accent:accent(),tokens:result.input_tokens || [],tokenResults:result.token_results},renderRun,{recommend:!speech});
+  if(audioText && !incomplete)audio.setTarget(audioText,accent(),$('connected-panel').hidden?$('lab-audio-host'):$('connected-audio-host'));
   for (const note of notes) addNote(note);
   if (!ready) addNote('NFD 정본 평문을 만들 수 없는 단어가 포함되어 전체 자모열 복사를 제공하지 않습니다. 화면 표시와 구조형의 상태는 전체 기록에서 따로 확인할 수 있습니다.');
   $('btn-copy').disabled = !ready; $('btn-json').disabled = false;
@@ -167,9 +177,8 @@ async function doConvert(event, speech = false) {
     let result;
     if (selectedMode==='english') {
       const found=await lookup(input,selectedAccent);if(id!==request)return;
-      if(found.missing.length)throw new Error(`사전에 없는 단어: ${found.missing.join(', ')}. IPA 직접 입력을 이용해 주세요.`);
-      if(!found.entries.length)throw new Error('영어 단어를 입력해 주세요.');
-      result={schema_version:VERSION,source_input:input,input_tokens:found.entries.map(e=>e.input_token),records:found.entries.map(e=>convertWord(e.ipa,{accent:selectedAccent,spelling:e.spelling,provenance:e.provenance}))};
+      if(!found.items.length)throw new Error('영어 단어를 입력해 주세요.');
+      result={schema_version:VERSION,source_input:input,...convertLexicalLookup(found,selectedAccent)};
     } else result=convertPhrase(input,{accent:selectedAccent});
     if(id!==request)return;
     const renderRun=result.records.some(r=>r.availability?.visual_display==='available' || r.serialization.status==='available')
@@ -179,8 +188,8 @@ async function doConvert(event, speech = false) {
       if(selectedMode==='english'&&input.length>500)addNote('참고 음성은 500자 이하의 영어 표현에 제공됩니다.');
       if(speech){
         const panel=$('connected-panel');
-        if(panel.hidden)status('이 입력에서 제안할 연결 발음이 없습니다. 구·문장이나 GA button·winter로 연습해 보세요.');
-        else {status('연결 후보를 준비했습니다. 추천을 살펴보고 원하는 부분을 켜세요.','ok');$('connected-title').focus({preventScroll:true});panel.scrollIntoView({behavior:'smooth',block:'start'});}
+        if(panel.hidden && !result.token_results?.some(t=>t.status!=='converted'))status('이 입력에서 제안할 연결 발음이 없습니다. 구·문장이나 GA button·winter로 연습해 보세요.');
+        else if(!panel.hidden) {status('연결 후보를 준비했습니다. 추천을 살펴보고 원하는 부분을 켜세요.','ok');$('connected-title').focus({preventScroll:true});panel.scrollIntoView({behavior:'smooth',block:'start'});}
       }
     }
   }catch(error){if(id===request){clearArticulation();connected.clear();audio.clear();$('word-results').replaceChildren(el('p','결과를 만들지 못했습니다. 입력을 확인해 주세요.','empty-message'));$('record-inspector').replaceChildren();$('result-notes').hidden=true;$('manual-copy').hidden=true;$('result-state').textContent='입력 확인';status(error.message,'error');}}
@@ -204,7 +213,7 @@ for(const button of document.querySelectorAll('[data-example]'))button.addEventL
 });
 $('font-size').addEventListener('input',e=>{$('word-results').style.setProperty('--output-size',`${e.target.value}px`);$('size-value').value=e.target.value;});
 $('btn-copy').addEventListener('click',async()=>{
-  if(!bundle || bundle.records.some(r=>r.serialization.text===null))return;
+  if(!bundle || !bundle.records.length || bundle.token_results?.some(t=>t.status!=='converted') || bundle.records.some(r=>r.serialization.text===null))return;
   const text=bundle.records.map(r=>r.serialization.text).join(' ');const id=request;
   try{if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(text);if(id===request)status('자모열을 복사했습니다. 강세·출처도 보존하려면 전체 기록을 저장하세요.','ok');}
   catch{if(id!==request)return;$('copy-value').value=text;$('manual-copy').hidden=false;$('copy-value').focus();$('copy-value').select();status('아래 자모열을 선택해 직접 복사해 주세요.');}

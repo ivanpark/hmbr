@@ -1,5 +1,6 @@
 import { convertWord } from './engine.js?v=20261211-coda';
-import { tVariants, resolveTChoices } from './t-variants.js?v=20261211-coda';
+import { tVariants, resolveTChoices } from './t-variants.js?v=priority-I';
+import { lexicalSlots } from './lexical-conversion.js?v=priority-I';
 
 export const CONNECTED_VERSION = 'connected-speech-t-variants-20261211';
 export const CONNECTED_SOURCES = {
@@ -18,16 +19,21 @@ const last = s => phones(s).at(-1) || '';
 const weakForms = { a:'ə', an:'ən', and:'ənd', of:'əv', to:'tə', the:'ðə', can:'kən' };
 
 // Original records are immutable. This is an explicitly separate practice layer.
-export function createConnectedModel(records, { accent = 'rp', tokens = [] } = {}) {
+export function createConnectedModel(records, { accent = 'rp', tokens = [], tokenResults } = {}) {
+  const slots=lexicalSlots(records,tokenResults);
   return {
-    accent, records,
-    words: records.map((r, i) => ({
-      label: r.source.spelling || `IPA ${i + 1}`,
-      spelling: r.source.spelling.toLowerCase(),
-      ipa: r.normalized_ipa || r.source.ipa.replace(/^\/|\/$/gu, ''),
-      usable: r.canonicalModel?.status === 'complete' && !!r.normalized_ipa && !r.issues?.length,
-      pause: /[,;:.!?…—–][”'’")\]]*$/u.test(tokens[i] || '')
-    }))
+    accent, records:slots.map(s=>s.record),
+    words:slots.map(({record:r,token},i)=>{
+      const pause=/[,;:.!?…—–][”'’")\]]*$/u.test(tokens[i]||'');
+      if (!r || token?.status==='unresolved') return {label:token.spelling,spelling:token.spelling.toLowerCase(),ipa:'…',usable:false,gap:true,pause};
+      return {
+        label:r.source.spelling || 'IPA '+(i+1),
+        spelling:r.source.spelling.toLowerCase(),
+        ipa:r.normalized_ipa || r.source.ipa.replace(/^\/|\/$/gu,''),
+        usable:r.canonicalModel?.status==='complete' && !!r.normalized_ipa && !r.issues?.length,
+        pause
+      };
+    })
   };
 }
 
@@ -46,7 +52,7 @@ export function evaluateConnected(model, options = {}, selection = []) {
   };
   // Weak forms first: following boundary suggestions see the selected form.
   words.forEach((w,i) => {
-    const target = weakForms[w.spelling], next = words[i + 1];
+    const target = Object.hasOwn(weakForms,w.spelling) ? weakForms[w.spelling] : null, next = words[i + 1];
     if (!w.usable || !next?.usable || !target || plain(w.ipa) === target) return;
     // The /tə, ðə/ versions here are restricted to a following consonant.
     if (['to','the'].includes(w.spelling) && vowel.test(first(next.ipa))) return;
@@ -117,7 +123,7 @@ export function evaluateConnected(model, options = {}, selection = []) {
   }));
   return { version:CONNECTED_VERSION, accent:model.accent, pace, emphasis:[...emphasis], pauses:[...pauses],
     candidates, applied, joins:[...joins], words, records,surface_annotations,
-    surface_records:words.map((w,i)=>({word_index:i,ipa:w.surface_ipa,hmbr_reference_ipa:w.ipa,display_status:w.display_notes.length?'broad-reference':'derived',display_notes:w.display_notes})),
+    surface_records:words.map((w,i)=>({word_index:i,ipa:w.gap?null:w.surface_ipa,hmbr_reference_ipa:w.gap?null:w.ipa,display_status:w.gap?'unavailable':w.display_notes.length?'broad-reference':'derived',display_notes:w.display_notes})),
     original_ipa:model.words.map(w=>w.ipa).join(' '), connected_ipa:phrase(words.map(w=>w.surface_ipa)) };
 }
 

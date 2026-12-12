@@ -1,9 +1,10 @@
-import { convertPhrase, convertWord } from './engine.js?v=20261211-coda';
-import { lookup,loadJSON } from './dict.js';
+import { convertPhrase } from './engine.js?v=20261211-coda';
+import { lookup,loadJSON } from './dict.js?v=priority-I';
+import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=priority-I';
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
-import { connectedController } from './connected-ui.js?v=20261212-compose';
+import { connectedController } from './connected-ui.js?v=priority-I';
 import { pilotAudio } from './audio/pilot-audio.js?v=20261212-voices';
 import { prosodyController } from './prosody/overlay.js?v=20261212';
 const connected=connectedController();
@@ -42,26 +43,31 @@ async function convert(event, pilotId=null) {
   if(!text&&!pilotId) {message('변환할 표현이나 IPA를 입력해 주세요.','problem');return;}
   message('변환 및 글꼴 측정 중…');
   try {
-    let records, missing=[], curated=null, tokens=[];
+    let records, tokenResults, curated=null, tokens=[];
     if(pilotId){curated=pilotPhrase(await library,pilotId);if(!curated)throw Error('알 수 없는 예시');records=curated.records;tokens=curated.inputTokens;}
     else if(mode==='ipa')records=convertPhrase(text,{accent}).records;
     else {
       const found=await lookup(text,accent);
-      missing=found.missing;
-      tokens=found.entries.map(e=>e.input_token);
-      records=found.entries.map(e=>convertWord(e.ipa,{accent,spelling:e.spelling,provenance:e.provenance}));
+      ({records,token_results:tokenResults,input_tokens:tokens}=convertLexicalLookup(found,accent));
     }
     const renderRun=records.some(r=>r.availability?.visual_display==='available')
       ?await prepareOpticalRenderer():null;
     if(id!==request)return;
     const content=document.createDocumentFragment();
+    const slots=lexicalSlots(records,tokenResults);
+    const incomplete=!!tokenResults?.some(t=>t.status!=='converted');
     if(curated){content.append(element('h2',curated.phrase.english),element('p',curated.phrase.korean),element('p',curated.phrase.usage_ko,'meta'));}
-    if(missing.length)content.append(element('p','사전에 없는 낱말: '+missing.join(', ')+' — IPA를 직접 입력해 주세요.','problem'));
-    if(!records.length){content.append(element('p','변환할 수 있는 낱말이 없습니다.'));results.replaceChildren(content);return;}
-    for(const r of records){
+    if(!slots.length){content.append(element('p','변환할 수 있는 낱말이 없습니다.'));results.replaceChildren(content);return;}
+    for(const {record:r,token} of slots){
       const card=element('article',undefined,'word-card');
+      if(token)card.dataset.tokenIndex=String(token.token_index);
+      if(!r){
+        card.append(element('p',token.spelling,'word-title'),element('p',token.error.message,'problem'));
+        if(typeof token.source?.ipa==='string')card.append(element('p','사전 원문: '+token.source.ipa,'ipa'));
+        content.append(card);continue;
+      }
       card.append(element('p',r.source.spelling||'IPA 직접 입력','word-title'));
-      if(r.source.spelling&&mode!=='ipa'&&!missing.length)card.append(audio.wordButton(r.source.spelling));
+      if(r.source.spelling&&mode!=='ipa'&&!incomplete)card.append(audio.wordButton(r.source.spelling));
       card.append(element('p','/'+r.source.ipa.replace(/^[/]|[/]$/g,'')+'/','ipa'));
       if(renderRun&&r.availability?.visual_display==='available'){
         const surface=element('div',undefined,'hmbr');
@@ -86,13 +92,13 @@ async function convert(event, pilotId=null) {
     }
     results.replaceChildren(content);
     // Do not connect across missing dictionary words or present partial input as a whole phrase.
-    if(records.length>1&&!missing.length){
+    if(records.length && slots.length>1){
       document.getElementById('pilot-connected-expression').textContent=curated?.phrase.english||text;
       document.getElementById('pilot-connected-meaning').textContent=curated?.phrase.korean||'';
-      connected.start(records,{accent:curated?'ga':accent,tokens},renderRun,{recommend:true});
-      if(mode!=='ipa'&&records.every(r=>r.availability?.visual_display==='available'))prosody.start(curated?.phrase.english||text);
+      connected.start(records,{accent:curated?'ga':accent,tokens,tokenResults},renderRun,{recommend:true});
+      if(mode!=='ipa'&&!incomplete&&records.every(r=>r.availability?.visual_display==='available'))prosody.start(curated?.phrase.english||text);
     }
-    if(mode!=='ipa'&&!missing.length){
+    if(mode!=='ipa'&&!incomplete&&records.length){
       const host=records.length>1?document.getElementById('connected-audio-host'):results;
       audio.setTarget(curated?.phrase.english||text,curated?'ga':accent,host);
     }

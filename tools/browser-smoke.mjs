@@ -68,7 +68,7 @@ try{
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.querySelector('#pilot-form') && document.querySelector('#phrase').value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel').hidden",'Clean learner entry');
   assert.ok(await evaluate("document.querySelector('#pilot-form').firstElementChild.id==='phrase-label'"));
-  await cmd('Page.navigate',{url:origin+'/pilot.html#pilot=airport-baggage'});
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=airport&qa=1#pilot=airport-baggage'});
   await wait("!!document.querySelector('#results svg.ink-glyph')",'Preserved explicit curated phrase optical rendering');
   assert.ok(await evaluate("(()=>{const f=document.querySelector('#pilot-form');return f===document.querySelector('main > header').nextElementSibling && f.getBoundingClientRect().bottom<=document.querySelector('#connected-panel').getBoundingClientRect().top && !document.querySelector('#phrase-library')})()"));
   assert.equal(await evaluate("document.querySelector('#phrase-label').textContent"),'영어 단어, 표현 또는 문장을 입력하세요.');
@@ -153,6 +153,16 @@ try{
   assert.equal(await evaluate("document.querySelector('#audio-panel').hidden"),true);
   await evaluate("document.querySelector('#in-ipa').value='/kætʃ ɪt/';document.querySelector('#btn-connect').click()");
   await wait("Array.from(document.querySelectorAll('#connected-hmbr .el-coda svg text')).some(n=>n.textContent==='ᅉ')",'Connected-speech coda display');
+  await evaluate("document.querySelector('[name=mode][value=english]').click(); const input=document.querySelector('#in-english'); input.value='alpha AD-HOC beta'; input.dispatchEvent(new Event('input')); document.querySelector('#btn-convert').click()");
+  await wait("document.querySelector('#word-results [data-token-index]:nth-child(3) svg.ink-glyph') && document.querySelector('#word-results [data-token-index]:nth-child(2)').textContent.includes('æd hɒk')",'Lab malformed row with good optical neighbours');
+  assert.ok(await evaluate("(()=>{const r=[...document.querySelectorAll('#word-results .word-result')];return r.length===3 && r[0].textContent.includes('alpha') && r[0].querySelector('svg.ink-glyph') && !r[1].querySelector('svg.ink-glyph') && r[2].textContent.includes('beta') && document.querySelector('#btn-copy').disabled && !document.querySelector('#btn-json').disabled && document.querySelector('#audio-panel').hidden})()"));
+  assert.ok(await evaluate("document.querySelector('#connected-ipa').textContent.includes('…') && !document.querySelector('#connected-ipa').textContent.includes('‿')"));
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=lexical-containment#text=alpha+AD-HOC+beta&accent=rp'});
+  await wait("document.querySelector('#results [data-token-index]:nth-child(3) svg.ink-glyph') && document.querySelector('#results [data-token-index]:nth-child(2)').textContent.includes('æd hɒk')",'Learner malformed row with good optical neighbours');
+  assert.ok(await evaluate("(()=>{const r=[...document.querySelectorAll('#results .word-card')];return r.length===3 && r[0].textContent.includes('alpha') && r[0].querySelector('svg.ink-glyph') && !r[1].querySelector('svg.ink-glyph') && r[2].textContent.includes('beta') && document.querySelector('#audio-panel').hidden && document.querySelector('#prosody-controls').hidden})()"));
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=lexical-gap#text=pick+zzlexicalnonwordxxx+up+pick+it&accent=rp'});
+  await wait("document.querySelector('#cs-link-3') && document.querySelector('#connected-ipa').textContent.includes('…')",'Learner keeps legal connected boundary after missing-token gap');
+  assert.ok(await evaluate("!document.querySelector('#cs-link-0') && !document.querySelector('#cs-link-1') && document.querySelector('#connected-ipa').textContent.includes('pɪk‿ɪt')"));
   assert.deepEqual(errors,[]);
-  console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard and connected display');
+  console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}

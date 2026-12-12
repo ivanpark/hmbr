@@ -1,5 +1,5 @@
-import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=20261211-coda';
-import { composeConnectedDisplay } from './connected-composition.js?v=20261212';
+import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=priority-I';
+import { composeConnectedDisplay } from './connected-composition.js?v=priority-I';
 
 const el = (tag,text,cls) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const $ = id => document.getElementById(id);
@@ -17,7 +17,7 @@ export function connectedController() {
     $('connected-original').textContent='/'+snapshot.original_ipa+'/';
     $('connected-ipa').textContent='['+snapshot.connected_ipa+']';
     const hasUnknown=model.words.some(w=>!w.usable);
-    $('connected-warning').textContent=hasUnknown?'미결 단어가 닿는 경계는 추천하지 않습니다. 원문 IPA를 확인해 주세요.':model.records.some(r=>r.source.provenance.review_status==='unreviewed')?'사전의 미검수 IPA를 바탕으로 한 연습 제안입니다. 원문 발음도 확인해 주세요.':'추천은 강조·속도·쉼 설정을 바탕으로 한 선택지이며, 하나의 정답이 아닙니다.';
+    $('connected-warning').textContent=hasUnknown?'미결 단어가 닿는 경계는 추천하지 않습니다. 원문 IPA를 확인해 주세요.':model.records.some(r=>r?.source.provenance.review_status==='unreviewed')?'사전의 미검수 IPA를 바탕으로 한 연습 제안입니다. 원문 발음도 확인해 주세요.':'추천은 강조·속도·쉼 설정을 바탕으로 한 선택지이며, 하나의 정답이 아닙니다.';
     $('connected-words').replaceChildren();
     model.words.forEach((w,i)=>{
       const card=el('div',undefined,'connected-word');card.append(el('strong',w.label));
@@ -44,14 +44,14 @@ export function connectedController() {
     snapshot.records.forEach((r,i)=>{
       if(!group){group=el('span',undefined,'connected-render-group');$('connected-hmbr').append(group);}
       const part=el('span',undefined,'connected-render-word');part.title=model.words[i].label;
-      if((r.availability?.visual_display==='available' || r.serialization.status==='available') && renderRun){
+      if(r && (r.availability?.visual_display==='available' || r.serialization.status==='available') && renderRun){
         const display=el('span',undefined,'hmbr');
         for(const b of composition.words[i].blocks){
           const block=el('span',undefined,'block');block.append(el('span','〔','bracket'));
           b.runs.forEach(run=>block.append(renderRun(run)));block.append(el('span','〕','bracket'));display.append(block);
         }
         part.append(display);
-      }else part.append(el('span','자형 미결','artic-unresolved'));
+      }else part.append(el('span',model.words[i].gap?model.words[i].label+' · 발음 미결':'자형 미결','artic-unresolved'));
       for(const note of snapshot.words[i].display_notes)part.append(el('small',note,'connected-reference'));
       group.append(part);
       if(i<snapshot.records.length-1&&!fused.has(i)){const mark=options.pauses.includes(i)?' | ':snapshot.joins.includes(i)?'‿':'·';$('connected-hmbr').append(el('span',mark,'connected-join'));group=null;}

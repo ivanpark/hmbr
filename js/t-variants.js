@@ -27,6 +27,8 @@ export function tVariants(model,{pace,emphasis,pauses}) {
       const tail=w.ipa.slice(offset+1),right=tokens[j+1]?.ipa||'';
       const final=j===tokens.length-1;
       const next=model.words[i+1];
+      // An unavailable next token is a barrier, not a segment or a chosen pause.
+      if(final && next && !next.usable)return;
       const nextSound=final && next?.usable && !pauses.has(i) ? model.records[i+1].canonicalModel.phonemeTokens[0]?.ipa||'' : right;
       const nextToken=tokens[j+1];
       const nextUnit=record.canonicalModel.mappingUnits.find(u=>u.token_ids.includes(nextToken?.id));

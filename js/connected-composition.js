@@ -8,10 +8,10 @@ export const CONNECTED_COMPOSITION_PROFILE='connected-display-resyllabification-
 // resyllabification and not a replacement for the lexical NFD records.
 // Each original vowel nucleus retains its word's stress and proportional sizes.
 export function composeConnectedDisplay(snapshot) {
-  const words=snapshot.records.map(r=>({
+  const words=snapshot.records.map(r=>r ? ({
     available:r.availability?.visual_display==='available',
     blocks:r.canonicalModel.blocks.map((b,i)=>({...r.display.blocks[i],ipa:b.ipa,stress:b.stress})),
-  }));
+  }) : {available:false,blocks:[]});
   const transfers=[];
   const parse=ipa=>convertWord(ipa,{accent:snapshot.accent});
   const phonemes=r=>r.canonicalModel.phonemeTokens.map(t=>t.ipa);
