@@ -190,6 +190,10 @@ try{
   await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-th',name:'Thai',lang:'th-TH',localService:true},{voiceURI:'mock-au',name:'AU',lang:'en-AU',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'));document.querySelector('#enAccent').value='en-AU';document.querySelector('#enAccent').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#thVoice').value"),'mock-th');
   assert.equal(await evaluate("document.querySelector('#enVoice').value"),'mock-au');
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('[data-speech-lang]')).every(b=>!b.disabled)"));
+  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-au',name:'AU',lang:'en-AU',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('[data-speech-lang=th]')).every(b=>b.disabled) && Array.from(document.querySelectorAll('[data-speech-lang=en]')).every(b=>!b.disabled)"));
+
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
