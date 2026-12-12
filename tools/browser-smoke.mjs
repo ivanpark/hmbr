@@ -196,15 +196,13 @@ try{
   await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-au',name:'AU',lang:'en-AU',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
   assert.ok(await evaluate("Array.from(document.querySelectorAll('[data-speech-lang=th]')).every(b=>b.disabled) && Array.from(document.querySelectorAll('[data-speech-lang=en]')).every(b=>!b.disabled)"));
 
-  // A new learner draft can be saved without an English or Thai translation.
-  await evaluate("document.querySelector('#add-entry').click();document.querySelector('#entry-ko').value='새 표현 연습';document.querySelector('#personal-form').requestSubmit()");
-  assert.ok(await evaluate("document.querySelector('[data-mode=personal]').getAttribute('aria-pressed')==='true' && document.querySelector('#cards article h2').textContent==='새 표현 연습' && document.querySelector('#personalCount').textContent==='1'"));
-  await cmd('Page.navigate',{url:origin+'/chiangmai.html?personal=reload'});
-  await wait("document.querySelector('#personalCount')?.textContent==='1'",'Personal draft persists after reload');
-  await evaluate("document.querySelector('[data-mode=personal]').click();document.querySelector('[data-action=edit]').click();document.querySelector('#entry-en').value='New expression';document.querySelector('#personal-form').requestSubmit()");
-  assert.ok(await evaluate("document.querySelector('#cards article').textContent.includes('New expression')"));
-  await evaluate("window.confirm=()=>true;document.querySelector('[data-action=delete]').click()");
-  assert.equal(await evaluate("document.querySelector('#personalCount').textContent"),'0');
+  assert.ok(await evaluate("!document.querySelector('[data-mode=personal]') && !document.querySelector('#personal-form') && !!document.querySelector('#shared-form')"));
+  await evaluate("localStorage.setItem('barumi.chiangmai.personal.v1',JSON.stringify([{id:'P-test',ko:'기존 자료',en:'',th:'',note:''}]))");
+  await cmd('Page.navigate',{url:origin+'/chiangmai.html?legacy=reload'});
+  await wait("document.querySelector('#legacy-drafts')?.hidden===false",'Legacy draft backup remains accessible');
+  assert.ok(await evaluate("JSON.parse(localStorage.getItem('barumi.chiangmai.personal.v1'))[0].ko==='기존 자료'"));
+  assert.ok(await evaluate("!document.querySelector('#shared-code') && !!document.querySelector('#shared-ko')"));
+  await evaluate("localStorage.removeItem('barumi.chiangmai.personal.v1')");
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}

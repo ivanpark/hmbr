@@ -89,75 +89,33 @@ function tonePreview(ipa){
 }
 
 
-// Personal drafts are local to this browser; no publishing, cloud calls, or canonical claims.
-const PERSONAL_KEY='barumi.chiangmai.personal.v1',MAX_PERSONAL=200;
-const personalFields=['ko','en','th','note'];
-function loadPersonal(){
- try{
-  const raw=JSON.parse(localStorage.getItem(PERSONAL_KEY)||'[]');
-  if(!Array.isArray(raw))throw Error('bad data');
-  const ids=new Set();
-  return raw.slice(0,MAX_PERSONAL).filter(x=>x&&typeof x.id==='string'&&/^P-[a-zA-Z0-9-]+$/.test(x.id)&&!ids.has(x.id)&&personalFields.every(k=>typeof x[k]==='string'&&x[k].length<=500)&&x.ko.trim()&&ids.add(x.id)).map(x=>({id:x.id,...Object.fromEntries(personalFields.map(k=>[k,x[k]])),verification:'learner-draft'}));
- }catch{$('personal-status').textContent='저장된 회화를 읽을 수 없습니다. 브라우저 저장 설정을 확인해 주세요.';return [];}
-}
-DATA.personal=loadPersonal();
-let editing=null;
-function savePersonal(next){
- try{localStorage.setItem(PERSONAL_KEY,JSON.stringify(next));}catch{$('personal-status').textContent='저장 실패: 브라우저 저장 공간이나 설정을 확인해 주세요.';return false;}
- DATA.personal=next;return true;
-}
-function openEditor(x=null){
- editing=x?.id??null;$('editor-title').textContent=x?'표현 수정':'새 표현 추가';
- for(const k of personalFields)$('entry-'+k).value=x?.[k]??'';
- $('personal-form').hidden=false;$('entry-ko').focus();
-}
-function closeEditor(){editing=null;$('personal-form').reset();$('personal-form').hidden=true;}
-function personalTab(){tab='personal';single=null;$('find').value='';render();}
-$('add-entry').addEventListener('click',()=>openEditor());
-$('cancel-entry').addEventListener('click',closeEditor);
-$('personal-form').addEventListener('submit',event=>{
- event.preventDefault();
- const values=Object.fromEntries(personalFields.map(k=>[k,$('entry-'+k).value.trim()]));
- if(!values.ko||personalFields.some(k=>values[k].length>500)){$('personal-status').textContent='한국어 표현을 입력해 주세요 (항목당 500자 이내).';return;}
- if(!editing&&DATA.personal.length>=MAX_PERSONAL){$('personal-status').textContent='최대 200개까지 저장할 수 있습니다.';return;}
- const id=editing??('P-'+(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2)));
- const item={id,...values,verification:'learner-draft'};
- const next=editing?DATA.personal.map(x=>x.id===editing?item:x):[item,...DATA.personal];
- if(!savePersonal(next))return;
- closeEditor();personalTab();$('personal-status').textContent='나만의 회화에 저장했습니다.';
-});
-$('export-personal').addEventListener('click',()=>{
- const blob=new Blob([JSON.stringify({schema:'barumi.personal/1',entries:DATA.personal},null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=elt('a');a.href=url;a.download='barumi-my-phrases.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
-function personalCard(x){
- const p=elt('article',null,'card personal-card');p.id='entry-'+x.id;p.dataset.entry=x.id;
- p.append(elt('span','내 표현 · 검수 전','meta'),elt('h2',x.ko));
- const body=elt('div',null,'solution');body.hidden=$('practice').checked;
- if(body.hidden){const b=btn('표현 보기',()=>{body.hidden=!body.hidden;b.textContent=body.hidden?'표현 보기':'다시 가리기';});b.classList.add('reveal');p.append(b);}
- body.append(x.th?text('태국어',x.th,'th'):elt('p','태국어 번역 미입력','notice'),x.en?text('English',x.en,'en'):elt('p','영어 번역 미입력','notice'));
- if(x.note)body.append(text('메모',x.note));
- const play=elt('div',null,'listen');if(x.th)play.append(audioButton('태국어 듣기',x.th,'th'));if(x.en)play.append(audioButton('영어 듣기',x.en,'en'));body.append(play);
- body.append(elt('p','사용자 입력 · 번역, IPA 및 발음 미검수','notice'));p.append(body);
- const actions=elt('div',null,'listen');const edit=btn('수정',()=>openEditor(x));edit.dataset.action='edit';const del=btn('삭제',()=>{if(!window.confirm('이 표현을 삭제할까요?'))return;if(savePersonal(DATA.personal.filter(i=>i.id!==x.id))){if(editing===x.id)closeEditor();single=null;render();$('personal-status').textContent='표현을 삭제했습니다.';}});del.dataset.action='delete';actions.append(edit,del);p.append(actions);return p;
-}
+// Keep legacy drafts private and untouched; offer export only when present.
+try{
+ const raw=localStorage.getItem('barumi.chiangmai.personal.v1');
+ if(raw&&Array.isArray(JSON.parse(raw))&&JSON.parse(raw).length){
+  $('legacy-drafts').hidden=false;
+  $('export-legacy').addEventListener('click',()=>{
+   const blob=new Blob([JSON.stringify({schema:'barumi.personal/1',entries:JSON.parse(raw)},null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=elt('a');a.href=url;a.download='barumi-my-phrases.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+ }
+}catch{/* Unreadable legacy data is not altered. */}
 
 function card(x){
- if(tab==='personal')return personalCard(x);
  const isV=tab==='vocab',p=elt('article',null,'card '+(tab==='cheeky'?'fun':'focus'));
  const id=String(x.id),name=x.title??x.ko;
  p.id='entry-'+id;p.dataset.entry=id;
- const tg=elt('span',isV?(x.category??'현지 낱말'):id,'meta');
+ const tg=elt('span',tab==='shared'?'우리의 회화장':isV?(x.category??'현지 낱말'):id,'meta');
  p.append(tg,elt('h2',name));if(tab==='shared')p.append(elt('p','공동 사용자 사전 · AI 생성 / 언어 검수 전 · 영어 IPA는 GA 기준','notice'));
- if(!isV)p.append(text('한국어',x.ko));
+ if(!isV&&tab!=='shared')p.append(text('한국어',x.ko));
  const body=elt('div',null,'solution'),practice=$('practice').checked&&!isV;
  body.hidden=practice;
  if(practice){const reveal=btn('태국어·대답 보기',()=>{body.hidden=!body.hidden;reveal.setAttribute('aria-expanded',String(!body.hidden));reveal.textContent=body.hidden?'태국어·대답 보기':'다시 가리기';});reveal.classList.add('reveal');reveal.setAttribute('aria-expanded','false');body.id='answer-'+id;reveal.setAttribute('aria-controls',body.id);p.append(reveal);}
- const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',fmt(x.ipa),'ipa'),text('English',x.en,'en'),elt('p',fmt(x.ga),'ipa'));
+ const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',fmt(x.ipa),'ipa'),text('English',x.en,'en'),elt('p',fmt(x.ga),'ipa'));if(tab==='shared'&&x.content_version!==2)body.append(elt('p','초기 생성 자료 · IPA와 설명 재검토 필요','notice'));
  if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(x.ipa));
  const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(cardAudio(x,'태국어 합성음',x.th,'th'));if(x.en)play.append(cardAudio(x,'영어 합성음',x.en,'en'));body.append(play);
  const d=elt('details');d.append(elt('summary',isV?'쓰임과 출처':'돌아오는 말 · 한마디 더 · 출처'));
- if(!isV){const t=elt('div',null,'turns');t.append(text('대답 예',x.response_th,'th'),text('뜻',x.response_ko),text('한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(cardAudio(x,'대답 듣기',x.response_th,'th','response'));if(x.follow_th)dialogAudio.append(cardAudio(x,'한마디 더 듣기',x.follow_th,'th','follow'));t.append(dialogAudio);d.append(t);
+ if(!isV){const t=elt('div',null,'turns');t.append(text(tab==='shared'?'현지인 대답':'대답 예',x.response_th,'th'),text('뜻',x.response_ko),text(tab==='shared'?(x.content_version===2?'내가 한마디 더':'초기 후속 표현 · 화자 검토 필요'):'한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(cardAudio(x,'대답 듣기',x.response_th,'th','response'));if(x.follow_th)dialogAudio.append(cardAudio(x,'한마디 더 듣기',x.follow_th,'th','follow'));t.append(dialogAudio);d.append(t);
  if(x.register)d.append(text('말투',x.register));if(x.connected)d.append(text('이어 말하기',x.connected));}
  if(x.context||x.note)d.append(text('현지 맥락',x.context??x.note));if(x.variety)d.append(text('언어권',x.variety));d.append(links(x.sources));body.append(d);p.append(body);
  return p;
@@ -166,8 +124,8 @@ function filtered(){const q=$('find').value.trim().normalize('NFC').toLocaleLowe
 function render(){
  const list=filtered(), now=single?list.filter(x=>x.id===single):list;
  const f=document.createDocumentFragment();for(const item of now)f.append(card(item));
- if(!now.length)f.append(elt('p',tab==='personal'&&!DATA.personal.length?'아직 나만의 회화가 없습니다. 새 표현 추가를 눌러 시작하세요.':tab==='shared'&&!DATA.shared.length?'아직 불러온 공동 회화가 없습니다. 연결 상태를 확인하거나 첫 표현을 추가하세요.':'일치하는 카드가 없습니다. 다른 낱말을 검색해 보세요.'));
- $('cards').replaceChildren(f);refreshPlaybackButtons();$('personalCount').textContent=String(DATA.personal.length);$('sharedCount').textContent=String(DATA.shared.length);$('personal-tools').hidden=tab!=='personal'||!DATA.personal.length;
+ if(!now.length)f.append(elt('p',tab==='shared'&&!DATA.shared.length?'아직 불러온 공동 회화가 없습니다. 연결 상태를 확인하거나 첫 표현을 추가하세요.':'일치하는 카드가 없습니다. 다른 낱말을 검색해 보세요.'));
+ $('cards').replaceChildren(f);refreshPlaybackButtons();$('sharedCount').textContent=String(DATA.shared.length);
  $('resultCount').textContent=single?'한 장 연습 · 검색 결과 '+list.length+'개':now.length+'개 카드';
  $('pick').textContent=single?'모두 보기':'한 장 뽑기';$('pick').disabled=!list.length;
  for(const a of document.querySelectorAll('[data-mode]'))a.setAttribute('aria-pressed',String(a.dataset.mode===tab));
@@ -187,7 +145,7 @@ async function refreshShared(){
   const res=await fetch(sharedBase+'/entries',{cache:'no-store',signal:AbortSignal.timeout(15000)});
   if(!res.ok)throw Error('read');
   const data=await res.json();if(!Array.isArray(data.entries))throw Error('format');
-  DATA.shared=data.entries.filter(validShared).slice(0,200).map(x=>({id:x.id,...Object.fromEntries(sharedFields.map(k=>[k,x[k]])),variety:'Central Thai',sources:[]}));
+  DATA.shared=data.entries.filter(validShared).slice(0,200).map(x=>({id:x.id,...Object.fromEntries(sharedFields.map(k=>[k,x[k]])),variety:'Central Thai',sources:[],content_version:x.content_version===2?2:1}));
   $('sharedCount').textContent=String(DATA.shared.length);if(tab==='shared')render();
   sharedStatus('공동 회화 '+DATA.shared.length+'개 · 새로고침으로 다른 사용자의 표현도 불러옵니다.');
   $('shared-submit').disabled=sharedPosting;
