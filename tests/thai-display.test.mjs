@@ -15,7 +15,11 @@ test('Thai experimental distinctions preserve aspiration and vowel quality',()=>
   assert.equal(one(b).unresolved,false,b);
   assert.notDeepEqual(one(a).runs,one(b).runs);
  }
- assert.ok(one('ʔaʔ').runs.some(r=>r.role==='unassigned'));
- assert.ok(one('paj').runs.some(r=>r.text==='j'));
+ assert.ok(one('ʔaʔ').runs[0].text.startsWith('ᅘ'));
+ for(const [ipa,glyph] of [['paj','ᅙ'],['paw','ᅇ'],['paʔ','ᅘ']]){
+  assert.equal(one(ipa).unresolved,false);
+  assert.deepEqual(one(ipa).runs.at(-1),{text:glyph,role:'coda',scale:.75});
+ }
+ assert.notDeepEqual(one('ʔa').runs,one('a').runs);
  assert.equal(one('zzz').unresolved,true);
 });
