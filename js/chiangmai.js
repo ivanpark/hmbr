@@ -197,11 +197,11 @@ $('shared-refresh').addEventListener('click',refreshShared);
 document.querySelector('[data-mode=shared]').addEventListener('click',refreshShared);
 $('shared-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!sharedBase||sharedPosting)return;
- const ko=$('shared-ko').value.trim(),code=$('shared-code').value;
- if(!ko||!code)return;
+ const ko=$('shared-ko').value.trim();
+ if(!ko)return;
  sharedPosting=true;$('shared-submit').disabled=true;sharedStatus('번역과 6개 음성을 생성 중입니다…');
  try{
-  const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+code},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
+  const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
   const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'생성 실패');
   if(!validShared(data.entry))throw Error('생성 결과 형식 오류');
   $('shared-ko').value='';tab='shared';single=null;$('find').value='';await refreshShared();render();

@@ -25,18 +25,12 @@ if ! gcloud secrets describe barumi-gemini-key --project "$PROJECT" >/dev/null 2
   printf '%s' "$KEY" | gcloud secrets create barumi-gemini-key --project "$PROJECT" --replication-policy=automatic --data-file=-
   unset KEY
 fi
-if ! gcloud secrets describe barumi-invite --project "$PROJECT" >/dev/null 2>&1; then
-  CODE="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
-  printf '%s' "$CODE" | gcloud secrets create barumi-invite --project "$PROJECT" --replication-policy=automatic --data-file=-
-  unset CODE
-fi
-for secret in barumi-gemini-key barumi-invite; do
+for secret in barumi-gemini-key; do
   gcloud secrets add-iam-policy-binding "$secret" --project "$PROJECT" --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor >/dev/null
 done
-gcloud run deploy "$SERVICE" --source . --region "$REGION" --project "$PROJECT" --service-account "$SA" --allow-unauthenticated --max-instances 1 --min-instances 0 --concurrency 4 --timeout 180 --memory 512Mi --cpu 1 --set-env-vars "PHRASE_BUCKET=$BUCKET,PHRASE_MODEL=gemini-3.5-flash-lite" --set-secrets "GEMINI_API_KEY=barumi-gemini-key:latest,INVITE_CODE=barumi-invite:latest" --quiet
+gcloud run deploy "$SERVICE" --source . --region "$REGION" --project "$PROJECT" --service-account "$SA" --allow-unauthenticated --max-instances 1 --min-instances 0 --concurrency 4 --timeout 180 --memory 512Mi --cpu 1 --set-env-vars "PHRASE_BUCKET=$BUCKET,PHRASE_MODEL=gemini-3.5-flash-lite,SHARED_WRITES_ENABLED=1" --set-secrets "GEMINI_API_KEY=barumi-gemini-key:latest" --quiet
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT" --format='value(status.url)')"
 curl --fail --silent --show-error "$URL/health"; echo
 curl --fail --silent --show-error "$URL/entries"; echo
 echo "SERVICE_URL=$URL"
-echo "Send ONLY SERVICE_URL to Navi. Retrieve invitation privately with:"
-echo "gcloud secrets versions access latest --secret=barumi-invite --project=$PROJECT"
+echo "Send SERVICE_URL and nonsecret diagnostics only."
