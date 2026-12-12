@@ -1,4 +1,4 @@
-import {lookup} from './dict.js?v=20261212-rp-unsweetened';
+import {lookup} from './dict.js?v=20261212-rp-coverage';
 import {thaiSyllables} from './thai-display.js?v=1';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
@@ -6,7 +6,7 @@ import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {createCachedAudio} from './audio/cached.js?v=1';
 'use strict';
 const simple=document.body.classList.contains('travel-simple');
-const DATA=await fetch(new URL('../data/chiangmai-lesson.json?v=20261212-tones',import.meta.url)).then(r=>{if(!r.ok)throw Error('lesson data');return r.json();}).catch(()=>{document.getElementById('shared-status').textContent='학습 자료 연결 실패 · 새로고침해 주세요.';return {essential:[],cheeky:[],vocab:[]};});
+const DATA=await fetch(new URL('../data/chiangmai-lesson.json?v=20261212-tones-2',import.meta.url)).then(r=>{if(!r.ok)throw Error('lesson data');return r.json();}).catch(()=>{document.getElementById('shared-status').textContent='학습 자료 연결 실패 · 새로고침해 주세요.';return {essential:[],cheeky:[],vocab:[]};});
 const $=id=>document.getElementById(id);
 const elt=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e;};
 const text=(type,value,lang)=>{const p=elt('p',null,'translation');p.append(elt('span',type,'label'));const s=elt('span',value);if(lang)s.lang=lang;p.append(s);return p;};
@@ -90,9 +90,9 @@ function tonePreview(ipa){
   if(cat){const p=document.createElementNS(ns,'path');p.setAttribute('d',tones[cat][1]);svg.append(p);}
   else{missingTone=true;if(!simple){const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}}
   const toneLabel=elt('small',cat?tones[cat][0]:'성조 미결','lexical-label');toneLabel.hidden=!$('showTones').checked;
-  if(unresolved||runs.some(r=>r.role==='unassigned'))missingGlyph=true;cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):glyphRuns(runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
+  if(unresolved||runs.some(r=>r.role==='unassigned'))missingGlyph=true;cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):glyphRuns(simple?runs.filter(r=>r.role!=='unassigned'):runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
  }
- wrap.append(row);if(simple&&(missingTone||missingGlyph))wrap.append(elt('p',[missingTone?'일부 성조 미확인':null,missingGlyph?'일부 자소 미배당 · 원 IPA 또는 미결 표시':null,'듣기로 연습하세요.'].filter(Boolean).join(' · '),'tone-help'));if(!simple)wrap.append(elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
+ wrap.append(row);if(simple&&missingTone)wrap.append(elt('p','일부 성조 미확인 · 듣기로 연습하세요.','tone-help'));if(simple&&missingGlyph){const d=elt('details',null,'tone-help');d.append(elt('summary','시범 표기 · 일부 소리 미배당'),elt('p',fmt(ipa),'ipa-source'));wrap.append(d);}if(!simple)wrap.append(elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
 }
 function englishHmbr(ipa){
  const wrap=elt('div',null,'english-hmbr');
