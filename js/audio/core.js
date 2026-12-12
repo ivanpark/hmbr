@@ -1,6 +1,6 @@
 // Barumi shared Audio Core. English orthographic practice only; not IPA/HMBR synthesis.
 export const AUDIO_PROFILE='barumi-browser-audio-practice-20261212';
-export const accentLocale=accent=>accent==='ga'?'en-US':accent==='rp'?'en-GB':null;
+export const accentLocale=accent=>accent==='ga'?'en-US':accent==='rp'?'en-GB':accent==='aus'?'en-AU':null;
 export function matchingVoices(voices,accent){
   const locale=accentLocale(accent);
   return locale?voices.filter(v=>String(v.lang).replaceAll('_','-').toLowerCase()===locale.toLowerCase()).sort((a,b)=>Number(b.localService)-Number(a.localService)||Number(b.default)-Number(a.default)):[];

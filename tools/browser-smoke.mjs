@@ -119,7 +119,7 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   assert.equal(await evaluate("document.querySelector('#audio-accent').value"),'match');
   // Mock the browser voice inventory for deterministic UI verification, not acoustic testing.
-  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-us',name:'Mock US',lang:'en-US',localService:true},{voiceURI:'mock-uk-f',name:'Mock UK Female',lang:'en-GB',localService:true},{voiceURI:'mock-uk-m',name:'Mock UK Male',lang:'en-GB',localService:false}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
+  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-us',name:'Mock US',lang:'en-US',localService:true},{voiceURI:'mock-uk-f',name:'Mock UK Female',lang:'en-GB',localService:true},{voiceURI:'mock-uk-m',name:'Mock UK Male',lang:'en-GB',localService:false},{voiceURI:'mock-au',name:'Mock AU',lang:'en-AU',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
   assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'mock-us');
   const opticalBeforeVoice=await evaluate("document.querySelector('#connected-hmbr').innerHTML");
   await evaluate("document.querySelector('#audio-accent').value='rp';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
@@ -129,6 +129,10 @@ try{
   assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'mock-us');
   await evaluate("document.querySelector('#audio-accent').value='rp';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'mock-uk-m');
+  assert.equal(await evaluate("document.querySelector('#connected-hmbr').innerHTML"),opticalBeforeVoice);
+  await evaluate("document.querySelector('#audio-accent').value='aus';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'mock-au');
+  assert.ok(await evaluate("document.querySelector('#audio-locale').textContent.includes('en-AU')"));
   assert.equal(await evaluate("document.querySelector('#connected-hmbr').innerHTML"),opticalBeforeVoice);
   assert.equal(await evaluate("document.querySelector('#audio-rate').value"),'1');
   await evaluate("document.querySelector('#audio-rate').value='0.75';document.querySelector('#audio-rate').dispatchEvent(new Event('change'))");
@@ -143,10 +147,12 @@ try{
   assert.equal(await evaluate("document.title"),'소리풀기 · 훈민바름');
   await evaluate("document.querySelector('[data-example=\"pick it up\"]').click()");
   await wait("!document.querySelector('#connected-panel').hidden && document.querySelector('#connected-hmbr svg.ink-glyph') && document.querySelector('#connected-audio-host #audio-panel:not([hidden])')",'Lab phrase connected and audio');
-  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'lab-us',name:'Mock US',lang:'en-US',localService:true},{voiceURI:'lab-uk',name:'Mock UK',lang:'en-GB',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
+  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'lab-us',name:'Mock US',lang:'en-US',localService:true},{voiceURI:'lab-uk',name:'Mock UK',lang:'en-GB',localService:true},{voiceURI:'lab-au',name:'Mock AU',lang:'en-AU',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
   assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'lab-uk');
   await evaluate("document.querySelector('#audio-accent').value='ga';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'lab-us');
+  await evaluate("document.querySelector('#audio-accent').value='aus';document.querySelector('#audio-accent').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelector('#audio-voice').value"),'lab-au');
   await evaluate("document.querySelector('[data-example=\"catch\"]').click()");
   await wait("Array.from(document.querySelectorAll('#word-results .el-coda[data-scale=\"0.75\"] svg text')).some(n=>n.textContent==='ᅉ')",'catch coda display');
   assert.equal(await evaluate("document.querySelector('#btn-copy').disabled"),true);

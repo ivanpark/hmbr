@@ -13,3 +13,8 @@ test('browser provider passes original English and rate, no IPA; no invented suc
  u.onstart();assert.equal(status.at(-1),'playing');a.stop();u.onend();assert.equal(status.at(-1),'idle');
 });
 test('no browser voice means unavailable',()=>{const a=createBrowserAudio({synth:null,Utterance:null});assert.equal(a.available,false);assert.deepEqual(a.voices('ga'),[]);assert.equal(a.play({text:'Hello',accent:'ga',voiceURI:'us'}),false);});
+
+test('Australian reference voice uses only en-AU and does not fall back',()=>{
+ const calls=[]; const synth={getVoices:()=>[us,uk,other],cancel(){},speak:u=>calls.push(u)};class Utterance{constructor(text){this.text=text;}}
+ const a=createBrowserAudio({synth,Utterance});assert.deepEqual(a.voices('aus'),[other]);assert.deepEqual(matchingVoices([us,uk],'aus'),[]);assert.equal(a.play({text:'Hello',accent:'aus',voiceURI:'uk'}),false);assert.equal(a.play({text:'Hello',accent:'aus',voiceURI:'au'}),true);assert.equal(calls.at(-1).lang,'en-AU');assert.equal(calls.at(-1).voice,other);
+});
