@@ -1,0 +1,27 @@
+@font-face{font-family:GuideHMBR;src:url('../fonts/HMBR-Myeongjo-YetHangul-Full.woff2') format('woff2');font-display:swap;font-weight:400}
+@font-face{font-family:GuideIPA;src:url('../fonts/DoulosSIL-Regular.woff2') format('woff2');font-display:swap;font-weight:400}
+.mapping-guide{color:inherit;margin:1rem 0 1.5rem;min-width:0}
+.mapping-guide h3{font-size:1.03rem;margin:.8rem 0 .6rem}
+.mapping-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.mapping-block{min-width:0}
+.mapping-table{width:100%;border-collapse:collapse;background:#fffefa;table-layout:fixed;border:1px solid #c9d3ce}
+.mapping-table th,.mapping-table td{padding:.3rem .55rem;text-align:center;border-bottom:1px solid #dce2dd;vertical-align:middle}
+.mapping-table thead th{background:#193f33;color:#fff;font:600 .86rem system-ui,sans-serif}
+.guide-page .mapping-table thead th{background:#102d3a}
+.mapping-table tbody tr:nth-child(even){background:#f1f3ee}
+.mapping-ipa{font:400 1.15rem/1.35 GuideIPA,serif}
+.mapping-glyph{font:400 1.55rem/1.45 GuideHMBR,serif;color:#193f33;white-space:normal;overflow-wrap:anywhere}
+.mapping-char{display:inline-block;vertical-align:baseline;padding:0 .06em}
+.mapping-caption{font-size:.85rem;line-height:1.65;color:inherit;opacity:.82;margin:1rem 0}
+.mapping-notes{margin:1.3rem 0}
+.mapping-note{border-bottom:1px solid #cbd6d2;padding:.5rem 0}
+.mapping-note summary{display:flex;gap:1rem;align-items:center;cursor:pointer;font-weight:400}
+.mapping-note summary:before{content:'＋';font:400 .8rem system-ui;color:#527568}
+.mapping-note[open] summary:before{content:'－'}
+.mapping-note p{font-size:.97rem;line-height:1.8;margin:.5rem 0 .5rem 1.5rem}
+.mapping-note .mapping-practice{font-size:.83rem;color:#4c645a}
+.mapping-tones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
+.mapping-tone{text-align:center;background:#fffefa;border:1px solid #cbd6d2;padding:.3rem;border-radius:6px;font-size:.8rem}
+.mapping-tone svg{display:block;width:100%;max-width:60px;margin:auto;stroke:#279ac2;stroke-width:2.5;fill:none;stroke-linecap:round}
+@media(max-width:720px){.mapping-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.mapping-grid{grid-template-columns:1fr}.mapping-table th,.mapping-table td{padding:.22rem .4rem}.mapping-tones{gap:.15rem}}
