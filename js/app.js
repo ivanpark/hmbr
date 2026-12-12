@@ -8,7 +8,7 @@ import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=pr
 import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261211-coda';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
-import { pilotAudio } from './audio/pilot-audio.js?v=20261212-voices';
+import { pilotAudio } from './audio/pilot-audio.js?v=20261212-aus';
 const connected = connectedController();
 const audio = pilotAudio();
 let request = 0, bundle = null;

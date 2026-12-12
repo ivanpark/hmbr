@@ -1,4 +1,4 @@
-import {createBrowserAudio,accentLocale} from './core.js?v=20261212-audio';
+import {createBrowserAudio,accentLocale} from './core.js?v=20261212-aus';
 const $=id=>document.getElementById(id);
 export function pilotAudio(){
   const panel=$('audio-panel'),voiceSelect=$('audio-voice'),rate=$('audio-rate'),play=$('audio-play'),stop=$('audio-stop'),status=$('audio-status');
@@ -10,7 +10,7 @@ export function pilotAudio(){
   const core=createBrowserAudio({onStatus:s=>{status.textContent=messages[s]||'';}});
   function refresh(){
     const selectedAccent=audioAccent(),previous=preferred.get(selectedAccent),voices=core.voices(selectedAccent);
-    $('audio-locale').textContent=(selectedAccent==='ga'?'미국 영어 (en-US)':'영국 영어 (en-GB)')+(selectedAccent!==accent?' · 훈민바름과 다른 발음 기준의 비교 음성입니다.':' · 훈민바름 발음 기준 참고 음성');
+    $('audio-locale').textContent=(selectedAccent==='ga'?'미국 영어 (en-US)':selectedAccent==='aus'?'호주 영어 (en-AU)':'영국 영어 (en-GB)')+(selectedAccent!==accent?' · 훈민바름과 다른 발음 기준의 비교 음성입니다.':' · 훈민바름 발음 기준 참고 음성');
     voiceSelect.replaceChildren();
     for(const v of voices){const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+(v.localService?' · 기기 음성':' · 외부 음성');voiceSelect.append(o);}
     if(voices.some(v=>v.voiceURI===previous))voiceSelect.value=previous;
