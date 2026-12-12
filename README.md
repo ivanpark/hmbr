@@ -119,6 +119,7 @@ python3 -m http.server 8000 --directory dist
 - `data/dict-ga.json`: 기존 ZIP의 125,004개 항목, 기존 설명은 CMU 계열.
 - `data/dict-rp.json`: 기존 ZIP의 135,495개 항목, 기존 설명은 2023년 일부 기계 생성·검수 전.
 - `fonts/`: 나눔명조·나눔바른고딕 옛한글(SIL OFL 1.1)의 부분집합 WOFF. OFL의 예약 글꼴 이름 조항에 따라 내부 이름과 파일 이름을 `HMBR Myeongjo YetHangul`·`HMBR BarunGothic YetHangul`로 바꾸었다. 원 저작권 고지와 라이선스 전문은 `fonts/OFL.txt`·`fonts/NOTICE.txt`에 있다. 제3본 핵심 부호의 글꼴 수록 여부를 확인했다.
+- **훈민바름 표기 글꼴 원칙 (2026.12.12, 저자 결정):** 영어·태국어 및 향후 바르미/Bridge의 모든 훈민바름 표기에는 나눔명조 옛한글 기반 `HMBR-Myeongjo-YetHangul-Full.woff2`를 사용한다. 일반 UI, 원어 문자와 IPA에는 별도의 글꼴을 사용할 수 있다. 기존 광학 비례와 자소 배치 규칙은 유지한다.
 
 사전의 출처·라이선스와 알려진 품질 문제(GA 사전의 RP형 전사)는 `data/SOURCES.md`에 적었다.
 
