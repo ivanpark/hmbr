@@ -44,6 +44,177 @@
       "checked_on": "2026-12-12",
       "review_scope": "single-entry-broad-ipa",
       "note": "기존 RP 사전 미수록. Cambridge UK 문자 IPA에서 음절 구분점만 제거하여 추가. 음성 및 사전 전체 검수 아님."
+    },
+    "bowl": {
+      "ipa": "bəʊl",
+      "original_ipa": "boʊl",
+      "reference_ipa": "bəʊl",
+      "ref": "https://dictionary.cambridge.org/pronunciation/english/bowl",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "I'm": {
+      "ipa": "aɪm",
+      "original_ipa": null,
+      "reference_ipa": "aɪm",
+      "ref": "https://dictionary.cambridge.org/dictionary/english/i-m",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "I’m": {
+      "ipa": "aɪm",
+      "original_ipa": null,
+      "reference_ipa": "aɪm",
+      "ref": "https://dictionary.cambridge.org/dictionary/english/i-m",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "i'm": {
+      "ipa": "aɪm",
+      "original_ipa": null,
+      "reference_ipa": "aɪm",
+      "ref": "https://dictionary.cambridge.org/dictionary/english/i-m",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "i’m": {
+      "ipa": "aɪm",
+      "original_ipa": null,
+      "reference_ipa": "aɪm",
+      "ref": "https://dictionary.cambridge.org/dictionary/english/i-m",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "wallet's": {
+      "ipa": "ˈwɒlɪts",
+      "original_ipa": null,
+      "reference_ipa": "ˈwɒlɪts",
+      "ref": "Editorial morphological derivation: legacy wallet /ˈwɒlɪt/ + /s/",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "wallet’s": {
+      "ipa": "ˈwɒlɪts",
+      "original_ipa": null,
+      "reference_ipa": "ˈwɒlɪts",
+      "ref": "Editorial morphological derivation: legacy wallet /ˈwɒlɪt/ + /s/",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "won't": {
+      "ipa": "wəʊnt",
+      "original_ipa": null,
+      "reference_ipa": "wəʊnt",
+      "ref": "Editorial RP candidate",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "won’t": {
+      "ipa": "wəʊnt",
+      "original_ipa": null,
+      "reference_ipa": "wəʊnt",
+      "ref": "Editorial RP candidate",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "where's": {
+      "ipa": "weəz",
+      "original_ipa": null,
+      "reference_ipa": "weəz",
+      "ref": "Editorial RP candidate",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "where’s": {
+      "ipa": "weəz",
+      "original_ipa": null,
+      "reference_ipa": "weəz",
+      "ref": "Editorial RP candidate",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "cracklings": {
+      "ipa": "ˈkræklɪŋz",
+      "original_ipa": null,
+      "reference_ipa": "ˈkræklɪŋz",
+      "ref": "https://dictionary.cambridge.org/pronunciation/english/crackling (plural derived)",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "lemongrass": {
+      "ipa": "ˈlemənˌɡrɑːs",
+      "original_ipa": null,
+      "reference_ipa": "ˈlemənˌɡrɑːs",
+      "ref": "https://dictionary.cambridge.org/pronunciation/english/lemongrass",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "galangal": {
+      "ipa": "ˈɡæləŋɡæl",
+      "original_ipa": null,
+      "reference_ipa": "ˈɡæləŋɡæl",
+      "ref": "https://dictionary.cambridge.org/pronunciation/english/galangal",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "turmeric": {
+      "ipa": "ˈtɜːmərɪk",
+      "original_ipa": null,
+      "reference_ipa": "ˈtɜːmərɪk",
+      "ref": "https://dictionary.cambridge.org/pronunciation/english/turmeric",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "parasol": {
+      "ipa": "ˈpærəsɒl",
+      "original_ipa": null,
+      "reference_ipa": "ˈpærəsɒl",
+      "ref": "Editorial RP candidate",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "silverwork": {
+      "ipa": "ˈsɪlvəwɜːk",
+      "original_ipa": null,
+      "reference_ipa": "ˈsɪlvəwɜːk",
+      "ref": "Editorial RP compound",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "woodcarving": {
+      "ipa": "ˈwʊdkɑːvɪŋ",
+      "original_ipa": null,
+      "reference_ipa": "ˈwʊdkɑːvɪŋ",
+      "ref": "Editorial RP compound",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
+    },
+    "observation-only": {
+      "ipa": "ˌɒbzəˈveɪʃənˌəʊnli",
+      "original_ipa": null,
+      "reference_ipa": "ˌɒbzəˈveɪʃənˌəʊnli",
+      "ref": "Editorial RP compound",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "Written IPA candidate; editorial derivations and compounds are not independently validated. No acoustic verification."
     }
   },
   "ga": {
