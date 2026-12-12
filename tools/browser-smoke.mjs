@@ -66,7 +66,7 @@ try{
   await cmd('Page.navigate',{url:origin+'/index.html'});
   await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Homepage restored again');
   await evaluate("document.querySelector('#pilot-course-link').click()");
-  await wait("document.querySelector('#pilot-form') && document.querySelector('#phrase').value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel').hidden",'Clean learner entry');
+  await wait("document.readyState==='complete' && document.querySelector('#pilot-form') && document.querySelector('#phrase')?.value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel')?.hidden===true",'Clean learner entry');
   assert.ok(await evaluate("document.querySelector('#pilot-form').firstElementChild.id==='phrase-label'"));
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=airport&qa=1#pilot=airport-baggage'});
   await wait("!!document.querySelector('#results svg.ink-glyph')",'Preserved explicit curated phrase optical rendering');
@@ -163,6 +163,10 @@ try{
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=lexical-gap#text=pick+zzlexicalnonwordxxx+up+pick+it&accent=rp'});
   await wait("document.querySelector('#cs-link-3') && document.querySelector('#connected-ipa').textContent.includes('…')",'Learner keeps legal connected boundary after missing-token gap');
   assert.ok(await evaluate("!document.querySelector('#cs-link-0') && !document.querySelector('#cs-link-1') && document.querySelector('#connected-ipa').textContent.includes('pɪk‿ɪt')"));
+  // Exercise ordinary GA lookup, not the curated phrase library.
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=ga-dictionary-corrections#text=where+is+the+hotel%3F&accent=ga'});
+  await wait("(()=>{const r=[...document.querySelectorAll('#results .word-card')];return r.length===4 && r[0].querySelector('.ipa')?.textContent==='/wɛɹ/' && r[3].querySelector('.ipa')?.textContent==='/hoʊˈtɛl/' && r.every(x=>x.querySelector('svg.ink-glyph'))})()", 'Ordinary GA where is the hotel lookup and optical rendering');
+  assert.ok(await evaluate("document.querySelector('#connected-hmbr svg.ink-glyph') && !document.querySelector('#connected-ipa').textContent.includes('…')"));
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
