@@ -1,3 +1,6 @@
+import {thaiSyllables} from './thai-display.js?v=1';
+import {convertWord} from './engine.js?v=20261211-coda';
+import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {createCachedAudio} from './audio/cached.js?v=1';
 'use strict';
@@ -67,27 +70,45 @@ function links(sources){const u=elt('ul',null,'small');for(const s of (sources??
 
 // Category contours, not observed pitch; unknown never defaults to mid.
 const tones={mid:['중평','M3 16 L47 17'],low:['저','M3 23 Q25 26 47 28'],falling:['하강','M3 12 Q21 3 29 16 T47 29'],high:['고','M3 15 Q30 15 47 5'],rising:['상승','M3 24 Q20 33 30 19 T47 5']};
-function toneCategory(s){
- const marks=[...new Set([...s.normalize('NFD')].filter(c=>['\u0300','\u0301','\u0302','\u030c'].includes(c)))];
- const pitch=s.match(/[˥˦˧˨˩]+/g)||[];
- if(marks.length+pitch.length!==1)return null;
- if(marks.length)return {'\u0300':'low','\u0301':'high','\u0302':'falling','\u030c':'rising'}[marks[0]]||null;
- return {'˧':'mid','˨˩':'low','˩':'low','˥˩':'falling','˦˥':'high','˥':'high','˩˩˦':'rising','˩˦':'rising'}[pitch[0]]||null;
+function glyphRuns(runs){
+ const block=elt('span',null,'travel-glyph');
+ for(const run of runs){const p=elt('span',run.text,'travel-run role-'+run.role);p.style.fontSize=run.scale+'em';block.append(p);}
+ return block;
 }
 function tonePreview(ipa){
- const wrap=elt('div',null,'tone-preview');wrap.hidden=!$('showTones').checked;
- if(!ipa){wrap.append(elt('p','성조 자료 미수록','tone-help'));return wrap;}
+ const wrap=elt('div',null,'tone-preview thai-hmbr');
+ if(!ipa){wrap.append(elt('p','태국어 훈민바름 · IPA 자료 미수록 또는 교정 대기','tone-help'));return wrap;}
+ wrap.append(elt('p','훈민바름 태국어 시범 표기','hmbr-heading'));
  const row=elt('div',null,'tone-row'),ns='http://www.w3.org/2000/svg';
- for(const token of ipa.trim().replace(/^[/]|[/]$/g,'').split(/[\s.|]+/u).filter(Boolean)){
-  const cat=toneCategory(token),cell=elt('div',null,'tone-cell'),svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 50 34');svg.setAttribute('aria-hidden','true');
+ for(const syllable of thaiSyllables(ipa)){
+  const {ipa:token,tone:cat,runs,unresolved}=syllable,cell=elt('div',null,'tone-cell'),svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 50 34');svg.setAttribute('aria-hidden','true');svg.classList.add('lexical-curve');svg.hidden=!$('showTones').checked;
+  if(!$('showTones').checked)svg.setAttribute('display','none');
   const baseline=document.createElementNS(ns,'path');baseline.setAttribute('d','M2 17 H48');baseline.setAttribute('class','baseline');svg.append(baseline);
   if(cat){const p=document.createElementNS(ns,'path');p.setAttribute('d',tones[cat][1]);svg.append(p);}
   else{const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}
-  cell.append(svg,elt('b',token),elt('small',cat?tones[cat][0]:'미결'));row.append(cell);
+  const toneLabel=elt('small',cat?tones[cat][0]:'성조 미결','lexical-label');toneLabel.hidden=!$('showTones').checked;
+  cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):glyphRuns(runs),elt('b',token),toneLabel);row.append(cell);
  }
- wrap.append(row,elt('p','IPA 표지 기반 성조 도식 · 미표기/불확실 = ? · 음향 측정 및 훈민바름 전사 아님','tone-help'));return wrap;
+ wrap.append(row,elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
 }
-
+function englishHmbr(ipa){
+ const wrap=elt('div',null,'english-hmbr');
+ wrap.append(elt('p','훈민바름 영어 · GA 기준','hmbr-heading'));
+ if(!ipa){wrap.append(elt('p','IPA 교정 대기','tone-help'));return wrap;}
+ const row=elt('div',null,'english-hmbr-row');
+ const input=ipa.trim().replace(/^[/]|[/]$/g,'').split(/[\s|]+/u).filter(Boolean);
+ for(const token of input){
+  const word=elt('span',null,'english-hmbr-word');
+  try{
+   const r=convertWord(token,{accent:'ga'});
+   if(r.availability.visual_display!=='available')throw Error('unresolved');
+   for(const block of proportionalDisplayBlocks(r.display.blocks))word.append(glyphRuns(block.runs));
+  }catch{word.append(elt('span',token,'hmbr-unresolved'));word.title='훈민바름 대응 미결 · 원 IPA 유지';}
+  row.append(word);
+ }
+ wrap.append(row);return wrap;
+}
 
 // Keep legacy drafts private and untouched; offer export only when present.
 try{
@@ -111,8 +132,9 @@ function card(x){
  const body=elt('div',null,'solution'),practice=$('practice').checked&&!isV;
  body.hidden=practice;
  if(practice){const reveal=btn('태국어·대답 보기',()=>{body.hidden=!body.hidden;reveal.setAttribute('aria-expanded',String(!body.hidden));reveal.textContent=body.hidden?'태국어·대답 보기':'다시 가리기';});reveal.classList.add('reveal');reveal.setAttribute('aria-expanded','false');body.id='answer-'+id;reveal.setAttribute('aria-controls',body.id);p.append(reveal);}
- const legacy=tab==='shared'&&x.content_version!==2;const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',legacy?'태국어 IPA · 교정 대기':fmt(x.ipa),'ipa'),text('English',x.en,'en'),elt('p',legacy?'영어 IPA · 교정 대기':fmt(x.ga),'ipa'));if(legacy)body.append(elt('p','초기 생성 자료 · IPA와 설명 재검토 필요','notice'));
- if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(legacy?null:x.ipa));
+ const legacy=tab==='shared'&&x.content_version!==2;const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',legacy?'태국어 IPA · 교정 대기':fmt(x.ipa),'ipa'));
+ if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(legacy?null:x.ipa));else body.append(elt('p','북부 태국어 · 표준 태국어 성조/전사 미적용','tone-help'));
+ body.append(text('English',x.en,'en'),elt('p',legacy?'영어 IPA · 교정 대기':fmt(x.ga),'ipa'),englishHmbr(legacy?null:x.ga));if(legacy)body.append(elt('p','초기 생성 자료 · IPA와 설명 재검토 필요','notice'));
  const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(cardAudio(x,'태국어 합성음',x.th,'th'));if(x.en)play.append(cardAudio(x,'영어 합성음',x.en,'en'));body.append(play);
  const d=elt('details');d.append(elt('summary',isV?'쓰임과 출처':'돌아오는 말 · 한마디 더 · 출처'));
  if(!isV){const t=elt('div',null,'turns');t.append(text(tab==='shared'?'현지인 대답':'대답 예',x.response_th,'th'),text('뜻',x.response_ko),text(tab==='shared'?(x.content_version===2?'내가 한마디 더':'초기 후속 표현 · 화자 검토 필요'):'한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(cardAudio(x,'대답 듣기',x.response_th,'th','response'));if(x.follow_th)dialogAudio.append(cardAudio(x,'한마디 더 듣기',x.follow_th,'th','follow'));t.append(dialogAudio);d.append(t);
@@ -131,7 +153,7 @@ function render(){
  for(const a of document.querySelectorAll('[data-mode]'))a.setAttribute('aria-pressed',String(a.dataset.mode===tab));
 }
 for(const a of document.querySelectorAll('[data-mode]'))a.addEventListener('click',()=>{tab=a.dataset.mode;single=null;render();});
-$('find').addEventListener('input',()=>{single=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{for(const p of document.querySelectorAll('.tone-preview'))p.hidden=!$('showTones').checked;});$('enAccent').addEventListener('change',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();initAudio();});
+$('find').addEventListener('input',()=>{single=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{const on=$('showTones').checked;for(const p of document.querySelectorAll('.lexical-curve')){if(on)p.removeAttribute('display');else p.setAttribute('display','none');}for(const p of document.querySelectorAll('.lexical-label'))p.hidden=!on;});$('enAccent').addEventListener('change',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();initAudio();});
 $('pick').addEventListener('click',()=>{const l=filtered();single=single?null:l[Math.floor(Math.random()*l.length)]?.id;render();});
 $('stop').addEventListener('click',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();$('audioState').textContent='재생을 멈췄습니다.';});
 window.speechSynthesis?.addEventListener('voiceschanged',initAudio);initAudio();render();cached.load();
