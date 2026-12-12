@@ -73,7 +73,7 @@ try{
   await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Homepage restored again');
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.readyState==='complete' && document.querySelector('#pilot-form') && document.querySelector('#phrase')?.value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel')?.hidden===true",'Clean learner entry');
-  assert.ok(await evaluate("(()=>{const a=document.querySelector('[name=accent][value=aus]');return a?.disabled && !a.checked && a.closest('label').textContent.includes('WIP')})()"));
+  assert.ok(await evaluate("(()=>{const a=document.querySelector('[name=accent][value=aus]');return a && !a.disabled && !a.checked && a.closest('label').textContent.includes('실험판')})()"));
   assert.ok(await evaluate("document.querySelector('#pilot-form').firstElementChild.id==='phrase-label'"));
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=airport&qa=1#pilot=airport-baggage'});
   await wait("!!document.querySelector('#results svg.ink-glyph')",'Preserved explicit curated phrase optical rendering');
@@ -150,7 +150,7 @@ try{
   assert.equal(await evaluate("document.querySelector('#prosody-controls').hidden"),true);
   await cmd('Page.navigate',{url:origin+'/app.html'});
   await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
-  assert.ok(await evaluate("(()=>{const a=document.querySelector('[name=accent][value=aus]');return a?.disabled && !a.checked && a.closest('label').textContent.includes('WIP')})()"));
+  assert.ok(await evaluate("(()=>{const a=document.querySelector('[name=accent][value=aus]');return a && !a.disabled && !a.checked && a.closest('label').textContent.includes('실험판')})()"));
   await wait("!document.querySelector('#audio-panel').hidden && document.querySelector('#word-results .audio-word')",'Lab word audio');
   assert.equal(await evaluate("document.title"),'소리풀기 · 훈민바름');
   await evaluate("document.querySelector('[data-example=\"pick it up\"]').click()");
@@ -181,6 +181,14 @@ try{
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=ga-dictionary-corrections#text=where+is+the+hotel%3F&accent=ga'});
   await wait("(()=>{const r=[...document.querySelectorAll('#results .word-card')];return r.length===4 && r[0].querySelector('.ipa')?.textContent==='/wɛɹ/' && r[3].querySelector('.ipa')?.textContent==='/hoʊˈtɛl/' && r.every(x=>x.querySelector('svg.ink-glyph'))})()", 'Ordinary GA where is the hotel lookup and optical rendering');
   assert.ok(await evaluate("document.querySelector('#connected-hmbr svg.ink-glyph') && !document.querySelector('#connected-ipa').textContent.includes('…')"));
+  await cmd('Page.navigate',{url:origin+'/pilot.html?case=aus#text=high+how+here&accent=aus'});
+  await wait("document.querySelectorAll('#results .word-card svg.ink-glyph').length>0 && document.querySelectorAll('#results .word-card').length===3",'AUS pilot lexical lookup');
+  assert.ok(await evaluate("document.querySelector('#results').textContent.includes('hɑe') && document.querySelector('#connected-panel').hidden && document.querySelector('#audio-locale').textContent.includes('en-AU')"));
+  await cmd('Page.navigate',{url:origin+'/app.html?case=aus'});
+  await wait("document.querySelector('#btn-convert') && !document.querySelector('#btn-convert').disabled",'AUS lab ready');
+  await evaluate("document.querySelector('[name=mode][value=ipa]').click();document.querySelector('#in-ipa').value='/hɑe/';document.querySelector('[name=accent][value=aus]').click()");
+  await wait("document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('hɑe')",'AUS lab IPA');
+  assert.ok(await evaluate("document.querySelector('#btn-copy').disabled && document.querySelector('#connected-panel').hidden"));
   await cmd('Page.navigate',{url:origin+'/chiangmai.html'});
   await wait("document.querySelectorAll('#cards article').length===30",'Chiang Mai essential expressions');
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");

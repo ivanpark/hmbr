@@ -3,7 +3,7 @@
 export const cleanWord = word => word.replace(/^[“”"‘’()\[\]]+|[.,!?;:“”"‘’()\[\]]+$/g, '');
 
 export function parseLookupInput(phrase, accent) {
-  if (!['rp','ga'].includes(accent)) throw new Error('지원하지 않는 사전');
+  if (!['rp','ga','aus'].includes(accent)) throw new Error('지원하지 않는 사전');
   if (phrase.length > 5000) throw new Error('입력은 5,000자 이내로 줄여 주세요.');
   const words=phrase.trim().split(/\s+/u).filter(Boolean);
   if (words.length > 100) throw new Error('한 번에 100단어까지 찾을 수 있습니다.');
@@ -48,6 +48,8 @@ export function collectLookup(phrase, accent, tokens, examples, corrections, dic
       accent,original_ipa:match.value?.original_ipa,reference_ipa:match.value?.reference_ipa,
       ref:match.value?.ref,checked_on:match.value?.checked_on,review_scope:match.value?.review_scope,
       review_status:'unreviewed',note:match.value?.note,matched_key:match.key
+    } : accent==='aus' ? {
+      kind:'supplied-dictionary',file:'dict-aus.json',accent,ref:"https://www.mq.edu.au/faculty-of-medicine-health-and-human-sciences/departments-and-schools/department-of-linguistics/our-research/phonetics-and-phonology/speech/phonetics-and-phonology/transcription/phonemic-broad-transcription-of-australian-english",review_status:'unreviewed',matched_key:match.key,note:'Macquarie HCE 예시 기반 소규모 실험 사전 · 개별 전사 검수 전'
     } : {
       kind:'supplied-dictionary',file:'dict-'+accent+'.json',source_archive:'hmbr-web-v2.0(2).zip',
       accent,review_status:'unreviewed',matched_key:match.key,

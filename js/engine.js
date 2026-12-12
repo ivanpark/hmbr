@@ -1,4 +1,5 @@
 import { CONSONANTS, VOWELS, VERSION } from './registry.js';
+import { AUS_VOWELS, AUS_PROFILE } from './aus-hce.js';
 
 const chr = code => String.fromCodePoint(parseInt(code, 16));
 export const ENGINE_REVISION = 'hmbr-engine-2026-12-11-coda';
@@ -56,6 +57,8 @@ export function validateModel(model) {
 }
 
 function tokenize(source, accent, rules, issues) {
+  const vowels=accent==='aus'?AUS_VOWELS:VOWELS;
+  const inventory=accent==='aus'?[...new Set([...Object.keys(CONSONANTS),...Object.keys(vowels),...Object.keys(ALIASES),...SPECIAL])].sort((a,b)=>b.length-a.length):SYMBOLS;
   let text = source.normalize('NFC');
   if (text !== source) rules.push({ rule_id: 'ipa-nfc', before: source, after: text });
   if (text.includes(':')) { const next = text.replaceAll(':', 'ː'); rules.push({ rule_id: 'length-colon', before: text, after: next }); text = next; }
@@ -72,7 +75,7 @@ function tokenize(source, accent, rules, issues) {
       }
       segment.explicit = true; pendingBoundary = true; i++; continue;
     }
-    const found = SYMBOLS.find(s => text.startsWith(s, i));
+    const found = inventory.find(s => text.startsWith(s, i));
     if (!found) { issues.push(issue('E-IPA', `대응 규칙이 없는 기호: ${c}`, { symbol: c, offset: i })); i += c.length; continue; }
     const normalized = ALIASES[found] || found;
     if (found !== normalized) rules.push({ rule_id: 'ipa-symbol-alias', before: found, after: normalized, offset: i });
@@ -82,7 +85,7 @@ function tokenize(source, accent, rules, issues) {
     }
     for (const sym of symbols) {
       const syllabic = sym.includes('̩');
-      const kind = VOWELS[sym] || ['ɚ', 'ɝ'].includes(sym) || syllabic ? 'nucleus' : 'consonant';
+      const kind = vowels[sym] || ['ɚ', 'ɝ'].includes(sym) || syllabic ? 'nucleus' : 'consonant';
       const t = { id: `t${all.length + 1}`, ipa: sym, source_symbol: found, source_offset: i, kind, ...(syllabic ? { syllabic: true } : {}) };
       all.push(t); segment.tokens.push(t);
     }
@@ -115,10 +118,11 @@ function syllabify(segments, warnings, issues) {
 }
 
 export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenance = { kind: 'user-input' } } = {}) {
-  if (!['rp', 'ga'].includes(accent)) throw new Error('지원하지 않는 발음 기준');
+  if (!['rp', 'ga', 'aus'].includes(accent)) throw new Error('지원하지 않는 발음 기준');
   if (typeof sourceIPA !== 'string' || !sourceIPA.trim()) throw new Error('IPA를 입력해 주세요.');
   if (sourceIPA.length > 1000 || /\s/.test(sourceIPA.trim())) throw new Error('한 레코드에는 1,000자 이내의 한 단어 IPA를 넣어 주세요.');
   const issues = [], warnings = [], normalization_rules = [];
+  if(accent==='aus')warnings.push(issue('W-AUS-EXPERIMENTAL','호주식 HCE 시범 대응 · 정본 자모값 확정 전'));
   let input = sourceIPA.trim();
   if (/^\/.*\/$/.test(input)) { normalization_rules.push({ rule_id: 'remove-ipa-delimiters', before: input, after: input.slice(1, -1) }); input = input.slice(1, -1); }
   // [ ] indicates phonetic input; don't silently treat it as phonemic.
@@ -147,17 +151,18 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
       const t = raw.tokens[i]; const role = i < nucleusAt ? 'onset' : i === nucleusAt ? 'nucleus' : 'coda';
       const entry = CONSONANTS[t.ipa];
       if (role === 'nucleus') {
-        const v = VOWELS[t.ipa];
-        if (!v || !v.modules.includes(accent) || (t.ipa === 'ɔ' && accent !== 'ga')) {
+        const v = (accent==='aus'?AUS_VOWELS:VOWELS)[t.ipa];
+        if(accent==='aus'&&v?.approximation)warnings.push(issue('W-AUS-APPROXIMATION',v.approximation,{token_id:t.id}));
+        if (!v || !v.modules.includes(accent) || (t.ipa === 'ɔ' && accent !== 'ga' && accent !== 'aus')) {
           issues.push(issue(t.syllabic ? 'E-SYLLABIC' : 'E-VOWEL', t.syllabic ? `음절자음 /${t.ipa}/의 모음핵 직렬화는 미결입니다.` : `/${t.ipa}/는 선택한 모듈에서 대응이 미결이거나 지원 범위 밖입니다.`, { token_id: t.id }));
           consume(role, [t], t.syllabic && CONSONANTS[t.ipa.replace('̩','')] ? [CONSONANTS[t.ipa.replace('̩','')].id] : [], t.syllabic && CONSONANTS[t.ipa.replace('̩','')] ? [null] : [], 'unresolved-nucleus');
           chunks.nucleus.push(`/${t.ipa}/`);
-        } else consume(role, [t], v.ids, v.codes, `nucleus-${t.ipa}`, { rule_status: v.ids.length > 1 ? 'trial' : 'mapped', ...(v.ids.length > 1 ? { composition: true } : {}) });
+        } else consume(role, [t], v.ids, v.codes, `nucleus-${t.ipa}`, { rule_status: accent==='aus'||v.ids.length > 1 ? 'trial' : 'mapped', ...(v.ids.length > 1 ? { composition: true } : {}) });
       } else if (role === 'coda' && t.ipa === 't' && raw.tokens[i + 1]?.ipa === 's') {
         consume(role, [t, raw.tokens[++i]], ['JV-TS'], ['11BE'], 'coda-ts', { reverse_ipa: ['t', 's'] });
       } else if (entry) {
         let cp = entry[role];
-        if (t.ipa === 's' && role === 'onset') cp = raw.tokens[i + 1]?.kind === 'nucleus' && !['uː', 'ʊ'].includes(raw.tokens[i + 1].ipa) ? '110A' : '1109';
+        if (t.ipa === 's' && role === 'onset') cp = raw.tokens[i + 1]?.kind === 'nucleus' && !['uː', 'ʊ', ...(accent==='aus'?['ʉː']:[])].includes(raw.tokens[i + 1].ipa) ? '110A' : '1109';
         // Author decision (2026-12-11): five codas have assigned graphemic identities
         // but no Unicode T positional form. Render independently with their L glyph.
         // Do not insert L codepoints into the L+V+T* canonical serialisation.
@@ -185,7 +190,7 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
   if (!tokens.length) issues.push(issue('E-EMPTY', '분석할 음소가 없습니다.'));
   validateModel(model);
   const positionUnavailable = model.blocks.some(b => b.missingCodaPosition);
-  let canonical = positionUnavailable || issues.length ? null : serializedBlocks.join('');
+  let canonical = accent==='aus'||positionUnavailable || issues.length ? null : serializedBlocks.join('');
   if (canonical !== null && !issues.length) parseCanonical(canonical);
   if (issues.length) model.status = 'unresolved';
   // A valid structured record may be complete even without a canonical Unicode string.
@@ -193,13 +198,14 @@ export function convertWord(sourceIPA, { accent = 'rp', spelling = '', provenanc
   const normalized = model.blocks.map(b => (b.stress === 'primary' ? 'ˈ' : b.stress === 'secondary' ? 'ˌ' : '') + b.ipa).join('.');
   return {
     schema_version: VERSION, engine_revision: ENGINE_REVISION, module_id: `en-${accent.toUpperCase()}`, registry_version: VERSION,
+    ...(accent==='aus'?{experimental_profile:AUS_PROFILE}:{}),
     source: { spelling, ipa: sourceIPA, provenance },
     normalized_ipa: issues.some(e => ['E-IPA','E-VOWEL','E-NARROW','E-EMPTY'].includes(e.code)) ? null : normalized,
     normalization_rules,
     analysis: { syllabification: split.inferred ? 'inferred-maximal-onset-trial-v1' : model.blocks.length > 1 ? 'source-boundaries' : 'single-nucleus', status: issues.length ? 'unresolved' : split.inferred ? 'review-needed' : 'mapped' },
     canonicalModel: model,
     serialization: { profile: 'hmbr-broad-nfd-draft-2026-09-08', status: canonical === null ? 'unavailable' : 'available', text: canonical, codepoints: canonical === null ? [] : codepoints(canonical) },
-    availability: { structural: issues.length ? 'unresolved' : 'complete', canonical_serialization: canonical === null ? 'unavailable' : 'available', visual_display: issues.length ? 'partial' : 'available', connected_speech: issues.length ? 'unavailable' : 'eligible' },
+    availability: { structural: issues.length ? 'unresolved' : 'complete', canonical_serialization: canonical === null ? 'unavailable' : 'available', visual_display: issues.length ? 'partial' : 'available', connected_speech: accent==='aus'||issues.length ? 'unavailable' : 'eligible' },
     display: { profile: 'conjoining-jamo-v1', blocks: displays }, issues, warnings
   };
 }

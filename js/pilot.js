@@ -1,6 +1,6 @@
-import { convertPhrase } from './engine.js?v=20261211-coda';
-import { lookup,loadJSON } from './dict.js?v=20261212-ga-audit';
-import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=priority-I';
+import { convertPhrase } from './engine.js?v=aus-trial';
+import { lookup,loadJSON } from './dict.js?v=aus-trial';
+import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=aus-trial';
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
@@ -44,7 +44,7 @@ async function convert(event, pilotId=null) {
   message('변환 및 글꼴 측정 중…');
   try {
     let records, tokenResults, curated=null, tokens=[];
-    if(pilotId){curated=pilotPhrase(await library,pilotId);if(!curated)throw Error('알 수 없는 예시');records=curated.records;tokens=curated.inputTokens;}
+    if(pilotId){curated=pilotPhrase(await library,pilotId);if(!curated)throw Error('알 수 없는 예시');form.querySelector('[name=accent][value=ga]').checked=true;records=curated.records;tokens=curated.inputTokens;}
     else if(mode==='ipa')records=convertPhrase(text,{accent}).records;
     else {
       const found=await lookup(text,accent);
@@ -90,16 +90,17 @@ async function convert(event, pilotId=null) {
         card.append(element('p',[...r.issues,...r.warnings].map(x=>x.message).join(' '),'footnote'));
       content.append(card);
     }
+    if(!curated&&accent==='aus')content.prepend(element('p','AUS HCE 실험판 · 44개 예시 사전 및 IPA 직접 입력 · 연음 미지원','meta'));
     results.replaceChildren(content);
     // Do not connect across missing dictionary words or present partial input as a whole phrase.
-    if(records.length && slots.length>1){
+    if((curated||accent!=='aus')&&records.length && slots.length>1){
       document.getElementById('pilot-connected-expression').textContent=curated?.phrase.english||text;
       document.getElementById('pilot-connected-meaning').textContent=curated?.phrase.korean||'';
       connected.start(records,{accent:curated?'ga':accent,tokens,tokenResults},renderRun,{recommend:true});
       if(mode!=='ipa'&&!incomplete&&records.every(r=>r.availability?.visual_display==='available'))prosody.start(curated?.phrase.english||text);
     }
     if(mode!=='ipa'&&!incomplete&&records.length){
-      const host=records.length>1?document.getElementById('connected-audio-host'):results;
+      const host=(curated||accent!=='aus')&&records.length>1?document.getElementById('connected-audio-host'):results;
       audio.setTarget(curated?.phrase.english||text,curated?'ga':accent,host);
     }
   }catch(error){if(id===request)message('변환 실패: '+error.message,'problem');}
@@ -116,7 +117,7 @@ library.then(pack=>{
 if(!sharedPilot&&(fromIpa||fromText)){
   const choose=fromIpa?'ipa':'english';
   form.querySelector('input[name="mode"][value="'+choose+'"]').checked=true;
-  if(['rp','ga'].includes(sharedAccent))
+  if(['rp','ga','aus'].includes(sharedAccent))
     form.querySelector('input[name="accent"][value="'+sharedAccent+'"]').checked=true;
   area.value=(fromIpa||fromText).slice(0,500);
   convert();

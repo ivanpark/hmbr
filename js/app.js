@@ -1,10 +1,10 @@
 import { connectedController } from './connected-ui.js?v=priority-I';
-import { convertPhrase } from './engine.js?v=20261211-coda';
+import { convertPhrase } from './engine.js?v=aus-trial';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';
-import { lookup } from './dict.js?v=20261212-ga-audit';
+import { lookup } from './dict.js?v=aus-trial';
 import { VERSION } from './registry.js';
-import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=priority-I';
+import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=aus-trial';
 import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261211-coda';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -80,8 +80,8 @@ function render(result, renderRun, speech = false, audioText = '') {
     if (provenance.review_status === 'unreviewed') notes.add((provenance.note || '출처 미검수').replace(/[.。]$/u,'') + '. 사전의 IPA가 올바른지는 별도로 확인해 주세요.');
   }
   if ($('record-details').open) renderInspectors();
-  renderArticulation(records);
-  if(records.length && (speech || slots.length>1))connected.start(records,{accent:accent(),tokens:result.input_tokens || [],tokenResults:result.token_results},renderRun,{recommend:!speech});
+  if(accent()!=='aus')renderArticulation(records);else {clearArticulation();addNote('AUS HCE 실험판 · 44개 예시 사전 및 IPA 직접 입력 · 연음과 정본 복사는 미지원.');}
+  if(accent()!=='aus'&&records.length && (speech || slots.length>1))connected.start(records,{accent:accent(),tokens:result.input_tokens || [],tokenResults:result.token_results},renderRun,{recommend:!speech});
   if(audioText && !incomplete)audio.setTarget(audioText,accent(),$('connected-panel').hidden?$('lab-audio-host'):$('connected-audio-host'));
   for (const note of notes) addNote(note);
   if (!ready) addNote('NFD 정본 평문을 만들 수 없는 단어가 포함되어 전체 자모열 복사를 제공하지 않습니다. 화면 표시와 구조형의 상태는 전체 기록에서 따로 확인할 수 있습니다.');
@@ -186,7 +186,8 @@ async function doConvert(event, speech = false) {
     if(id===request){
       render(result,renderRun,speech,selectedMode==='english'&&input.length<=500?input:'');
       if(selectedMode==='english'&&input.length>500)addNote('참고 음성은 500자 이하의 영어 표현에 제공됩니다.');
-      if(speech){
+      if(speech&&selectedAccent==='aus')status('AUS 실험판은 아직 연음 변환을 지원하지 않습니다.');
+      else if(speech){
         const panel=$('connected-panel');
         if(panel.hidden && !result.token_results?.some(t=>t.status!=='converted'))status('이 입력에서 제안할 연결 발음이 없습니다. 구·문장이나 GA button·winter로 연습해 보세요.');
         else if(!panel.hidden) {status('연결 후보를 준비했습니다. 추천을 살펴보고 원하는 부분을 켜세요.','ok');$('connected-title').focus({preventScroll:true});panel.scrollIntoView({behavior:'smooth',block:'start'});}

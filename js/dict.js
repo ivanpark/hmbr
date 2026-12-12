@@ -1,4 +1,4 @@
-import { cleanWord, collectLookup, needsDictionary, parseLookupInput } from './lookup-core.js?v=priority-I';
+import { cleanWord, collectLookup, needsDictionary, parseLookupInput } from './lookup-core.js?v=aus-trial';
 export { cleanWord };
 const cache = new Map();
 export async function loadJSON(relative) {

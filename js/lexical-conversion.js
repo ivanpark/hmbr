@@ -1,4 +1,4 @@
-import { convertWord } from './engine.js?v=20261211-coda';
+import { convertWord } from './engine.js?v=aus-trial';
 
 // Records keep their original schema and contain only actual engine records.
 // token_results preserves every spelling token and indexes back into records.
