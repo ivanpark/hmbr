@@ -60,3 +60,13 @@ test('connected-speech presets resolve with corrected IPA and keep punctuation b
   assert.ok(found.entries.every(e=>convertWord(e.ipa,{accent}).serialization.status==='available'),accent+' '+phrase);
  }
 });
+
+test('ordinary GA input renders both reported failure and author example with sourced corrections',async()=>{
+ for(const phrase of ['where is the hotel?','I am, therefore I think.']){
+  const result=await lookup(phrase,'ga');assert.deepEqual(result.missing,[]);
+  assert.ok(result.entries.every(e=>convertWord(e.ipa,{accent:'ga'}).availability.visual_display==='available'),phrase);
+ }
+ const result=await lookup('where hotel I therefore','ga');
+ assert.deepEqual(result.entries.map(e=>e.ipa),['wɛɹ','hoʊˈtɛl','aɪ','ˈðɛɹ.ˌfɔɹ']);
+ assert.ok(result.entries.every(e=>e.provenance.original_ipa&&e.provenance.ref.includes('CMUdict Python package 1.1.3')));
+});
