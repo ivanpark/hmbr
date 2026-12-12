@@ -1,5 +1,5 @@
 import {lookup} from './dict.js?v=20261212-rp-coverage';
-import {thaiSyllables} from './thai-display.js?v=1';
+import {thaiSyllables} from './thai-display.js?v=2';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
@@ -90,7 +90,7 @@ function tonePreview(ipa){
   if(cat){const p=document.createElementNS(ns,'path');p.setAttribute('d',tones[cat][1]);svg.append(p);}
   else{missingTone=true;if(!simple){const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}}
   const toneLabel=elt('small',cat?tones[cat][0]:'성조 미결','lexical-label');toneLabel.hidden=!$('showTones').checked;
-  if(unresolved||runs.some(r=>r.role==='unassigned'))missingGlyph=true;cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):glyphRuns(simple?runs.filter(r=>r.role!=='unassigned'):runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
+  if(unresolved||runs.some(r=>r.role==='unassigned'))missingGlyph=true;cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):glyphRuns(runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
  }
  wrap.append(row);if(simple&&missingTone)wrap.append(elt('p','일부 성조 미확인 · 듣기로 연습하세요.','tone-help'));if(simple&&missingGlyph){const d=elt('details',null,'tone-help');d.append(elt('summary','시범 표기 · 일부 소리 미배당'),elt('p',fmt(ipa),'ipa-source'));wrap.append(d);}if(!simple)wrap.append(elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
 }
