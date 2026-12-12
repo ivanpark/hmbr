@@ -35,3 +35,6 @@
 .mapping-table-thai .mapping-glyph{font-size:1.3rem}
 .mapping-guide[data-mapping-guide="thai"] .mapping-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.mapping-guide[data-mapping-guide="thai"] .mapping-grid{grid-template-columns:1fr}}
+
+.mapping-guide[data-mapping-guide="thai"] .mapping-note summary{flex-wrap:wrap;gap:.45rem .8rem}
+.mapping-note .mapping-thai-script{font:400 1.12rem/1.65 GuideThai,system-ui,sans-serif;min-width:0;overflow-wrap:anywhere}
