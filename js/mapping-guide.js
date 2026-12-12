@@ -1,7 +1,7 @@
 import {CONSONANTS,VOWELS} from './registry.js';
 import {HAERYE,ARTICULATION_SOURCE} from './articulation-data.js';
 import {isolatedJamoDisplay} from './display.js';
-import {THAI_ONSETS,THAI_VOWELS,THAI_CODAS,THAI_INDEPENDENT_CODAS} from './thai-display.js';
+import {THAI_ONSETS,THAI_VOWELS,THAI_CODAS,THAI_INDEPENDENT_CODAS} from './thai-display.js?v=3';
 const chr=c=>String.fromCodePoint(parseInt(c,16));
 const shape=c=>isolatedJamoDisplay(c);
 const code=c=>shape(chr(c));
@@ -23,7 +23,7 @@ const commonOrder=['p','b','t','d','k','ɡ','tʃ','dʒ','f','v','θ','ð','s','z
 const consonants=commonOrder.map(p=>[p,[p==='s'?'ㅅ · ㅆ':code(CONSONANTS[p].onset??CONSONANTS[p].coda)]]);
 consonants.splice(1,0,['[p]',['ㅃ']]);consonants.splice(4,0,['[t]',['ㄸ']]);consonants.splice(7,0,['[k]',['ㄲ']]);consonants.push(['t+s',['ㅊ']]);
 const rp=['ɪ','iː','ɛ','æ','ʊ','uː','ə','ʌ','ɒ','ɔː','ɑː','ɜː','ɛː','eɪ','aɪ','ɔɪ','aʊ','əʊ','ɪə','ʊə'];
-const ga=['ɪ','i','ɛ','æ','ʊ','u','ə','ʌ','ɑ','ɔ','eɪ','aɪ','ɔɪ','aʊ','oʊ'];
+const ga=['ɪ','i','iː','ɛ','æ','ʊ','u','uː','ə','ʌ','ɑ','ɔ','eɪ','aɪ','ɔɪ','aʊ','oʊ'];
 const vowelRows=keys=>keys.map(p=>[p,VOWELS[p].codes.map(code)]);
 const englishNotes=Object.entries(HAERYE).map(([p,n])=>{
  let glyph=consonants.find(r=>r[0]===p)?.[1].join(' ')??(VOWELS[p]?.codes.map(code).join(' ')??'');
@@ -49,7 +49,7 @@ const thNotes={
 const tvNotes={i:'혀 앞을 높이 올리고 입술을 펴서 내는 소리라.',e:'혀 앞을 중간보다 높게 두고 입술을 펴서 내는 소리라.',ɛ:'혀 앞을 중간보다 낮게 두고 입술을 펴서 내는 소리라.',ɯ:'혀 뒤쪽을 높이 올리되 입술을 둥글리지 않는 소리라.',ɤ:'혀 뒤쪽을 중간 높이에 두되 입술을 둥글리지 않는 소리라.',a:'혀를 낮추고 입을 넓게 열어 내는 소리라.',u:'혀 뒤를 높이 올리고 입술을 둥글려 내는 소리라.',o:'혀 뒤를 중간보다 높게 두고 입술을 둥글려 내는 소리라.',ɔ:'혀 뒤를 중간보다 낮게 두고 입술을 둥글려 내는 소리라.',ə:'혀를 입 가운데에 두고 입술에 힘을 빼어 내는 소리라.'};
 function thaiMap(root){
  const grid=el('div',null,'mapping-grid');
- grid.append(table('자음 · 초성',Object.entries(THAI_ONSETS).map(([p,c])=>[p,[shape(c)]]),true),table('자음 · 종성',Object.entries({...THAI_CODAS,...THAI_INDEPENDENT_CODAS}).map(([p,c])=>[p,[shape(c)]]),true),table('모음 · 기본값',Object.entries(THAI_VOWELS).map(([p,c])=>[p,[shape(c)]]),true));root.append(grid);
+ grid.append(table('자음 · 초성',Object.entries(THAI_ONSETS).map(([p,c])=>[p,[shape(c)]]),true),table('자음 · 종성',Object.entries({...THAI_CODAS,...THAI_INDEPENDENT_CODAS}).map(([p,c])=>[p,[shape(c)]]),true),table('모음 · 단음과 장음',Object.entries(THAI_VOWELS).flatMap(([p,c])=>[[p,[shape(c)]],...(p==='ə'?[]:[[p+'ː',[shape(c),shape(c)]]])]),true));root.append(grid);
  root.append(el('p','장모음은 같은 모음 요소를 거듭 적고, 복모음은 소리의 이동 순서대로 잇는다. /j/, /w/, /ʔ/의 종성은 독립 표시형(75%)이며 /ʔ/는 태국어 실험용 신규 배당이다. 태국어 표기는 정본이 아니다.','mapping-caption'));
  const tones=el('div',null,'mapping-tones');const ns='http://www.w3.org/2000/svg';
  for(const [label,d] of [['중평','M3 16 L47 17'],['저','M3 23 Q25 26 47 28'],['하강','M3 12 Q21 3 29 16 T47 29'],['고','M3 15 Q30 15 47 5'],['상승','M3 24 Q20 33 30 19 T47 5']]){const cell=el('div',null,'mapping-tone'),svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 50 34');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path);cell.append(svg,el('span',label));tones.append(cell);}root.append(el('h3','다섯 성조'),tones,el('p','성조 곡선은 어휘 성조의 범주를 나타낸 도식이며 실측 음높이가 아니다.','mapping-caption'));
@@ -58,8 +58,8 @@ function thaiMap(root){
  const a=el('a','음성학 참고 자료');a.href='https://doi.org/10.1017/S0025100300004746';root.append(a);
 }
 function englishMap(root){
- const grid=el('div',null,'mapping-grid');grid.append(table('영어 자음 · RP / GA 공통',consonants),table('영국 영어 · RP 모음',vowelRows(rp)),table('미국 영어 · GA 모음',vowelRows(ga)));root.append(grid);
- root.append(el('p','대조표는 제2본의 표기와 현재 영어 registry를 바탕으로 구성했다. 자음의 초성·종성 위치형 및 크기 규칙은 별도로 적용한다. [p], [t], [k]는 무기 파열음의 좁은 표기이다. 미국 영어의 탄설음·성문음과 권설 모음 등 별도 규칙·미결 항목은 아래 해설 및 연구용 소리풀기에서 확인할 수 있다.','mapping-caption'));
+ const grid=el('div',null,'mapping-grid');grid.append(table('영어 자음 · RP / GA 공통',consonants),table('영국 영어 · RP 모음',vowelRows(rp)),table('미국 영어 · GA 모음',[...vowelRows(ga),['ɚ',[code('119E'),code(CONSONANTS['ɹ'].coda)]]]));root.append(grid);
+ root.append(el('p','대조표는 제2본의 표기와 현재 영어 registry를 바탕으로 구성했다. 자음의 초성·종성 위치형 및 크기 규칙은 별도로 적용한다. [p], [t], [k]는 무기 파열음의 좁은 표기이다. GA /ɚ/는 현재 엔진에서 /ə/와 /ɹ/의 연쇄로 처리한다. 강세 있는 /ɝ/ 및 일부 좁은 발음의 직접 대응은 미결이므로 정본 표에 임의로 배당하지 않았다.','mapping-caption'));
  root.append(notes('조음방법의 훈민정음식 해설',englishNotes.filter(r=>r[0]&&!r[0].includes('ɫ')&&!r[0].includes('ɾ'))),notes('주요 좁은 발음 · 조음 해설',englishNotes.filter(r=>r[0].includes('ɫ')||r[0].includes('ɾ'))));
  const p=el('p',null,'mapping-caption'),a=el('a',ARTICULATION_SOURCE.title);a.href=ARTICULATION_SOURCE.path;p.append('조음 해례 출처: ',a,' · 39–53쪽.');root.append(p);
 }
