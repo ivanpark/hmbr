@@ -35,6 +35,15 @@
       "checked_on": "2026-10-12",
       "review_scope": "single-entry-broad-ipa",
       "note": "Collins British English의 /nɛkst/와 대조해 모음과 누락된 /t/를 교정했습니다. 해당 항목의 문자 IPA만 대조했으며 음성 및 사전 전체 검수는 아닙니다."
+    },
+    "unsweetened": {
+      "ipa": "ʌnˈswiːtənd",
+      "original_ipa": null,
+      "reference_ipa": "ʌnˈswiː.tənd",
+      "ref": "Cambridge Dictionary · UK pronunciation — https://dictionary.cambridge.org/pronunciation/english/unsweetened",
+      "checked_on": "2026-12-12",
+      "review_scope": "single-entry-broad-ipa",
+      "note": "기존 RP 사전 미수록. Cambridge UK 문자 IPA에서 음절 구분점만 제거하여 추가. 음성 및 사전 전체 검수 아님."
     }
   },
   "ga": {
