@@ -1,2 +1,2 @@
-// Set to deployed HTTPS Cloud Run service URL only after end-to-end checks.
-export const sharedEndpoint='';
+// Public HTTPS endpoint; no credentials are shipped to the browser.
+export const sharedEndpoint='https://barumi-shared-vpcrntnscq-du.a.run.app';

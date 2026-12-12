@@ -1,4 +1,4 @@
-import {sharedEndpoint} from './shared-config.js';
+import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {createCachedAudio} from './audio/cached.js?v=1';
 'use strict';
 const DATA=JSON.parse(document.querySelector('#lessonData').textContent);
@@ -7,7 +7,7 @@ const elt=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t
 const text=(type,value,lang)=>{const p=elt('p',null,'translation');p.append(elt('span',type,'label'));const s=elt('span',value);if(lang)s.lang=lang;p.append(s);return p;};
 const fmt=(x)=>x?'/'+String(x).trim().replace(/^[/]|[/]$/g,'')+'/':'미수록 · 검증 대기';
 const safeHref=url=>{try{const u=new URL(url);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}};
-let tab='essential',single=null,voices=[],sharedAudio=null;
+let tab='essential',single=null,voices=[],sharedAudio=null,sharedPosting=false;
 DATA.shared=[];
 const sharedBase=/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.run\.app$/.test(sharedEndpoint)?sharedEndpoint:null;
 function stopShared(){if(sharedAudio){sharedAudio.pause();sharedAudio=null;}}
@@ -166,7 +166,7 @@ function filtered(){const q=$('find').value.trim().normalize('NFC').toLocaleLowe
 function render(){
  const list=filtered(), now=single?list.filter(x=>x.id===single):list;
  const f=document.createDocumentFragment();for(const item of now)f.append(card(item));
- if(!now.length)f.append(elt('p',tab==='personal'&&!DATA.personal.length?'아직 나만의 회화가 없습니다. 새 표현 추가를 눌러 시작하세요.':'일치하는 카드가 없습니다. 다른 낱말을 검색해 보세요.'));
+ if(!now.length)f.append(elt('p',tab==='personal'&&!DATA.personal.length?'아직 나만의 회화가 없습니다. 새 표현 추가를 눌러 시작하세요.':tab==='shared'&&!DATA.shared.length?'아직 불러온 공동 회화가 없습니다. 연결 상태를 확인하거나 첫 표현을 추가하세요.':'일치하는 카드가 없습니다. 다른 낱말을 검색해 보세요.'));
  $('cards').replaceChildren(f);refreshPlaybackButtons();$('personalCount').textContent=String(DATA.personal.length);$('sharedCount').textContent=String(DATA.shared.length);$('personal-tools').hidden=tab!=='personal'||!DATA.personal.length;
  $('resultCount').textContent=single?'한 장 연습 · 검색 결과 '+list.length+'개':now.length+'개 카드';
  $('pick').textContent=single?'모두 보기':'한 장 뽑기';$('pick').disabled=!list.length;
@@ -190,23 +190,23 @@ async function refreshShared(){
   DATA.shared=data.entries.filter(validShared).slice(0,200).map(x=>({id:x.id,...Object.fromEntries(sharedFields.map(k=>[k,x[k]])),variety:'Central Thai',sources:[]}));
   $('sharedCount').textContent=String(DATA.shared.length);if(tab==='shared')render();
   sharedStatus('공동 회화 '+DATA.shared.length+'개 · 새로고침으로 다른 사용자의 표현도 불러옵니다.');
-  $('shared-submit').disabled=false;
+  $('shared-submit').disabled=sharedPosting;
  }catch{sharedStatus('공동 회화장에 연결하지 못했습니다. 기존 학습 카드는 계속 사용할 수 있습니다.');}
 }
 $('shared-refresh').addEventListener('click',refreshShared);
 document.querySelector('[data-mode=shared]').addEventListener('click',refreshShared);
 $('shared-form').addEventListener('submit',async e=>{
- e.preventDefault();if(!sharedBase)return;
+ e.preventDefault();if(!sharedBase||sharedPosting)return;
  const ko=$('shared-ko').value.trim(),code=$('shared-code').value;
  if(!ko||!code)return;
- $('shared-submit').disabled=true;sharedStatus('번역과 6개 음성을 생성 중입니다…');
+ sharedPosting=true;$('shared-submit').disabled=true;sharedStatus('번역과 6개 음성을 생성 중입니다…');
  try{
   const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+code},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
   const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'생성 실패');
   if(!validShared(data.entry))throw Error('생성 결과 형식 오류');
   $('shared-ko').value='';tab='shared';single=null;$('find').value='';await refreshShared();render();
  }catch(err){sharedStatus('생성 실패: '+err.message);}
- finally{$('shared-submit').disabled=false;}
+ finally{sharedPosting=false;$('shared-submit').disabled=false;}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='shared')refreshShared();});
 refreshShared();
