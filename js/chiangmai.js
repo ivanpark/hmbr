@@ -1,3 +1,4 @@
+import {sharedEndpoint} from './shared-config.js';
 import {createCachedAudio} from './audio/cached.js?v=1';
 'use strict';
 const DATA=JSON.parse(document.querySelector('#lessonData').textContent);
@@ -6,7 +7,10 @@ const elt=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t
 const text=(type,value,lang)=>{const p=elt('p',null,'translation');p.append(elt('span',type,'label'));const s=elt('span',value);if(lang)s.lang=lang;p.append(s);return p;};
 const fmt=(x)=>x?'/'+String(x).trim().replace(/^[/]|[/]$/g,'')+'/':'미수록 · 검증 대기';
 const safeHref=url=>{try{const u=new URL(url);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}};
-let tab='essential',single=null,voices=[];
+let tab='essential',single=null,voices=[],sharedAudio=null;
+DATA.shared=[];
+const sharedBase=/^https:\/\/[a-z0-9-]+\.run\.app$/.test(sharedEndpoint)?sharedEndpoint:null;
+function stopShared(){if(sharedAudio){sharedAudio.pause();sharedAudio=null;}}
 const selectFor=l=>$(l==='th'?'thVoice':'enVoice');
 const localeFor=l=>l==='th'?'th-TH':$('enAccent').value;
 const cached=createCachedAudio({onReady:()=>initAudio(),onStatus:s=>{$('audioState').textContent=({'starting':'저장 음성 재생 준비 중','playing':'Google Cloud 저장 음성 재생 중','ended':'재생 완료','error':'저장 음성 재생 실패','unavailable':'저장 음성 없음'})[s]||'';}});
@@ -34,7 +38,7 @@ function initAudio(){
  refreshPlaybackButtons();
 }
 function speak(txt,lang){
- cached.stop();window.speechSynthesis?.cancel();
+ stopShared();cached.stop();window.speechSynthesis?.cancel();
  if(cached.lookup(localeFor(lang),txt)){cached.play(localeFor(lang),txt,Number($('rate').value));return;}
  const list=options(lang),chosen=list.find(v=>v.voiceURI===selectFor(lang).value);
  if(!chosen||!window.SpeechSynthesisUtterance){$('audioState').textContent=(lang==='th'?'태국어':$('enAccent').value)+' 합성 음성이 없습니다. 기기의 음성 설정에서 설치할 수 있습니다.';return;}
@@ -47,6 +51,18 @@ function speak(txt,lang){
 }
 function btn(t,action){const b=elt('button',t,'small');b.type='button';b.addEventListener('click',action);return b;}
 function audioButton(label,txt,lang){const b=btn(label,()=>speak(txt,lang));b.dataset.speechLang=lang;b.dataset.speechText=txt;b.disabled=!canPlay(lang,txt);return b;}
+function sharedButton(label,id,lang,kind='phrase'){
+ return btn(label,()=>{
+  stopShared();cached.stop();window.speechSynthesis?.cancel();
+  if(!sharedBase||!/^S-[a-f0-9]{32}$/.test(id))return;
+  const a=new Audio(sharedBase+'/audio/'+id+'/'+localeFor(lang)+'-'+kind+'.mp3');sharedAudio=a;a.playbackRate=Number($('rate').value);
+  a.onplaying=()=>{if(sharedAudio===a)$('audioState').textContent='공동 회화 · Google 저장 음성 재생 중';};
+  a.onended=()=>{if(sharedAudio===a){sharedAudio=null;$('audioState').textContent='재생 완료';}};
+  a.onerror=()=>{if(sharedAudio===a)$('audioState').textContent='공동 회화 음성 재생 실패';};
+  a.play().catch(()=>{if(sharedAudio===a)$('audioState').textContent='공동 회화 음성 재생 실패';});
+ });
+}
+function cardAudio(x,label,value,lang,kind='phrase'){return tab==='shared'?sharedButton(label,x.id,lang,kind):audioButton(label,value,lang);}
 function links(sources){const u=elt('ul',null,'small');for(const s of (sources??[])){const href=safeHref(s.url);if(!href)continue;const li=elt('li'),a=elt('a',s.label??href);a.href=href;a.target='_blank';a.rel='noopener noreferrer';li.append(a);u.append(li);}return u;}
 
 // Category contours, not observed pitch; unknown never defaults to mid.
@@ -132,16 +148,16 @@ function card(x){
  const id=String(x.id),name=x.title??x.ko;
  p.id='entry-'+id;p.dataset.entry=id;
  const tg=elt('span',isV?(x.category??'현지 낱말'):id,'meta');
- p.append(tg,elt('h2',name));
+ p.append(tg,elt('h2',name));if(tab==='shared')p.append(elt('p','공동 사용자 사전 · AI 생성 / 언어 검수 전 · 영어 IPA는 GA 기준','notice'));
  if(!isV)p.append(text('한국어',x.ko));
  const body=elt('div',null,'solution'),practice=$('practice').checked&&!isV;
  body.hidden=practice;
  if(practice){const reveal=btn('태국어·대답 보기',()=>{body.hidden=!body.hidden;reveal.setAttribute('aria-expanded',String(!body.hidden));reveal.textContent=body.hidden?'태국어·대답 보기':'다시 가리기';});reveal.classList.add('reveal');reveal.setAttribute('aria-expanded','false');body.id='answer-'+id;reveal.setAttribute('aria-controls',body.id);p.append(reveal);}
  const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',fmt(x.ipa),'ipa'),text('English',x.en,'en'),elt('p',fmt(x.ga),'ipa'));
  if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(x.ipa));
- const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(audioButton('태국어 합성음',x.th,'th'));if(x.en)play.append(audioButton('영어 합성음',x.en,'en'));body.append(play);
+ const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(cardAudio(x,'태국어 합성음',x.th,'th'));if(x.en)play.append(cardAudio(x,'영어 합성음',x.en,'en'));body.append(play);
  const d=elt('details');d.append(elt('summary',isV?'쓰임과 출처':'돌아오는 말 · 한마디 더 · 출처'));
- if(!isV){const t=elt('div',null,'turns');t.append(text('대답 예',x.response_th,'th'),text('뜻',x.response_ko),text('한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(audioButton('대답 듣기',x.response_th,'th'));if(x.follow_th)dialogAudio.append(audioButton('한마디 더 듣기',x.follow_th,'th'));t.append(dialogAudio);d.append(t);
+ if(!isV){const t=elt('div',null,'turns');t.append(text('대답 예',x.response_th,'th'),text('뜻',x.response_ko),text('한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(cardAudio(x,'대답 듣기',x.response_th,'th','response'));if(x.follow_th)dialogAudio.append(cardAudio(x,'한마디 더 듣기',x.follow_th,'th','follow'));t.append(dialogAudio);d.append(t);
  if(x.register)d.append(text('말투',x.register));if(x.connected)d.append(text('이어 말하기',x.connected));}
  if(x.context||x.note)d.append(text('현지 맥락',x.context??x.note));if(x.variety)d.append(text('언어권',x.variety));d.append(links(x.sources));body.append(d);p.append(body);
  return p;
@@ -151,13 +167,46 @@ function render(){
  const list=filtered(), now=single?list.filter(x=>x.id===single):list;
  const f=document.createDocumentFragment();for(const item of now)f.append(card(item));
  if(!now.length)f.append(elt('p',tab==='personal'&&!DATA.personal.length?'아직 나만의 회화가 없습니다. 새 표현 추가를 눌러 시작하세요.':'일치하는 카드가 없습니다. 다른 낱말을 검색해 보세요.'));
- $('cards').replaceChildren(f);refreshPlaybackButtons();$('personalCount').textContent=String(DATA.personal.length);$('personal-tools').hidden=tab!=='personal'||!DATA.personal.length;
+ $('cards').replaceChildren(f);refreshPlaybackButtons();$('personalCount').textContent=String(DATA.personal.length);$('sharedCount').textContent=String(DATA.shared.length);$('personal-tools').hidden=tab!=='personal'||!DATA.personal.length;
  $('resultCount').textContent=single?'한 장 연습 · 검색 결과 '+list.length+'개':now.length+'개 카드';
  $('pick').textContent=single?'모두 보기':'한 장 뽑기';$('pick').disabled=!list.length;
  for(const a of document.querySelectorAll('[data-mode]'))a.setAttribute('aria-pressed',String(a.dataset.mode===tab));
 }
 for(const a of document.querySelectorAll('[data-mode]'))a.addEventListener('click',()=>{tab=a.dataset.mode;single=null;render();});
-$('find').addEventListener('input',()=>{single=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{for(const p of document.querySelectorAll('.tone-preview'))p.hidden=!$('showTones').checked;});$('enAccent').addEventListener('change',()=>{cached.stop();window.speechSynthesis?.cancel();initAudio();});
+$('find').addEventListener('input',()=>{single=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{for(const p of document.querySelectorAll('.tone-preview'))p.hidden=!$('showTones').checked;});$('enAccent').addEventListener('change',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();initAudio();});
 $('pick').addEventListener('click',()=>{const l=filtered();single=single?null:l[Math.floor(Math.random()*l.length)]?.id;render();});
-$('stop').addEventListener('click',()=>{cached.stop();window.speechSynthesis?.cancel();$('audioState').textContent='재생을 멈췄습니다.';});
+$('stop').addEventListener('click',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();$('audioState').textContent='재생을 멈췄습니다.';});
 window.speechSynthesis?.addEventListener('voiceschanged',initAudio);initAudio();render();cached.load();
+
+const sharedFields=['ko','en','th','ipa','ga','response_th','response_ko','follow_th','follow_ko','register','context'];
+function validShared(x){return x&&/^S-[a-f0-9]{32}$/.test(x.id)&&sharedFields.every(k=>typeof x[k]==='string'&&x[k].length>0&&x[k].length<=500);}
+function sharedStatus(msg){$('shared-status').textContent=msg;}
+async function refreshShared(){
+ if(!sharedBase){sharedStatus('공동 회화장 준비 중 · 아직 서버가 연결되지 않았습니다.');$('shared-submit').disabled=true;return;}
+ try{
+  const res=await fetch(sharedBase+'/entries',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!res.ok)throw Error('read');
+  const data=await res.json();if(!Array.isArray(data.entries))throw Error('format');
+  DATA.shared=data.entries.filter(validShared).slice(0,200).map(x=>({id:x.id,...Object.fromEntries(sharedFields.map(k=>[k,x[k]])),variety:'Central Thai',sources:[]}));
+  $('sharedCount').textContent=String(DATA.shared.length);if(tab==='shared')render();
+  sharedStatus('공동 회화 '+DATA.shared.length+'개 · 새로고침으로 다른 사용자의 표현도 불러옵니다.');
+  $('shared-submit').disabled=false;
+ }catch{sharedStatus('공동 회화장에 연결하지 못했습니다. 기존 학습 카드는 계속 사용할 수 있습니다.');}
+}
+$('shared-refresh').addEventListener('click',refreshShared);
+document.querySelector('[data-mode=shared]').addEventListener('click',refreshShared);
+$('shared-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!sharedBase)return;
+ const ko=$('shared-ko').value.trim(),code=$('shared-code').value;
+ if(!ko||!code)return;
+ $('shared-submit').disabled=true;sharedStatus('번역과 6개 음성을 생성 중입니다…');
+ try{
+  const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+code},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
+  const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'생성 실패');
+  if(!validShared(data.entry))throw Error('생성 결과 형식 오류');
+  $('shared-ko').value='';tab='shared';single=null;$('find').value='';await refreshShared();render();
+ }catch(err){sharedStatus('생성 실패: '+err.message);}
+ finally{$('shared-submit').disabled=false;}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='shared')refreshShared();});
+refreshShared();
