@@ -21,7 +21,7 @@ export async function lookup(phrase, accent = 'rp') {
   const tokens = parseLookupInput(phrase, accent);
   const [exampleMap, correctionMap] = await Promise.all([
     loadJSON('../data/examples.json'),
-    loadJSON('../data/ipa-corrections.json?v=20261212-ga-audit'),
+    loadJSON('../data/ipa-corrections.json?v=20261212-rp-unsweetened'),
   ]);
   const examples=exampleMap[accent], corrections=correctionMap[accent];
   const dict=needsDictionary(tokens,examples,corrections) ? await loadJSON('../data/dict-'+accent+'.json') : null;
