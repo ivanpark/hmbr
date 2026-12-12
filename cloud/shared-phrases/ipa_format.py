@@ -1,0 +1,41 @@
+"""Format normalization only. Never infer a lexical tone or pronounce a translation."""
+import re
+import unicodedata
+
+PITCH = {'˧':'˧','˨˩':'˨˩','˩':'˨˩','˥˩':'˥˩','˦˥':'˦˥','˥':'˦˥','˩˩˦':'˩˩˦','˩˦':'˩˩˦'}
+ACCENTS = {'\u0300':'˨˩','\u0301':'˦˥','\u0302':'˥˩','\u030c':'˩˩˦'}
+TH = re.compile(r'(?:tɕʰ|tɕ|[ptk]ʰ|[ptkbdɡmnŋɲfshɕʔwrlj]){0,2}[ieɛɯɤauoɔə](?:[ieɛɯɤauoɔəː̯]{0,3})(?:[ptkmnŋjwʔ]̚?)?')
+GA = re.compile(r'[pbtdkɡgfvθðszʃʒhmnŋlɹrjwɪiɛeæɑaɔoʊuʌəɚɝˈˌː. ]+')
+def core(value):
+    return value.strip().strip('/[]').strip()
+def normalize_thai(value):
+    result=[]
+    for raw in re.split(r'[\s.|,;]+',core(value)):
+        if not raw:
+            continue
+        s=unicodedata.normalize('NFD',raw).replace('t͡ɕ','tɕ').replace('g','ɡ')
+        marks=[c for c in s if c in ACCENTS]
+        pitches=re.findall(r'[˥˦˧˨˩]+',s)
+        if len(marks)+len(pitches)>1:
+            return ''
+        if pitches and pitches[0] not in PITCH:
+            return ''
+        tone=ACCENTS[marks[0]] if marks else PITCH[pitches[0]] if pitches else ''
+        segment=re.sub(r'[\u0300\u0301\u0302\u030c˥˦˧˨˩]','',s)
+        if not TH.fullmatch(segment):
+            return ''
+        result.append(segment+tone)
+    return '/'+ ' '.join(result)+'/' if result else ''
+def normalize_ga(value, english):
+    s=re.sub(r'[\s|,;]+',' ',core(value)).strip().replace('t͡ʃ','tʃ').replace('d͡ʒ','dʒ').replace('g','ɡ')
+    if not (s and GA.fullmatch(s) and re.search(r'[aeiouɪʊɛæɑɔʌəɚɝ]',s) and len(s.split())>=max(1,len(english.split())//2)):
+        return ''
+    return '/'+s+'/'
+def normalize_card_ipa(card):
+    thai=normalize_thai(card['ipa'])
+    ga=normalize_ga(card['ga'],card['en'])
+    if core(ga)==core(thai) or core(card['ga'])==core(card['ipa']):
+        ga=''
+    card['ipa'],card['ga']=thai,ga
+    card['ipa_status']={'th':'format-accepted-unreviewed' if thai else 'withheld','ga':'format-accepted-unreviewed' if ga else 'withheld'}
+    return card
