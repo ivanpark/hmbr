@@ -1,0 +1,91 @@
+'use strict';
+const DATA=JSON.parse(document.querySelector('#lessonData').textContent);
+const $=id=>document.getElementById(id);
+const elt=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e;};
+const text=(type,value,lang)=>{const p=elt('p',null,'translation');p.append(elt('span',type,'label'));const s=elt('span',value);if(lang)s.lang=lang;p.append(s);return p;};
+const fmt=(x)=>x?'/'+String(x).trim().replace(/^[/]|[/]$/g,'')+'/':'미수록 · 검증 대기';
+const safeHref=url=>{try{const u=new URL(url);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}};
+let tab='essential',single=null,voices=[];
+const selectFor=l=>$(l==='th'?'thVoice':'enVoice');
+function options(lang){return voices.filter(v=>lang==='th'?/^th(?:-|_|$)/i.test(v.lang):String(v.lang).replaceAll('_','-').toLowerCase()===$('enAccent').value.toLowerCase());}
+function initAudio(){
+ voices=window.speechSynthesis?.getVoices()??[];
+ for(const l of ['th','en']){
+  const s=selectFor(l),old=s.value,match=options(l);
+  s.replaceChildren();
+  for(const v of match){const o=elt('option',v.name+(v.localService?' · 기기':' · 브라우저'));o.value=v.voiceURI;s.append(o);}
+  if(match.length===0){const o=elt('option','사용 가능한 음성 없음');o.value='';s.append(o);}
+  if(match.some(v=>v.voiceURI===old))s.value=old;s.disabled=!match.length;
+ }
+ $('audioState').textContent=!window.speechSynthesis?'이 브라우저에서는 합성 듣기를 지원하지 않습니다.':(!options('th').length||!options('en').length?'태국어·선택한 영어 발음 기준 중 설치되지 않은 음성은 재생되지 않습니다.':'태국어와 선택한 영어 합성 음성을 사용할 수 있습니다.');
+}
+function speak(txt,lang){
+ const list=options(lang),chosen=list.find(v=>v.voiceURI===selectFor(lang).value);
+ if(!chosen||!window.SpeechSynthesisUtterance){$('audioState').textContent=(lang==='th'?'태국어':$('enAccent').value)+' 합성 음성이 없습니다. 기기의 음성 설정에서 설치할 수 있습니다.';return;}
+ window.speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(txt);u.lang=chosen.lang;u.voice=chosen;u.rate=Number($('rate').value);
+ u.onstart=()=>{$('audioState').textContent='기기/브라우저 합성 음성 재생 중';};
+ u.onend=()=>{$('audioState').textContent='합성 음성 재생 완료';};
+ u.onerror=()=>{$('audioState').textContent='이 음성을 재생하지 못했습니다. 기기 설정이나 다른 같은 언어 음성을 확인하세요.';};
+ window.speechSynthesis.speak(u);
+}
+function btn(t,action){const b=elt('button',t,'small');b.type='button';b.addEventListener('click',action);return b;}
+function links(sources){const u=elt('ul',null,'small');for(const s of (sources??[])){const href=safeHref(s.url);if(!href)continue;const li=elt('li'),a=elt('a',s.label??href);a.href=href;a.target='_blank';a.rel='noopener noreferrer';li.append(a);u.append(li);}return u;}
+
+// Category contours, not observed pitch; unknown never defaults to mid.
+const tones={mid:['중평','M3 16 L47 17'],low:['저','M3 23 Q25 26 47 28'],falling:['하강','M3 12 Q21 3 29 16 T47 29'],high:['고','M3 15 Q30 15 47 5'],rising:['상승','M3 24 Q20 33 30 19 T47 5']};
+function toneCategory(s){
+ const marks=[...new Set([...s.normalize('NFD')].filter(c=>['\u0300','\u0301','\u0302','\u030c'].includes(c)))];
+ const pitch=s.match(/[˥˦˧˨˩]+/g)||[];
+ if(marks.length+pitch.length!==1)return null;
+ if(marks.length)return {'\u0300':'low','\u0301':'high','\u0302':'falling','\u030c':'rising'}[marks[0]]||null;
+ return {'˧':'mid','˨˩':'low','˩':'low','˥˩':'falling','˦˥':'high','˥':'high','˩˩˦':'rising','˩˦':'rising'}[pitch[0]]||null;
+}
+function tonePreview(ipa){
+ const wrap=elt('div',null,'tone-preview');wrap.hidden=!$('showTones').checked;
+ if(!ipa){wrap.append(elt('p','성조 자료 미수록','tone-help'));return wrap;}
+ const row=elt('div',null,'tone-row'),ns='http://www.w3.org/2000/svg';
+ for(const token of ipa.trim().replace(/^[/]|[/]$/g,'').split(/[\s.|]+/u).filter(Boolean)){
+  const cat=toneCategory(token),cell=elt('div',null,'tone-cell'),svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 50 34');svg.setAttribute('aria-hidden','true');
+  const baseline=document.createElementNS(ns,'path');baseline.setAttribute('d','M2 17 H48');baseline.setAttribute('class','baseline');svg.append(baseline);
+  if(cat){const p=document.createElementNS(ns,'path');p.setAttribute('d',tones[cat][1]);svg.append(p);}
+  else{const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}
+  cell.append(svg,elt('b',token),elt('small',cat?tones[cat][0]:'미결'));row.append(cell);
+ }
+ wrap.append(row,elt('p','IPA 표지 기반 성조 도식 · 미표기/불확실 = ? · 음향 측정 및 훈민바름 전사 아님','tone-help'));return wrap;
+}
+
+function card(x){
+ const isV=tab==='vocab',p=elt('article',null,'card '+(tab==='cheeky'?'fun':'focus'));
+ const id=String(x.id),name=x.title??x.ko;
+ p.id='entry-'+id;p.dataset.entry=id;
+ const tg=elt('span',isV?(x.category??'현지 낱말'):id,'meta');
+ p.append(tg,elt('h2',name));
+ if(!isV)p.append(text('한국어',x.ko));
+ const body=elt('div',null,'solution'),practice=$('practice').checked&&!isV;
+ body.hidden=practice;
+ if(practice){const reveal=btn('태국어·대답 보기',()=>{body.hidden=!body.hidden;reveal.setAttribute('aria-expanded',String(!body.hidden));reveal.textContent=body.hidden?'태국어·대답 보기':'다시 가리기';});reveal.classList.add('reveal');reveal.setAttribute('aria-expanded','false');body.id='answer-'+id;reveal.setAttribute('aria-controls',body.id);p.append(reveal);}
+ const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',fmt(x.ipa),'ipa'),text('English',x.en,'en'),elt('p',fmt(x.ga),'ipa'));
+ if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(x.ipa));
+ const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(btn('태국어 합성음',()=>speak(x.th,'th')));if(x.en)play.append(btn('영어 합성음',()=>speak(x.en,'en')));body.append(play);
+ const d=elt('details');d.append(elt('summary',isV?'쓰임과 출처':'돌아오는 말 · 한마디 더 · 출처'));
+ if(!isV){const t=elt('div',null,'turns');t.append(text('대답 예',x.response_th,'th'),text('뜻',x.response_ko),text('한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(btn('대답 듣기',()=>speak(x.response_th,'th')));if(x.follow_th)dialogAudio.append(btn('한마디 더 듣기',()=>speak(x.follow_th,'th')));t.append(dialogAudio);d.append(t);
+ if(x.register)d.append(text('말투',x.register));if(x.connected)d.append(text('이어 말하기',x.connected));}
+ if(x.context||x.note)d.append(text('현지 맥락',x.context??x.note));if(x.variety)d.append(text('언어권',x.variety));d.append(links(x.sources));body.append(d);p.append(body);
+ return p;
+}
+function filtered(){const q=$('find').value.trim().normalize('NFC').toLocaleLowerCase();return DATA[tab].filter(x=>!q||Object.values(x).filter(v=>typeof v==='string').join(' ').normalize('NFC').toLocaleLowerCase().includes(q));}
+function render(){
+ const list=filtered(), now=single?list.filter(x=>x.id===single):list;
+ const f=document.createDocumentFragment();for(const item of now)f.append(card(item));
+ if(!now.length)f.append(elt('p','일치하는 카드가 없습니다. 다른 낱말을 검색해 보세요.'));
+ $('cards').replaceChildren(f);
+ $('resultCount').textContent=single?'한 장 연습 · 검색 결과 '+list.length+'개':now.length+'개 카드';
+ $('pick').textContent=single?'모두 보기':'한 장 뽑기';$('pick').disabled=!list.length;
+ for(const a of document.querySelectorAll('[data-mode]'))a.setAttribute('aria-pressed',String(a.dataset.mode===tab));
+}
+for(const a of document.querySelectorAll('[data-mode]'))a.addEventListener('click',()=>{tab=a.dataset.mode;single=null;render();});
+$('find').addEventListener('input',()=>{single=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{for(const p of document.querySelectorAll('.tone-preview'))p.hidden=!$('showTones').checked;});$('enAccent').addEventListener('change',()=>{window.speechSynthesis?.cancel();initAudio();});
+$('pick').addEventListener('click',()=>{const l=filtered();single=single?null:l[Math.floor(Math.random()*l.length)]?.id;render();});
+$('stop').addEventListener('click',()=>{window.speechSynthesis?.cancel();$('audioState').textContent='재생을 멈췄습니다.';});
+window.speechSynthesis?.addEventListener('voiceschanged',initAudio);initAudio();render();

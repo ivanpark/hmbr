@@ -175,6 +175,21 @@ try{
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=ga-dictionary-corrections#text=where+is+the+hotel%3F&accent=ga'});
   await wait("(()=>{const r=[...document.querySelectorAll('#results .word-card')];return r.length===4 && r[0].querySelector('.ipa')?.textContent==='/wɛɹ/' && r[3].querySelector('.ipa')?.textContent==='/hoʊˈtɛl/' && r.every(x=>x.querySelector('svg.ink-glyph'))})()", 'Ordinary GA where is the hotel lookup and optical rendering');
   assert.ok(await evaluate("document.querySelector('#connected-hmbr svg.ink-glyph') && !document.querySelector('#connected-ipa').textContent.includes('…')"));
+  await cmd('Page.navigate',{url:origin+'/chiangmai.html'});
+  await wait("document.querySelectorAll('#cards article').length===30",'Chiang Mai essential expressions');
+  await evaluate("document.querySelector('[data-mode=cheeky]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
+  await evaluate("document.querySelector('[data-mode=vocab]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),59);
+  await evaluate("document.querySelector('[data-mode=essential]').click();document.querySelector('#showTones').click()");
+  assert.ok(await evaluate("document.querySelector('.tone-preview:not([hidden]) .tone-cell svg path')"));
+  await evaluate("document.querySelector('#practice').click()");
+  assert.ok(await evaluate("document.querySelector('#cards .solution[hidden]')"));
+  await evaluate("document.querySelector('#cards .reveal').click()");
+  assert.ok(await evaluate("document.querySelector('#cards .solution:not([hidden])')"));
+  await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-th',name:'Thai',lang:'th-TH',localService:true},{voiceURI:'mock-au',name:'AU',lang:'en-AU',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'));document.querySelector('#enAccent').value='en-AU';document.querySelector('#enAccent').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelector('#thVoice').value"),'mock-th');
+  assert.equal(await evaluate("document.querySelector('#enVoice').value"),'mock-au');
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
