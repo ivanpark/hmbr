@@ -231,6 +231,12 @@ try{
   assert.notEqual(await evaluate("document.querySelector('#cards article').id"),firstMobileCard);
   await evaluate("document.querySelector('#deck-prev').click()");
   assert.equal(await evaluate("document.querySelector('#cards article').id"),firstMobileCard);
+  await evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
+  assert.ok(await evaluate("document.querySelector('#deck-position').textContent==='2 / 30'"));
+  await evaluate("document.querySelector('#find').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}))");
+  assert.ok(await evaluate("document.querySelector('#deck-position').textContent==='2 / 30'"));
+  await evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}))");
+  assert.equal(await evaluate("document.querySelector('#cards article').id"),firstMobileCard);
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.ok(await evaluate("document.querySelectorAll('#cards article').length===1 && document.querySelector('#deck-position').textContent==='1 / 15'"));
   await evaluate("document.querySelector('#pick').click()");
@@ -244,6 +250,12 @@ try{
   await evaluate("document.querySelector('#deck-toggle').click()");
   await wait("document.querySelectorAll('#cards article').length===30 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Simple traveler full-list RP lookup');
   assert.ok(await evaluate("document.querySelector('#deck-controls').hidden"));
+  for(const [width,cols] of [[768,2],[1024,2],[1280,3],[390,1]]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<701});
+    await wait("getComputedStyle(document.querySelector('#cards')).gridTemplateColumns.split(' ').length==="+cols,'Traveler responsive grid '+width);
+    assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('#cards article').length===30"));
+  }
+
   await wait("document.querySelectorAll('[data-mapping-guide=thai] .mapping-table').length===3 && document.querySelectorAll('.mapping-tone').length===5",'Thai reference maps and tones');
   await evaluate("document.querySelector('#thai-mapping').open=true");
   assert.ok(await evaluate("[...document.querySelectorAll('[data-mapping-guide=thai] .mapping-note')].every(n=>n.querySelector('summary .mapping-thai-script')?.textContent.trim() && n.querySelector('summary .mapping-ipa') && n.querySelector('summary .mapping-glyph'))"));
