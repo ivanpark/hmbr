@@ -2,7 +2,7 @@ import { connectedController } from './connected-ui.js?v=priority-I';
 import { convertPhrase } from './engine.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';
-import { lookup } from './dict.js?v=priority-I';
+import { lookup } from './dict.js?v=20261212-ga-audit';
 import { VERSION } from './registry.js';
 import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=priority-I';
 import { articulationCards, ARTICULATION_SOURCE } from './articulation.js?v=20261211-coda';

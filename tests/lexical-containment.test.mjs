@@ -141,3 +141,11 @@ test('loopback mixed missing, all missing and no engine record lexical failures 
   assert.equal(lex.error.code,'E-LEXICON-IPA');
   assert.deepEqual(slots(lex.error.token_results),[[0,'ad-hoc','malformed',null]]);
 });
+
+test('corrected ordinary GA phrases have complete optical results through API',async t=>{
+ const call=await api(t);
+ for(const text of ['where is the hotel?','I am, therefore I think.']){
+  const [status,body]=await call('/v1/convert',{text,mode:'english',accent:'ga'});
+  assert.equal(status,200);assert.equal(body.partial,false);assert.ok(body.records.every(r=>r.availability.visual_display==='available'),text);
+ }
+});
