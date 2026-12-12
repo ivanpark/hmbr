@@ -9,7 +9,7 @@ const fmt=(x)=>x?'/'+String(x).trim().replace(/^[/]|[/]$/g,'')+'/':'미수록 ·
 const safeHref=url=>{try{const u=new URL(url);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}};
 let tab='essential',single=null,voices=[],sharedAudio=null;
 DATA.shared=[];
-const sharedBase=/^https:\/\/[a-z0-9-]+\.run\.app$/.test(sharedEndpoint)?sharedEndpoint:null;
+const sharedBase=/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.run\.app$/.test(sharedEndpoint)?sharedEndpoint:null;
 function stopShared(){if(sharedAudio){sharedAudio.pause();sharedAudio=null;}}
 const selectFor=l=>$(l==='th'?'thVoice':'enVoice');
 const localeFor=l=>l==='th'?'th-TH':$('enAccent').value;

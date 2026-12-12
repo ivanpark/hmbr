@@ -134,8 +134,12 @@ def entries():
 def audio(eid,name):
     if not re.fullmatch(r'S-[a-f0-9]{32}',eid) or not re.fullmatch(r'(en-US|en-GB|en-AU|th-TH)-(phrase|response|follow)\.mp3',name):
         raise Rejected('음성 없음',404)
+    b=bucket()
+    state,_=read_state(b)
+    if not any(item['id']==eid for item in state['entries']):
+        raise Rejected('음성 없음',404)
     try:
-        payload=bucket().blob(f'audio/{eid}/{name}').download_as_bytes(timeout=15)
+        payload=b.blob(f'audio/{eid}/{name}').download_as_bytes(timeout=15)
     except NotFound:
         raise Rejected('음성 없음',404)
     return Response(payload,mimetype='audio/mpeg',headers={'Cache-Control':'public, max-age=86400, immutable'})
