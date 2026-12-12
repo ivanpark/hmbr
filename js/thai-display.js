@@ -1,9 +1,13 @@
 // TH experimental optical-display profile; NOT a canonical registry or serializer.
 // Dot Thai inventory v0.1.0 informs distinctions. All new choices are display-only proposals.
-import {linearDisplayRuns} from './display.js';
-export const THAI_DISPLAY_PROFILE='th-hmbr-trial-20261212';
-const onset={p:'ᄈ','pʰ':'ᄑ',b:'ᄇ',t:'ᄄ','tʰ':'ᄐ',d:'ᄃ',k:'ᄁ','kʰ':'ᄏ','tɕ':'ᄍ','tɕʰ':'ᄎ',f:'ᅋ',s:'ᄉ',h:'ᄒ',m:'ᄆ',n:'ᄂ','ŋ':'ᅌ',l:'ᄅ',r:'ᄙ',j:'ᅙ',w:'ᅇ'};
+import {linearDisplayRuns,SCALE} from './display.js';
+import {CONSONANTS} from './registry.js';
+export const THAI_DISPLAY_PROFILE='th-hmbr-trial-20261212b';
+const onset={p:'ᄈ','pʰ':'ᄑ',b:'ᄇ',t:'ᄄ','tʰ':'ᄐ',d:'ᄃ',k:'ᄁ','kʰ':'ᄏ','tɕ':'ᄍ','tɕʰ':'ᄎ',f:'ᅋ',s:'ᄉ',h:'ᄒ',m:'ᄆ',n:'ᄂ','ŋ':'ᅌ',l:'ᄅ',r:'ᄙ',j:String.fromCodePoint(parseInt(CONSONANTS.j.onset,16)),w:String.fromCodePoint(parseInt(CONSONANTS.w.onset,16)),'ʔ':'ᅘ'};
 const vowel={i:'ᅵ',e:'ᅦ','ɛ':'ᅢ','ɯ':'ᅳ','ɤ':'ᅥ',a:'ᅡ',u:'ᅮ',o:'ᅩ','ɔ':'ᆂ','ə':'ᆞ'};
+// Thai-only display trial: reuse the established glide identities as independent codas.
+// U+1158 ssanghieuh is a provisional distinct sign for /ʔ/, not a historical sound claim.
+const independentCoda={j:onset.j,w:onset.w,'ʔ':onset['ʔ']};
 const coda={p:'ᇁ',t:'ᇀ',k:'ᆿ',m:'ᆷ',n:'ᆫ','ŋ':'ᆼ'};
 const toneMarks={'\u0300':'low','\u0301':'high','\u0302':'falling','\u030c':'rising'};
 const pitchMarks={'˧':'mid','˨˩':'low','˩':'low','˥˩':'falling','˦˥':'high','˥':'high','˩˩˦':'rising','˩˦':'rising'};
@@ -31,11 +35,8 @@ export function thaiSyllables(source){
   }
   if(!ns.length||ns.length>4)return unresolved();
   if(tail&&!Object.hasOwn(coda,tail)&&!['j','w','ʔ'].includes(tail))return unresolved();
-  const runs=linearDisplayRuns({onset:heads.length&&head!=='ʔ'?heads.map(x=>onset[x]):['ᄋ'],nucleus:ns,coda:Object.hasOwn(coda,tail)?[coda[tail]]:[]});
-  // Glottal closure and unassigned final glides remain visibly separate IPA.
-  // Do not silently identify these with silent onset or a new approved jamo.
-  if(head==='ʔ')runs.unshift({text:'ʔ',role:'unassigned',scale:.65});
-  if(['j','w','ʔ'].includes(tail))runs.push({text:tail,role:'unassigned',scale:.65});
+  const runs=linearDisplayRuns({onset:heads.length?heads.map(x=>onset[x]):['ᄋ'],nucleus:ns,coda:Object.hasOwn(coda,tail)?[coda[tail]]:[]});
+  if(Object.hasOwn(independentCoda,tail))runs.push({text:independentCoda[tail],role:'coda',scale:SCALE.coda});
   return {ipa,tone,runs,unresolved:false};
  });
 }
