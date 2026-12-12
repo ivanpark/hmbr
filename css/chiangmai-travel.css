@@ -44,3 +44,37 @@
 @media print{.travel-simple #deck-controls,.travel-simple #deck-toggle{display:none}}
 
 @media(max-width:700px){.travel-simple #cards.deck-active{scroll-margin-top:64px}}
+
+/* Match the interaction to available space and pointing device, not the user agent. */
+.travel-simple #cards:not(.deck-active){grid-template-columns:repeat(2,minmax(0,1fr))}
+.travel-simple #deck-controls{max-width:720px;margin-inline:auto;scroll-padding-top:.5rem}
+.travel-simple .travel-add textarea{font-size:16px}
+.travel-simple .toolbox input[type=search]{font-size:16px}
+.travel-simple .travel-glyph{max-width:100%}
+@media(max-width:700px){
+ .travel-simple #cards:not(.deck-active){grid-template-columns:minmax(0,1fr)}
+ .travel-simple main{padding-inline:max(.7rem,env(safe-area-inset-left)) max(.7rem,env(safe-area-inset-right))}
+ .travel-simple #deck-controls{top:env(safe-area-inset-top,0px)}
+ .travel-simple #cards.deck-active{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
+}
+@media(min-width:701px) and (max-width:1024px){
+ .travel-simple header{padding:1rem 1.25rem}
+ .travel-simple header h1{font-size:2rem;margin:.5rem 0 .2rem}
+ .travel-simple main{padding:1rem}
+ .travel-simple .tabs button{min-height:48px}
+}
+@media(min-width:1025px){
+ .travel-simple main{max-width:1240px;padding:1.2rem}
+ .travel-simple header{padding-inline:max(1.2rem,calc((100% - 1200px)/2))}
+ .travel-simple #cards:not(.deck-active){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .travel-simple .toolbox{padding:1rem}
+ .travel-simple .travel-tools input{max-width:none}
+}
+@media(pointer:coarse){
+ .travel-simple button,.travel-simple .card-manage button,.travel-simple .travel-actions button{min-height:44px}
+ .travel-simple .travel-actions label{display:flex;align-items:center;min-height:44px}
+ .travel-simple .travel-actions input[type=checkbox]{width:1.15rem;height:1.15rem}
+ .travel-simple details>summary{min-height:44px;align-content:center}
+ .travel-simple .card details>button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.travel-simple{scroll-behavior:auto}}
