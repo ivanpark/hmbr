@@ -13,3 +13,32 @@
 .travel-simple .solution>button{border-color:#789b84;color:#193f33;min-height:44px;font-weight:650}.travel-simple .solution>button:first-of-type{background:#193f33;color:white;border-color:#193f33}
 .travel-simple .dialog-ko{font-weight:650;margin-top:.7rem}.travel-simple details summary{font-size:.94rem}.travel-simple footer{font-size:.8rem}.travel-simple .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:420px){.travel-simple main{padding:.7rem}.travel-simple .tabs button{font-size:.8rem}.travel-simple .card{padding:1rem}.travel-simple .tone-cell .travel-glyph{font-size:1.65rem}}
+
+/* Traveler-only card deck. Long expressions retain normal vertical scrolling. */
+.travel-simple #deck-controls[hidden]{display:none}
+.travel-simple #deck-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;background:var(--paper);padding:.45rem 0;margin:.15rem 0 .35rem;z-index:5}
+.travel-simple #deck-controls button{min-height:48px;font-weight:700;background:var(--card);border-color:#789b84}
+.travel-simple #deck-position{font-weight:750;color:var(--forest);font-variant-numeric:tabular-nums;text-align:center;min-width:4.25rem}
+.travel-simple #cards.deck-active{grid-template-columns:minmax(0,1fr);max-width:720px;margin-inline:auto}
+.travel-simple #cards.deck-active .card{width:100%}
+.travel-simple .travel-add>summary{font-size:1rem;font-weight:750}
+.travel-simple #deck-toggle{min-height:44px}
+@media(max-width:700px){
+ .travel-simple header{padding:.65rem .85rem .75rem}
+ .travel-simple header h1{font-size:1.45rem;line-height:1.25;letter-spacing:-.035em;margin:.35rem 0 0}
+ .travel-simple header h1 br{display:none}
+ .travel-simple header h1 br::after{content:' '}
+ .travel-simple header p{font-size:.82rem;margin:.15rem 0 0}
+ .travel-simple main{padding:.6rem .7rem}
+ .travel-simple .plan,.travel-simple .travel-add{padding:.65rem .8rem;margin:0 0 .45rem;border-radius:10px}
+ .travel-simple .toolbox{padding:.6rem;margin:.4rem 0 .2rem;border-radius:10px}
+ .travel-simple .tabs button{min-height:46px}
+ .travel-simple .travel-actions button,.travel-simple .travel-actions label{min-height:44px}
+ .travel-simple .travel-actions label{display:flex;align-items:center;gap:.3rem}
+ .travel-simple #deck-controls{position:sticky;top:0}
+ .travel-simple #cards.deck-active .card{padding:.9rem}
+ .travel-simple .card h2{font-size:1.25rem;margin:.15rem 0 .6rem}
+ .travel-simple .solution>button{width:100%;min-height:48px}
+ .travel-simple .card details summary{padding:.35rem 0}
+}
+@media print{.travel-simple #deck-controls,.travel-simple #deck-toggle{display:none}}
