@@ -5,8 +5,9 @@ const pilotPack=JSON.parse(await readFile(new URL('../data/pilot-tourist-en-2026
 import { openapi } from './openapi.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { VERSION } from '../js/registry.js';
-import { convertPhrase, convertWord, ENGINE_REVISION } from '../js/engine.js';
+import { convertPhrase, ENGINE_REVISION } from '../js/engine.js';
 import { lookupLocal } from './lexicon.mjs';
+import { convertLexicalLookup } from '../js/lexical-conversion.js';
 import { proportionalDisplayBlocks, linearDisplay, DISPLAY_PROFILE } from '../js/display.js';
 import { createConnectedModel, evaluateConnected, recommendedConnections } from '../js/connected.js';
 
@@ -67,7 +68,7 @@ function validate(input) {
 }
 async function convertInput(input) {
   const {mode, accent, text} = validate(input);
-  let records, inputTokens = [];
+  let records, inputTokens = [], tokenResults, missing;
   if (mode === 'pilot') {
     const curated=pilotPhrase(pilotPack,text.trim());
     if(!curated) throw failure('E-PILOT-ID','Unknown pilot phrase ID');
@@ -76,25 +77,33 @@ async function convertInput(input) {
   if (mode === 'ipa') records = convertPhrase(text, {accent}).records;
   else {
     const found = await lookupLocal(text, accent);
-    if (found.missing.length) throw failure('E-LOOKUP', 'Some words are missing from the pronunciation sources', {missing:found.missing});
-    records = found.entries.map(e => convertWord(e.ipa, {accent, spelling:e.spelling, provenance:e.provenance}));
-    inputTokens = found.entries.map(e => e.input_token);
+    const lexical=convertLexicalLookup(found,accent);
+    ({records,input_tokens:inputTokens,token_results:tokenResults,missing}=lexical);
+    if (!records.length && tokenResults.length) {
+      const code=tokenResults.every(t=>t.status==='missing')?'E-LOOKUP':'E-LEXICON-IPA';
+      throw failure(code, 'No spelling token yielded a pronunciation record', {missing,tokenResults});
+    }
   }
   if (!records.length) throw failure('E-TEXT','No pronunciation records found');
-  return {mode, accent, input:text, records, inputTokens};
+  return {mode, accent, input:text, records, inputTokens, tokenResults, missing};
 }
 function result(input, conversion, includeDisplay = true) {
+  const partial=!!conversion.tokenResults?.some(t=>t.status!=='converted');
   return {
     api_version: API_VERSION, engine_version: ENGINE_REVISION, registry_version: VERSION,
     request: {text: conversion.input, accent: conversion.accent, mode: conversion.mode, language:'en'},
     ...(conversion.pilot_id ? {pilot_id:conversion.pilot_id,phrase:conversion.phrase} : {}),
     viewer_fragment:conversion.pilot_id ? '#pilot='+encodeURIComponent(conversion.pilot_id) : '#'+new URLSearchParams({[conversion.mode==='ipa'?'ipa':'text']:conversion.input,accent:conversion.accent}).toString(),
     viewer_note:'Browser viewer recomputes the original reference with the same version; not a connected-speech or narrow rendering.',
+    ...(conversion.tokenResults ? {token_results:conversion.tokenResults,
+      partial,
+      ...(conversion.missing?{missing:conversion.missing}:{})} : {}),
     records: conversion.records.map(r => includeDisplay ? {...r, visual: visual(r)} : r),
     review: {
-      all_source_examples: conversion.records.every(r => r.source.provenance.review_status === 'document-example'),
-      any_unreviewed: conversion.records.some(r => r.source.provenance.review_status === 'unreviewed'),
-      all_lexical_source_checked: conversion.records.every(r => r.source.provenance.review_status==='cmudict-lexical-source-checked'),
+      all_source_examples: !partial && conversion.records.every(r => r.source.provenance.review_status === 'document-example'),
+      any_unreviewed: conversion.records.some(r => r.source.provenance.review_status === 'unreviewed') ||
+        !!conversion.tokenResults?.some(t=>t.source?.provenance.review_status==='unreviewed'),
+      all_lexical_source_checked: !partial && conversion.records.every(r => r.source.provenance.review_status==='cmudict-lexical-source-checked'),
       sentence_prosody_verified:false
     }
   };
@@ -136,11 +145,11 @@ export function createHmbrServer({token = '', maxBytes = 16384, maxRequestsPerMi
         const options = input.options ?? {};
         if (!options || typeof options!=='object' || Array.isArray(options) || Object.keys(options).some(k=>!['pace','emphasis','pauses'].includes(k))) throw failure('E-OPTIONS','Invalid options object');
         if (options.pace!==undefined&&!['slow','normal','fast'].includes(options.pace)) throw failure('E-OPTIONS','Invalid pace');
-        for (const key of ['emphasis','pauses']) if (options[key]!==undefined && (!Array.isArray(options[key])||options[key].length>50||options[key].some(i=>!Number.isInteger(i)||i<0||i>=converted.records.length))) throw failure('E-OPTIONS','Invalid word indices');
+        for (const key of ['emphasis','pauses']) if (options[key]!==undefined && (!Array.isArray(options[key])||options[key].length>50||options[key].some(i=>!Number.isInteger(i)||i<0||i>=(converted.tokenResults?.length ?? converted.records.length)))) throw failure('E-OPTIONS','Invalid word indices');
         const selection = input.selection ?? [];
         if (!Array.isArray(selection) || selection.length > 100 || selection.some(x => typeof x !== 'string'))
           throw failure('E-SELECTION', 'selection must be an array of candidate IDs');
-        const model = createConnectedModel(converted.records, {accent:converted.accent, tokens:converted.inputTokens});
+        const model = createConnectedModel(converted.records, {accent:converted.accent, tokens:converted.inputTokens,tokenResults:converted.tokenResults});
         const connected = evaluateConnected(model, options, selection);
         send(res, 200, {...result(input,converted), suggested:recommendedConnections(model, options), connected,
           note:'Broad reference records are distinct from optional surface-phonetic annotations'});
@@ -152,7 +161,7 @@ export function createHmbrServer({token = '', maxBytes = 16384, maxRequestsPerMi
       const status = code === 'E-AUTH' ? 401 : code === 'E-RATE-LIMIT' ? 429
         : code === 'E-ROUTE' ? 404 : code === 'E-INTERNAL' ? 500 : 422;
       send(res, status, {error:{code, message:code === 'E-INTERNAL' ? 'Internal conversion error' : e.message,
-        ...(e.missing ? {missing:e.missing} : {})}});
+        ...(e.missing ? {missing:e.missing} : {}), ...(e.tokenResults?{token_results:e.tokenResults}:{})}});
     }
   });
 }

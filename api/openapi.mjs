@@ -9,12 +9,12 @@ const inputSchema = {
   },
   required:['text']
 };
-const response = {description:'Structured HMBR record with source, review, availability, display runs and warnings',
+const response = {description:'Structured HMBR records with source, review, availability and display runs. English may be partial; token_results preserves zero-based spelling-token order and indexes records. Missing, malformed or conversion-error tokens have record_index=null. Unresolved engine records remain available for inspection. In connected output the same positions are preserved as non-linkable gaps.',
   content:{'application/json':{schema:{type:'object'}}}};
 const post = (operationId,summary,description,schema)=>({
   operationId,summary,description,
   requestBody:{required:true,content:{'application/json':{schema}}},
-  responses:{'200':response,'422':{description:'Invalid or unsupported request'},'401':{description:'Invalid bearer token'}}
+  responses:{'200':response,'422':{description:'Invalid or unsupported request, or no English token yielded a record. All missing returns E-LOOKUP; other lexical errors with no usable record payload return E-LEXICON-IPA. The error includes token_results for these lexical cases.'},'401':{description:'Invalid bearer token'}}
 });
 export const openapi = {
   openapi:'3.1.0',
