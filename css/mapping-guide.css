@@ -25,3 +25,13 @@
 .mapping-tone svg{display:block;width:100%;max-width:60px;margin:auto;stroke:#279ac2;stroke-width:2.5;fill:none;stroke-linecap:round}
 @media(max-width:720px){.mapping-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.mapping-grid{grid-template-columns:1fr}.mapping-table th,.mapping-table td{padding:.22rem .4rem}.mapping-tones{gap:.15rem}}
+
+@font-face{font-family:GuideThai;src:url('../fonts/NotoSansThai.ttf') format('truetype');font-display:swap;font-weight:100 900}
+.mapping-table-thai thead th:first-child{width:42%}
+.mapping-table-thai thead th:nth-child(2){width:22%}
+.mapping-table-thai thead th{font-size:.78rem;overflow-wrap:anywhere}
+.mapping-table-thai .mapping-thai-script{font:400 1.05rem/1.65 GuideThai,system-ui,sans-serif;overflow-wrap:anywhere}
+.mapping-table-thai .mapping-ipa{font-size:1.02rem}
+.mapping-table-thai .mapping-glyph{font-size:1.3rem}
+.mapping-guide[data-mapping-guide="thai"] .mapping-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.mapping-guide[data-mapping-guide="thai"] .mapping-grid{grid-template-columns:1fr}}
