@@ -21,6 +21,10 @@ jobs:
         run: npm run check
       - name: Test document conformance
         run: npm test
+      - name: Check shared server syntax and IPA formats
+        run: |
+          python3 -m compileall -q cloud/shared-phrases
+          cd cloud/shared-phrases && python3 -m unittest test_ipa_format
       - name: Package static site
         run: npm run build
       - name: Verify optical rendering in mobile-size Chromium

@@ -216,6 +216,8 @@ try{
   await evaluate("document.querySelector('[data-mode=vocab]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),59);
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+  await evaluate("document.querySelector('[data-mode=essential]').click();document.querySelector('#cards details').open=true");
+  assert.ok(await evaluate("document.querySelectorAll('#cards article:first-child .dialogue-pronunciation .tone-cell .travel-glyph').length>0 && !document.querySelector('#cards .ipa')"));
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
