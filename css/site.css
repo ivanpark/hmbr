@@ -79,3 +79,9 @@ body{font-family:HMBR,serif}
 .research-specimen .hero-specimen{min-width:0}
 .research-specimen .hero-specimen:before{max-width:100%;aspect-ratio:1;height:auto}
 @media(max-width:650px){.home-page .hero{padding-top:42px}.home-page .hero h1{font-size:clamp(28px,6.8vw,39px)}.research-specimen{grid-template-columns:1fr;gap:12px}.research-specimen .hero-specimen{min-height:410px}}
+
+/* Thai trial: separate audience entrances beneath the existing four English buttons. */
+.thai-entrances{width:100%;max-width:480px;margin:26px auto 0;border-top:1px solid var(--line);padding-top:19px}
+.thai-entrances h2{font:500 clamp(19px,3.5vw,25px)/1.4 HMBR,serif;margin:0 0 14px;word-break:keep-all;color:#193f33}
+.thai-entrances .audience-button{background:#193f33;border-color:#193f33}
+.thai-entrances .audience-button small{color:#e4efb4}
