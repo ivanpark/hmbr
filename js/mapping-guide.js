@@ -32,10 +32,10 @@ const englishNotes=Object.entries(HAERYE).map(([p,n])=>{
 const thNotes={
  p:'두 입술을 맞대어 숨길을 막았다가 거센 숨을 더하지 않고 여는 소리라. 목청을 울리지 아니한다.',
  'pʰ':'두 입술을 맞대었다가 열며 거센 숨을 내보내는 소리라.',
- b:HAERYE.b.haerye,
+ b:'두 입술을 맞대었다가 열되 목청을 울리는 소리라. 무성 파열음과 울림으로 구별한다.',
  t:'혀끝이나 혀날로 윗잇몸 부근을 막았다가 거센 숨을 더하지 않고 여는 소리라.',
  'tʰ':'혀끝이나 혀날로 윗잇몸 부근을 막았다가 거센 숨과 함께 여는 소리라.',
- d:HAERYE.d.haerye,
+ d:'혀끝이나 혀날로 윗잇몸 부근을 막았다가 열되 목청을 울리는 소리라.',
  k:'혀 뒤를 여린입천장에 붙였다가 거센 숨을 더하지 않고 떼는 소리라.',
  'kʰ':'혀 뒤를 여린입천장에 붙였다가 거센 숨과 함께 떼는 소리라.',
  'tɕ':'혀날과 혀 앞을 윗잇몸 뒤와 센입천장 앞에 가까이 두어 막았다가 마찰로 풀되 거센 숨을 더하지 아니하는 소리라.',
@@ -64,3 +64,4 @@ function englishMap(root){
  const p=el('p',null,'mapping-caption'),a=el('a',ARTICULATION_SOURCE.title);a.href=ARTICULATION_SOURCE.path;p.append('조음 해례 출처: ',a,' · 39–53쪽.');root.append(p);
 }
 for(const root of document.querySelectorAll('[data-mapping-guide]')){if(root.dataset.mappingGuide==='thai')thaiMap(root);else englishMap(root);}
+if(location.hash==='#thai-mapping'){const target=document.getElementById('thai-mapping');if(target)target.open=true;}
