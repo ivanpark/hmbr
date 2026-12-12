@@ -1,0 +1,3 @@
+# AUS–HCE experimental v0.1
+
+Candidate mapping only. Direct IPA engine calls can use accent=aus. Not wired to the public UI, dictionary lookup or API. The private research dictionary is not included. No new canonical jamo values: approximate /ɐ/ with JV-A, /ʉ/ with JV-U, preserve length and diphthong structure; retain RP JV-EO long as a temporary /ɜː/ approximation; CURE is a manually supplied variant. Every AUS record is trial-labelled, with explicit approximation warnings. Canonical export and connected-speech eligibility are disabled for AUS. RP/GA keep existing vowel tables and tokenisation. These are engineering trial decisions, not a validated phonetic mapping.
