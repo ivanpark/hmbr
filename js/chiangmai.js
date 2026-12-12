@@ -1,10 +1,12 @@
+import {lookup} from './dict.js?v=20261212-travel';
 import {thaiSyllables} from './thai-display.js?v=1';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {createCachedAudio} from './audio/cached.js?v=1';
 'use strict';
-const DATA=JSON.parse(document.querySelector('#lessonData').textContent);
+const simple=document.body.classList.contains('travel-simple');
+const DATA=await fetch(new URL('../data/chiangmai-lesson.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('lesson data');return r.json();}).catch(()=>{document.getElementById('shared-status').textContent='학습 자료 연결 실패 · 새로고침해 주세요.';return {essential:[],cheeky:[],vocab:[]};});
 const $=id=>document.getElementById(id);
 const elt=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e;};
 const text=(type,value,lang)=>{const p=elt('p',null,'translation');p.append(elt('span',type,'label'));const s=elt('span',value);if(lang)s.lang=lang;p.append(s);return p;};
@@ -72,13 +74,13 @@ function links(sources){const u=elt('ul',null,'small');for(const s of (sources??
 const tones={mid:['중평','M3 16 L47 17'],low:['저','M3 23 Q25 26 47 28'],falling:['하강','M3 12 Q21 3 29 16 T47 29'],high:['고','M3 15 Q30 15 47 5'],rising:['상승','M3 24 Q20 33 30 19 T47 5']};
 function glyphRuns(runs){
  const block=elt('span',null,'travel-glyph');
- for(const run of runs){const p=elt('span',run.text,'travel-run role-'+run.role);p.style.fontSize=run.scale+'em';block.append(p);}
+ for(const run of runs){const p=elt('span',simple&&run.role==='unassigned'?'?':run.text,'travel-run role-'+run.role);p.style.fontSize=run.scale+'em';block.append(p);}
  return block;
 }
 function tonePreview(ipa){
  const wrap=elt('div',null,'tone-preview thai-hmbr');
- if(!ipa){wrap.append(elt('p','태국어 훈민바름 · IPA 자료 미수록 또는 교정 대기','tone-help'));return wrap;}
- wrap.append(elt('p','훈민바름 태국어 시범 표기','hmbr-heading'));
+ if(!ipa){wrap.append(elt('p',simple?'발음 표기 준비 중 · 듣기로 연습하세요.':'태국어 훈민바름 · IPA 자료 미수록 또는 교정 대기','tone-help'));return wrap;}
+ if(!simple)wrap.append(elt('p','훈민바름 태국어 시범 표기','hmbr-heading'));
  const row=elt('div',null,'tone-row'),ns='http://www.w3.org/2000/svg';
  for(const syllable of thaiSyllables(ipa)){
   const {ipa:token,tone:cat,runs,unresolved}=syllable,cell=elt('div',null,'tone-cell'),svg=document.createElementNS(ns,'svg');
@@ -88,9 +90,9 @@ function tonePreview(ipa){
   if(cat){const p=document.createElementNS(ns,'path');p.setAttribute('d',tones[cat][1]);svg.append(p);}
   else{const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}
   const toneLabel=elt('small',cat?tones[cat][0]:'성조 미결','lexical-label');toneLabel.hidden=!$('showTones').checked;
-  cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):glyphRuns(runs),elt('b',token),toneLabel);row.append(cell);
+  cell.append(svg,unresolved?elt('span',simple?'?':'미결','hmbr-unresolved'):glyphRuns(runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
  }
- wrap.append(row,elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
+ wrap.append(row);if(!simple)wrap.append(elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
 }
 function englishHmbr(ipa){
  const wrap=elt('div',null,'english-hmbr');
@@ -122,7 +124,56 @@ try{
  }
 }catch{/* Unreadable legacy data is not altered. */}
 
+
+const rpCache=new Map();
+function rpWords(english){
+ if(!rpCache.has(english)){
+  const pending=lookup(english,'rp').then(found=>found.items.map(item=>{
+   if(item.status!=='found')return {text:item.spelling,runs:null};
+   try{
+    const r=convertWord(item.entry.ipa,{accent:'rp',spelling:item.spelling,provenance:item.entry.provenance});
+    if(r.availability.visual_display!=='available')return {text:item.spelling,runs:null};
+    return {text:item.spelling,runs:proportionalDisplayBlocks(r.display.blocks).map(b=>b.runs)};
+   }catch{return {text:item.spelling,runs:null};}
+  })).catch(err=>{rpCache.delete(english);throw err;});
+  rpCache.set(english,pending);
+ }
+ return rpCache.get(english);
+}
+function englishRp(english){
+ const wrap=elt('div',null,'english-hmbr');wrap.dataset.accent='rp';
+ const row=elt('div',null,'english-hmbr-row');row.append(elt('span','발음 불러오는 중…','tone-help'));wrap.append(row);
+ rpWords(english).then(words=>{
+  row.replaceChildren();
+  for(const w of words){const word=elt('span',null,'english-hmbr-word');if(w.runs){for(const r of w.runs)word.append(glyphRuns(r));}else{const p=elt('span',w.text+' ?', 'hmbr-unresolved');p.title='RP 발음 미결';word.append(p);}row.append(word);}
+  wrap.dataset.ready='true';
+ }).catch(()=>{row.replaceChildren(elt('span','영국식 발음 표기 준비 중','tone-help'));wrap.dataset.ready='error';});
+ return wrap;
+}
+function simpleCard(x){
+ const isV=tab==='vocab',p=elt('article',null,'card '+(tab==='cheeky'?'fun':'focus'));
+ p.id='entry-'+x.id;p.dataset.entry=x.id;
+ if(x.title&&x.title!==x.ko)p.append(elt('span',x.title,'meta'));
+ p.append(elt('h2',x.ko||x.title));
+ const body=elt('div',null,'solution');body.hidden=$('practice').checked&&!isV;
+ if(body.hidden){const reveal=btn('표현 보기',()=>{body.hidden=!body.hidden;reveal.textContent=body.hidden?'표현 보기':'다시 가리기';});p.append(reveal);}
+ const legacy=tab==='shared'&&x.content_version!==2;
+ const north=/คำเมือง|Northern Thai|북부 태국어/i.test(String(x.variety??''));
+ const th=elt('p',x.th,'thai');th.lang='th';body.append(th);
+ if(!north){body.append(tonePreview(legacy?null:x.ipa));if(x.th)body.append(cardAudio(x,'▶ 태국어 듣기',x.th,'th'));}
+ else body.append(elt('p','북부 태국어 · 발음 준비 중','tone-help'));
+ if(x.en){const en=elt('p',x.en,'travel-english');en.lang='en-GB';body.append(en,englishRp(x.en),cardAudio(x,'▶ 영어 듣기',x.en,'en'));}
+ if(!isV&&(x.response_th||x.follow_th)){
+  const d=elt('details');d.append(elt('summary','대답 듣고 한마디 더'));
+  if(x.response_th){d.append(elt('p',x.response_ko,'dialog-ko'),text('현지인',x.response_th,'th'),cardAudio(x,'▶ 대답 듣기',x.response_th,'th','response'));}
+  if(x.follow_th){d.append(elt('p',x.follow_ko,'dialog-ko'),text(legacy?'후속 표현':'나',x.follow_th,'th'),cardAudio(x,'▶ 한마디 더 듣기',x.follow_th,'th','follow'));}
+  body.append(d);
+ }
+ p.append(body);return p;
+}
+
 function card(x){
+ if(simple)return simpleCard(x);
  const isV=tab==='vocab',p=elt('article',null,'card '+(tab==='cheeky'?'fun':'focus'));
  const id=String(x.id),name=x.title??x.ko;
  p.id='entry-'+id;p.dataset.entry=id;
@@ -169,7 +220,7 @@ async function refreshShared(){
   const data=await res.json();if(!Array.isArray(data.entries))throw Error('format');
   DATA.shared=data.entries.filter(validShared).slice(0,200).map(x=>({id:x.id,...Object.fromEntries(sharedFields.map(k=>[k,x[k]])),variety:'Central Thai',sources:[],content_version:x.content_version===2?2:1}));
   $('sharedCount').textContent=String(DATA.shared.length);if(tab==='shared')render();
-  sharedStatus('공동 회화 '+DATA.shared.length+'개 · 새로고침으로 다른 사용자의 표현도 불러옵니다.');
+  sharedStatus(simple?'우리의 회화 '+DATA.shared.length+'개':'공동 회화 '+DATA.shared.length+'개 · 새로고침으로 다른 사용자의 표현도 불러옵니다.');
   $('shared-submit').disabled=sharedPosting;
  }catch{sharedStatus('공동 회화장에 연결하지 못했습니다. 기존 학습 카드는 계속 사용할 수 있습니다.');}
 }
@@ -179,12 +230,12 @@ $('shared-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!sharedBase||sharedPosting)return;
  const ko=$('shared-ko').value.trim();
  if(!ko)return;
- sharedPosting=true;$('shared-submit').disabled=true;sharedStatus('번역과 6개 음성을 생성 중입니다…');
+ sharedPosting=true;$('shared-submit').disabled=true;sharedStatus(simple?'새 표현을 만들고 있어요…':'번역과 6개 음성을 생성 중입니다…');
  try{
   const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
   const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'생성 실패');
   if(!validShared(data.entry))throw Error('생성 결과 형식 오류');
-  $('shared-ko').value='';tab='shared';single=null;$('find').value='';await refreshShared();render();if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
+  $('shared-ko').value='';tab='shared';single=null;$('find').value='';await refreshShared();render();if(simple)sharedStatus(data.entry.ipa?'새 표현이 저장됐어요!':'저장 완료 · 태국어 발음 표기 준비 중');else if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
  }catch(err){sharedStatus('생성 실패: '+err.message);}
  finally{sharedPosting=false;$('shared-submit').disabled=false;}
 });

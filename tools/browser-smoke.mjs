@@ -208,6 +208,14 @@ try{
   assert.ok(await evaluate("JSON.parse(localStorage.getItem('barumi.chiangmai.personal.v1'))[0].ko==='기존 자료'"));
   assert.ok(await evaluate("!document.querySelector('#shared-code') && !!document.querySelector('#shared-ko')"));
   await evaluate("localStorage.removeItem('barumi.chiangmai.personal.v1')");
+  await cmd('Page.navigate',{url:origin+'/chiangmai-travel.html'});
+  await wait("document.querySelectorAll('#cards article').length===30 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Simple traveler page RP lookup');
+  assert.ok(await evaluate("document.querySelector('#enAccent').value==='en-GB' && !document.querySelector('#cards .ipa') && !document.querySelector('#cards .tone-cell b') && !!document.querySelector('#cards .tone-cell svg path') && [...document.querySelectorAll('#cards .english-hmbr')].every(x=>x.dataset.accent==='rp')"));
+  await evaluate("document.querySelector('[data-mode=cheeky]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
+  await evaluate("document.querySelector('[data-mode=vocab]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),59);
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
