@@ -39,3 +39,19 @@ def normalize_card_ipa(card):
     card['ipa'],card['ga']=thai,ga
     card['ipa_status']={'th':'format-accepted-unreviewed' if thai else 'withheld','ga':'format-accepted-unreviewed' if ga else 'withheld'}
     return card
+
+# The Thai display profile accepts all normalized TH syllables except these
+# unassigned onsets. This is a structural check, not phonetic verification.
+THAI_FIELDS=('ipa','response_ipa','follow_ipa')
+CANONICAL_TONES=('˧','˨˩','˥˩','˦˥','˩˩˦')
+def thai_display_complete(value):
+    normalized=normalize_thai(value or '')
+    return bool(normalized) and all(
+        syllable.endswith(CANONICAL_TONES) and not re.search(r'[ɡɲɕ]', syllable.replace('tɕ',''))
+        for syllable in core(normalized).split()
+    )
+def incomplete_ipa_fields(card):
+    missing=[k for k in THAI_FIELDS if not thai_display_complete(card.get(k,''))]
+    if not normalize_ga(card.get('ga',''),card.get('en','')):
+        missing.append('ga')
+    return missing
