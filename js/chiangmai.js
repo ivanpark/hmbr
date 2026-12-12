@@ -74,25 +74,25 @@ function links(sources){const u=elt('ul',null,'small');for(const s of (sources??
 const tones={mid:['중평','M3 16 L47 17'],low:['저','M3 23 Q25 26 47 28'],falling:['하강','M3 12 Q21 3 29 16 T47 29'],high:['고','M3 15 Q30 15 47 5'],rising:['상승','M3 24 Q20 33 30 19 T47 5']};
 function glyphRuns(runs){
  const block=elt('span',null,'travel-glyph');
- for(const run of runs){const p=elt('span',simple&&run.role==='unassigned'?'?':run.text,'travel-run role-'+run.role);p.style.fontSize=run.scale+'em';block.append(p);}
+ for(const run of runs){const p=elt('span',run.text,'travel-run role-'+run.role);p.style.fontSize=run.scale+'em';if(run.role==='unassigned')p.title='훈민바름 자소 미배당 · 원 IPA';block.append(p);}
  return block;
 }
 function tonePreview(ipa){
  const wrap=elt('div',null,'tone-preview thai-hmbr');
  if(!ipa){wrap.append(elt('p',simple?'발음 표기 준비 중 · 듣기로 연습하세요.':'태국어 훈민바름 · IPA 자료 미수록 또는 교정 대기','tone-help'));return wrap;}
  if(!simple)wrap.append(elt('p','훈민바름 태국어 시범 표기','hmbr-heading'));
- const row=elt('div',null,'tone-row'),ns='http://www.w3.org/2000/svg';
+ const row=elt('div',null,'tone-row'),ns='http://www.w3.org/2000/svg';let missingTone=false,missingGlyph=false;
  for(const syllable of thaiSyllables(ipa)){
   const {ipa:token,tone:cat,runs,unresolved}=syllable,cell=elt('div',null,'tone-cell'),svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 50 34');svg.setAttribute('aria-hidden','true');svg.classList.add('lexical-curve');svg.hidden=!$('showTones').checked;
   if(!$('showTones').checked)svg.setAttribute('display','none');
-  const baseline=document.createElementNS(ns,'path');baseline.setAttribute('d','M2 17 H48');baseline.setAttribute('class','baseline');svg.append(baseline);
+  const baseline=document.createElementNS(ns,'path');baseline.setAttribute('d','M2 17 H48');baseline.setAttribute('class','baseline');if(cat||!simple)svg.append(baseline);
   if(cat){const p=document.createElementNS(ns,'path');p.setAttribute('d',tones[cat][1]);svg.append(p);}
-  else{const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}
+  else{missingTone=true;if(!simple){const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}}
   const toneLabel=elt('small',cat?tones[cat][0]:'성조 미결','lexical-label');toneLabel.hidden=!$('showTones').checked;
-  cell.append(svg,unresolved?elt('span',simple?'?':'미결','hmbr-unresolved'):glyphRuns(runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
+  if(unresolved||runs.some(r=>r.role==='unassigned'))missingGlyph=true;cell.append(svg,unresolved?elt('span',simple?'미결':'미결','hmbr-unresolved'):glyphRuns(runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
  }
- wrap.append(row);if(!simple)wrap.append(elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
+ wrap.append(row);if(simple&&(missingTone||missingGlyph))wrap.append(elt('p',[missingTone?'일부 성조 미확인':null,missingGlyph?'일부 자소 미배당 · 원 IPA 또는 미결 표시':null,'듣기로 연습하세요.'].filter(Boolean).join(' · '),'tone-help'));if(!simple)wrap.append(elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
 }
 function englishHmbr(ipa){
  const wrap=elt('div',null,'english-hmbr');
@@ -145,8 +145,8 @@ function englishRp(english){
  const row=elt('div',null,'english-hmbr-row');row.append(elt('span','발음 불러오는 중…','tone-help'));wrap.append(row);
  rpWords(english).then(words=>{
   row.replaceChildren();
-  for(const w of words){const word=elt('span',null,'english-hmbr-word');if(w.runs){for(const r of w.runs)word.append(glyphRuns(r));}else{const p=elt('span',w.text+' ?', 'hmbr-unresolved');p.title='RP 발음 미결';word.append(p);}row.append(word);}
-  wrap.dataset.ready='true';
+  for(const w of words){const word=elt('span',null,'english-hmbr-word');if(w.runs){for(const r of w.runs)word.append(glyphRuns(r));}else{const p=elt('span',w.text, 'hmbr-unresolved');p.title='RP 발음 미결';word.append(p);}row.append(word);}
+  if(words.some(w=>!w.runs))wrap.append(elt('p','일부 영어 발음 미확인 · 원 철자 표시','tone-help'));wrap.dataset.ready='true';
  }).catch(()=>{row.replaceChildren(elt('span','영국식 발음 표기 준비 중','tone-help'));wrap.dataset.ready='error';});
  return wrap;
 }
