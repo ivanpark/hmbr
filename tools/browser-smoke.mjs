@@ -226,6 +226,9 @@ try{
   await wait("document.querySelectorAll('#cards article').length===30 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Simple traveler page RP lookup');
   await wait("document.querySelectorAll('[data-mapping-guide=thai] .mapping-table').length===3 && document.querySelectorAll('.mapping-tone').length===5",'Thai reference maps and tones');
   await evaluate("document.querySelector('#thai-mapping').open=true");
+  assert.ok(await evaluate("[...document.querySelectorAll('[data-mapping-guide=thai] .mapping-table')].every(t=>t.tHead.rows[0].cells.length===3 && [...t.tBodies[0].rows].every(r=>r.cells.length===3 && r.cells[0].textContent.trim().length>0))"));
+  assert.ok(await evaluate("document.querySelector('[data-mapping-guide=thai] .mapping-table').tHead.rows[0].cells[0].textContent==='태국 문자' && [...document.querySelectorAll('[data-mapping-guide=thai] .mapping-thai-script')].some(e=>e.textContent==='เ◌อะ') && [...document.querySelectorAll('[data-mapping-guide=thai] .mapping-thai-script')].some(e=>e.textContent==='บ ป พ ฟ ภ')"));
+
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('[data-mapping-guide=thai] .mapping-note').length===31"));
   await evaluate("document.querySelector('#thai-mapping').open=false");
   await wait("document.querySelector('#entry-E14 .english-hmbr[data-ready=true]')",'RP unsweetened lookup');
