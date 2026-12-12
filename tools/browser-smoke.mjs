@@ -181,12 +181,12 @@ try{
   await wait("document.querySelectorAll('#cards article').length===30",'Chiang Mai essential expressions');
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
-  assert.equal(await evaluate("document.querySelectorAll('#cards .thai-hmbr').length"),15);
+  assert.equal(await evaluate("document.querySelectorAll('#cards .solution > .thai-hmbr').length"),15);
   assert.equal(await evaluate("document.querySelectorAll('#cards .english-hmbr').length"),15);
   await evaluate("document.querySelector('[data-mode=vocab]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),59);
   await evaluate("document.querySelector('[data-mode=essential]').click()");
-  assert.ok(await evaluate("document.querySelector('#showTones').checked && document.querySelectorAll('#cards .thai-hmbr').length===30 && document.querySelectorAll('#cards .english-hmbr').length===30 && document.querySelector('.tone-cell .travel-glyph') && document.querySelector('.tone-cell svg path')"));
+  assert.ok(await evaluate("document.querySelector('#showTones').checked && document.querySelectorAll('#cards .solution > .thai-hmbr').length===30 && document.querySelectorAll('#cards .english-hmbr').length===30 && document.querySelector('.tone-cell .travel-glyph') && document.querySelector('.tone-cell svg path')"));
   await evaluate("document.querySelector('#showTones').click()");
   assert.ok(await evaluate("document.querySelector('.tone-cell svg[display=none]') && document.querySelector('.tone-cell .travel-glyph')"));
   await evaluate("document.querySelector('#showTones').click()");
