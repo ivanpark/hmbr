@@ -1,4 +1,4 @@
-import {lookup} from './dict.js?v=20261212-travel';
+import {lookup} from './dict.js?v=20261212-rp-unsweetened';
 import {thaiSyllables} from './thai-display.js?v=1';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
@@ -6,7 +6,7 @@ import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {createCachedAudio} from './audio/cached.js?v=1';
 'use strict';
 const simple=document.body.classList.contains('travel-simple');
-const DATA=await fetch(new URL('../data/chiangmai-lesson.json?v=20261212-dialogue',import.meta.url)).then(r=>{if(!r.ok)throw Error('lesson data');return r.json();}).catch(()=>{document.getElementById('shared-status').textContent='학습 자료 연결 실패 · 새로고침해 주세요.';return {essential:[],cheeky:[],vocab:[]};});
+const DATA=await fetch(new URL('../data/chiangmai-lesson.json?v=20261212-tones',import.meta.url)).then(r=>{if(!r.ok)throw Error('lesson data');return r.json();}).catch(()=>{document.getElementById('shared-status').textContent='학습 자료 연결 실패 · 새로고침해 주세요.';return {essential:[],cheeky:[],vocab:[]};});
 const $=id=>document.getElementById(id);
 const elt=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e;};
 const text=(type,value,lang)=>{const p=elt('p',null,'translation');p.append(elt('span',type,'label'));const s=elt('span',value);if(lang)s.lang=lang;p.append(s);return p;};
