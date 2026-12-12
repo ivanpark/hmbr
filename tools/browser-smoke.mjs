@@ -67,6 +67,7 @@ try{
   await wait("document.querySelector('#pilot-course-link')?.getBoundingClientRect().width>0",'Homepage restored again');
   await evaluate("document.querySelector('#pilot-course-link').click()");
   await wait("document.readyState==='complete' && document.querySelector('#pilot-form') && document.querySelector('#phrase')?.value==='' && !document.querySelector('#phrase-library') && document.querySelector('#connected-panel')?.hidden===true",'Clean learner entry');
+  assert.ok(await evaluate("(()=>{const a=document.querySelector('[name=accent][value=aus]');return a?.disabled && !a.checked && a.closest('label').textContent.includes('WIP')})()"));
   assert.ok(await evaluate("document.querySelector('#pilot-form').firstElementChild.id==='phrase-label'"));
   await cmd('Page.navigate',{url:origin+'/pilot.html?case=airport&qa=1#pilot=airport-baggage'});
   await wait("!!document.querySelector('#results svg.ink-glyph')",'Preserved explicit curated phrase optical rendering');
@@ -143,6 +144,7 @@ try{
   assert.equal(await evaluate("document.querySelector('#prosody-controls').hidden"),true);
   await cmd('Page.navigate',{url:origin+'/app.html'});
   await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
+  assert.ok(await evaluate("(()=>{const a=document.querySelector('[name=accent][value=aus]');return a?.disabled && !a.checked && a.closest('label').textContent.includes('WIP')})()"));
   await wait("!document.querySelector('#audio-panel').hidden && document.querySelector('#word-results .audio-word')",'Lab word audio');
   assert.equal(await evaluate("document.title"),'소리풀기 · 훈민바름');
   await evaluate("document.querySelector('[data-example=\"pick it up\"]').click()");
