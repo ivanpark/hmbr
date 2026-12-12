@@ -191,8 +191,6 @@ try{
   assert.ok(await evaluate("document.querySelector('#btn-copy').disabled && document.querySelector('#connected-panel').hidden"));
   await cmd('Page.navigate',{url:origin+'/chiangmai.html'});
   await wait("document.querySelectorAll('#cards article').length===30",'Chiang Mai essential expressions');
-  await wait("document.querySelector('#entry-E14 .english-hmbr[data-ready=true]')",'RP unsweetened lookup');
-  assert.ok(await evaluate("!document.querySelector('#entry-E14 .english-hmbr .hmbr-unresolved') && [...document.querySelectorAll('#entry-E12 > .solution > .thai-hmbr .tone-cell')].map(e=>e.getAttribute('aria-label')).join(',')==='중평 성조,저 성조,중평 성조,하강 성조,중평 성조,중평 성조,상승 성조,고 성조'"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
   assert.equal(await evaluate("document.querySelectorAll('#cards .solution > .thai-hmbr').length"),15);
@@ -224,6 +222,9 @@ try{
   await evaluate("localStorage.removeItem('barumi.chiangmai.personal.v1')");
   await cmd('Page.navigate',{url:origin+'/chiangmai-travel.html'});
   await wait("document.querySelectorAll('#cards article').length===30 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Simple traveler page RP lookup');
+  await wait("document.querySelector('#entry-E14 .english-hmbr[data-ready=true]')",'RP unsweetened lookup');
+  assert.ok(await evaluate("!document.querySelector('#entry-E14 .english-hmbr .hmbr-unresolved') && [...document.querySelectorAll('#entry-E12 > .solution > .thai-hmbr .tone-cell')].map(e=>e.getAttribute('aria-label')).join(',')==='중평 성조,저 성조,중평 성조,하강 성조,중평 성조,중평 성조,상승 성조,고 성조'"));
+  assert.ok(await evaluate("!document.querySelector('#cards .travel-glyph .role-unassigned')"));
   assert.ok(await evaluate("!document.querySelector('#cards .lexical-curve .unknown') && [...document.querySelectorAll('#cards .hmbr-unresolved,#cards .role-unassigned')].every(e=>!e.textContent.includes('?')) && getComputedStyle(document.querySelector('#cards .travel-glyph')).fontFamily.includes('HMBR')"));
   assert.ok(await evaluate("document.querySelector('#enAccent').value==='en-GB' && !document.querySelector('#cards .ipa') && !document.querySelector('#cards .tone-cell b') && !!document.querySelector('#cards .tone-cell svg path') && [...document.querySelectorAll('#cards .english-hmbr')].every(x=>x.dataset.accent==='rp')"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
