@@ -191,6 +191,8 @@ try{
   assert.ok(await evaluate("document.querySelector('#btn-copy').disabled && document.querySelector('#connected-panel').hidden"));
   await cmd('Page.navigate',{url:origin+'/chiangmai.html'});
   await wait("document.querySelectorAll('#cards article').length===30",'Chiang Mai essential expressions');
+  await wait("document.querySelector('#entry-E14 .english-hmbr[data-ready=true]')",'RP unsweetened lookup');
+  assert.ok(await evaluate("!document.querySelector('#entry-E14 .english-hmbr .hmbr-unresolved') && [...document.querySelectorAll('#entry-E12 > .solution > .thai-hmbr .tone-cell')].map(e=>e.getAttribute('aria-label')).join(',')==='중평 성조,저 성조,중평 성조,하강 성조,중평 성조,중평 성조,상승 성조,고 성조'"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
   assert.equal(await evaluate("document.querySelectorAll('#cards .solution > .thai-hmbr').length"),15);
