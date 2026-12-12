@@ -4,7 +4,7 @@ import unicodedata
 
 PITCH = {'˧':'˧','˨˩':'˨˩','˩':'˨˩','˥˩':'˥˩','˦˥':'˦˥','˥':'˦˥','˩˩˦':'˩˩˦','˩˦':'˩˩˦'}
 ACCENTS = {'\u0300':'˨˩','\u0301':'˦˥','\u0302':'˥˩','\u030c':'˩˩˦'}
-TH = re.compile(r'(?:tɕʰ|tɕ|[ptk]ʰ|[ptkbdɡmnŋɲfshɕʔwrlj]){0,2}[ieɛɯɤauoɔə](?:[ieɛɯɤauoɔəː̯]{0,3})(?:[ptkmnŋjwʔ]̚?)?')
+TH = re.compile(r'(?:pʰ[rl]|kʰ[rlw]|[pk][rl]|kw|tr|tɕʰ|tɕ|[ptk]ʰ|[ptkbdɡmnŋɲfshɕʔwrlj])?(?:[ieɛɯɤauoɔə]ː?|i[aeə]ː?|ɯ[aə]ː?|u[aə]ː?|iː[aə]|ɯː[aə]|uː[aə])̯?(?:[ptkmnŋjwʔ]̚?)?')
 GA = re.compile(r'[pbtdkɡgfvθðszʃʒhmnŋlɹrjwɪiɛeæɑaɔoʊuʌəɚɝˈˌː. ]+')
 def core(value):
     return value.strip().strip('/[]').strip()
