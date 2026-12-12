@@ -8,6 +8,8 @@ const root=resolve('dist'), mime={'.html':'text/html; charset=utf-8','.js':'text
 const server=createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');
+    // Keep device-only smoke checks deterministic with or without a production cache.
+    if(url.pathname==='/assets/tts/manifest.json'){res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({schema:'barumi-tts-cache/1',entries:[]}));return;}
     const file=resolve(root,'.'+decodeURIComponent(url.pathname));
     if(file!==root&&!file.startsWith(root+sep))throw Error('outside root');
     const data=await readFile(file);
@@ -194,6 +196,15 @@ try{
   await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'mock-au',name:'AU',lang:'en-AU',localService:true}]});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
   assert.ok(await evaluate("Array.from(document.querySelectorAll('[data-speech-lang=th]')).every(b=>b.disabled) && Array.from(document.querySelectorAll('[data-speech-lang=en]')).every(b=>!b.disabled)"));
 
+  // A new learner draft can be saved without an English or Thai translation.
+  await evaluate("document.querySelector('#add-entry').click();document.querySelector('#entry-ko').value='새 표현 연습';document.querySelector('#personal-form').requestSubmit()");
+  assert.ok(await evaluate("document.querySelector('[data-mode=personal]').getAttribute('aria-pressed')==='true' && document.querySelector('#cards article h2').textContent==='새 표현 연습' && document.querySelector('#personalCount').textContent==='1'"));
+  await cmd('Page.navigate',{url:origin+'/chiangmai.html?personal=reload'});
+  await wait("document.querySelector('#personalCount')?.textContent==='1'",'Personal draft persists after reload');
+  await evaluate("document.querySelector('[data-mode=personal]').click();document.querySelector('[data-action=edit]').click();document.querySelector('#entry-en').value='New expression';document.querySelector('#personal-form').requestSubmit()");
+  assert.ok(await evaluate("document.querySelector('#cards article').textContent.includes('New expression')"));
+  await evaluate("window.confirm=()=>true;document.querySelector('[data-action=delete]').click()");
+  assert.equal(await evaluate("document.querySelector('#personalCount').textContent"),'0');
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
