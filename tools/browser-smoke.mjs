@@ -397,6 +397,11 @@ try{
   await evaluate("document.querySelector('#letter-known').click()");
   assert.ok(await evaluate("JSON.parse(localStorage.getItem('hmbr.thai-script.known.v1')).join('')==='ข' && JSON.parse(localStorage.getItem('hmbr.thai-script.lab.known.v1')).length===2"));
 
+  assert.ok(await evaluate("document.querySelector('#sound-help-title').textContent==='소리내기' && document.querySelector('#overview-title').textContent.includes('처음 읽는') && document.querySelector('#letter-detail').textContent.includes('첫소리')"));
+  await evaluate("document.querySelector('[data-tw=hmbr] .role-coda.sound-help-trigger').click()");
+  assert.ok(await evaluate("document.querySelector('#sound-help').open && document.querySelector('#sound-help-body').textContent.includes('성문폐쇄음') && document.querySelector('#sound-help-body').textContent.includes('끝소리') && document.querySelector('#sound-help-body').textContent.includes('소리값')"));
+  await evaluate("document.querySelector('#sound-help-close').click()");
+  assert.ok(await evaluate("!document.querySelector('#sound-help').open && document.querySelector('[data-tw=guide]').textContent==='กะ'"));
   assert.ok(await evaluate("document.querySelector('#overview').nextElementSibling.id==='letters' && document.querySelectorAll('#overview .overview-tones>div').length===5 && document.querySelectorAll('#overview [data-overview-ipa] .travel-glyph').length===12 && !document.querySelector('#overview-tone-rules').open && document.querySelectorAll('#overview-tone-rules table').length===2 && document.querySelector('#thai-lab-overview-css') && document.querySelector('#thai-lab-module')"));
   await evaluate("document.querySelector('#overview-tone-rules summary').click()");
   assert.ok(await evaluate("document.querySelector('#overview-tone-rules').open && document.documentElement.scrollWidth<=innerWidth+1"));
