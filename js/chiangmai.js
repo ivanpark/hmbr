@@ -218,6 +218,7 @@ function simpleCard(x,inAccordion=false){
  if(x.en){const en=elt('p',x.en,'travel-english');en.lang='en-GB';body.append(en,englishRp(x.en),cardAudio(x,'▶ 영어 듣기',x.en,'en'));}
  if(!isV&&(x.response_th||x.follow_th)){
   const d=elt('details');d.append(elt('summary','대답 듣고 한마디 더'));
+  d.addEventListener('toggle',()=>{if(!d.open&&activeListen&&d.contains(activeListen))stopPlayback();});
   if(x.response_th){d.append(elt('p',x.response_ko,'dialog-ko'),text('현지인',x.response_th,'th'),dialoguePronunciation(x,'response'),cardAudio(x,'▶ 대답 듣기',x.response_th,'th','response'));}
   if(x.follow_th){d.append(elt('p',x.follow_ko,'dialog-ko'),text(legacy?'후속 표현':'나',x.follow_th,'th'),dialoguePronunciation(x,'follow'),cardAudio(x,'▶ 한마디 더 듣기',x.follow_th,'th','follow'));}
   body.append(d);
