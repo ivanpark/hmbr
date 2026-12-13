@@ -346,7 +346,7 @@ try{
   await evaluate("document.querySelector('#tone-mark').value='4';document.querySelector('#tone-mark').dispatchEvent(new Event('change'))");
   assert.ok(await evaluate("document.querySelector('#tone-audio').disabled"));
   await wait("getComputedStyle(document.querySelector('#writing-toggle')).display!=='none' && getComputedStyle(document.querySelector('#writing-content')).display==='none'",'Mobile writing accordion starts closed');
-  assert.ok(await evaluate("document.querySelector('#thai-school-css') && document.querySelector('#thai-school-module') && getComputedStyle(document.querySelector('#letter-study')).display==='grid' && !document.body.textContent.includes('NIU 문자 연습 자료') && document.querySelector('#writing a').href==='https://gorgai.net/'"));
+  assert.ok(await evaluate("document.querySelector('#thai-school-css') && document.querySelector('#thai-school-module') && getComputedStyle(document.querySelector('#letter-study')).display==='grid' && !document.body.textContent.includes('NIU 문자 연습 자료') && [...document.querySelectorAll('#writing a')].some(a=>a.href==='https://gorgai.net/')"));
   await cmd('Emulation.setDeviceMetricsOverride',{width:650,height:844,deviceScaleFactor:2,mobile:true});
   await wait("getComputedStyle(document.querySelector('#writing-toggle')).display==='none' && getComputedStyle(document.querySelector('#writing-content')).display!=='none'",'Intermediate-width unfolded mobile layout');
   assert.ok(await evaluate("document.querySelector('#writing').getBoundingClientRect().left>=document.querySelector('.letter-info').getBoundingClientRect().right"));
@@ -359,6 +359,11 @@ try{
   await evaluate("document.querySelector('#writing-toggle').click()");
   assert.ok(await evaluate("document.querySelector('#writing-toggle').getAttribute('aria-expanded')==='true' && document.querySelector('#trace-pad').getBoundingClientRect().width>0"));
   assert.ok(await evaluate("document.querySelector('#writing-hmbr').textContent==='ᄏ' && !document.querySelector('.trace-box').contains(document.querySelector('#writing-hmbr')) && getComputedStyle(document.querySelector('#writing-hmbr')).fontFamily.includes('HMBR') && parseFloat(getComputedStyle(document.querySelector('#trace-guide')).fontSize)>=document.querySelector('#trace-pad').getBoundingClientRect().width*.95"));
+  await wait("!document.querySelector('#stroke-play').disabled && document.querySelectorAll('#stroke-guide .stroke-base path').length===10 && !document.querySelector('#stroke-guide').hasAttribute('hidden')",'Local school-style stroke data loaded for ข');
+  await evaluate("document.querySelector('#stroke-play').click()");
+  await wait("document.querySelector('#stroke-play').getAttribute('aria-pressed')==='true' && [...document.querySelectorAll('#stroke-guide .stroke-ink path')].some(p=>Number(p.getAttribute('stroke-dashoffset'))<1)",'Stroke animation begins');
+  await evaluate("document.querySelector('#stroke-play').click()");
+  assert.ok(await evaluate("document.querySelector('#stroke-play').getAttribute('aria-pressed')==='false' && [...document.querySelectorAll('#stroke-guide .stroke-ink path')].every(p=>p.getAttribute('stroke-dashoffset')==='1')"));
   await evaluate("window.savedCanvas=document.querySelector('#trace-pad'); savedCanvas.getContext('2d').fillRect(10,10,4,4);");
   await cmd('Emulation.setDeviceMetricsOverride',{width:1000,height:844,deviceScaleFactor:2,mobile:false});
   await wait("getComputedStyle(document.querySelector('#writing-toggle')).display==='none' && getComputedStyle(document.querySelector('#writing-content')).display!=='none'",'Wide inline handwriting panel');
@@ -373,8 +378,9 @@ try{
   assert.ok(await evaluate("document.querySelector('#trace-guide').textContent==='ฃ' && document.querySelector('#writing-toggle .writing-char').textContent==='ฃ' && document.querySelector('#writing-hmbr').textContent==='ᄏ' && savedCanvas.getContext('2d').getImageData(10,10,1,1).data[3]===0"));
   await evaluate("document.querySelector('#class-filter').value='all';document.querySelector('#class-filter').dispatchEvent(new Event('change'));document.querySelector('#letter-grid button:first-child').click()");
   assert.ok(await evaluate("document.querySelector('#trace-guide').textContent==='ก' && document.querySelector('#writing-hmbr').textContent==='ᄁ'"));
+  assert.ok(await evaluate("document.querySelectorAll('#stroke-guide .stroke-base path').length===6 && document.querySelector('#stroke-guide .stroke-base path').getAttribute('d')==='M 1 4 L 1 1.25'"));
   await evaluate("document.querySelector('#trace-toggle').click()");
-  assert.ok(await evaluate("document.querySelector('#trace-guide').hidden && document.querySelectorAll('#reading-cards details').length===10"));
+  assert.ok(await evaluate("document.querySelector('#trace-guide').hidden && document.querySelector('#stroke-guide').hasAttribute('hidden') && document.querySelectorAll('#reading-cards details').length===10"));
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"150\"]').click()");
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
   await evaluate("localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.reading-size.v1')");
