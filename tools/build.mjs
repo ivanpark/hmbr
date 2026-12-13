@@ -20,5 +20,15 @@ const jsTag='<script type="module" src="js/thai-script-r7.js"></script>';
 if(!school.includes(cssTag)||!school.includes(jsTag)||/<\/style/i.test(schoolCSS)||/<\/script/i.test(schoolJS))throw new Error('Thai school bundle mismatch');
 school=school.replace(cssTag,()=>'<style id="thai-school-css">'+schoolCSS+'</style>').replace(jsTag,()=>'<script type="module" id="thai-school-module">'+schoolJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(schoolJS)+";").replace("style-src 'self';","style-src 'self' "+hash(schoolCSS)+";");
 await writeFile(schoolPath,school);
+// Publish the experimental overview and its matching module together.
+const labPath=dist+'thai-script-lab.html';
+let lab=await readFile(labPath,'utf8');
+const labOverview=await readFile(root+'css/thai-script-overview-v011.css','utf8');
+const labJS=(await readFile(root+'js/thai-script-lab-v010.js','utf8')).replace("from './thai-display.js'","from './js/thai-display.js'");
+const overviewTag='<link rel="stylesheet" href="css/thai-script-overview-v011.css">';
+const labModuleTag='<script type="module" src="js/thai-script-lab-v010.js"></script>';
+if(!lab.includes(overviewTag)||!lab.includes(labModuleTag)||/<\/style/i.test(labOverview)||/<\/script/i.test(labJS))throw new Error('Thai lab bundle mismatch');
+lab=lab.replace(overviewTag,()=>'<style id="thai-lab-overview-css">'+labOverview+'</style>').replace(labModuleTag,()=>'<script type="module" id="thai-lab-module">'+labJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(labJS)+";").replace("style-src 'self';","style-src 'self' "+hash(labOverview)+";");
+await writeFile(labPath,lab);
 await writeFile(dist+'.nojekyll','');
 console.log('Static site ready: dist/');
