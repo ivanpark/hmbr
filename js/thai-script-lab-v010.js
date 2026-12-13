@@ -221,3 +221,6 @@ async function initCurated(){
  }catch(e){status.textContent='예시 자료를 불러오지 못했습니다.';console.error(e);}
 }
 initCurated();
+
+// Overview: render the same segmental HMBR values using the existing engine.
+for(const host of document.querySelectorAll('[data-overview-ipa]'))host.replaceChildren(soundGlyph(host.dataset.overviewIpa));
