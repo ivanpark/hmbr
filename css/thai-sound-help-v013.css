@@ -1,0 +1,12 @@
+/* Contextual help preserves optical glyph sizes and stays in the current lesson. */
+.sound-help-hint{font-size:.88rem;color:var(--muted)}
+.travel-glyph .sound-help-trigger{font-family:inherit;font-weight:inherit;line-height:inherit;color:inherit;min-width:0;min-height:0;padding:.08em .06em;border:0;border-radius:.12em;background:transparent;text-decoration:underline dotted;text-underline-offset:.15em;text-decoration-thickness:1px;cursor:pointer}
+.travel-glyph .sound-help-trigger:hover,.travel-glyph .sound-help-trigger:focus-visible{background:#e4eee4}
+#sound-help{box-sizing:border-box;width:min(92vw,30rem);max-height:85dvh;overflow:auto;border:1px solid #90a798;border-radius:.8rem;background:#fffefa;color:#193f33;padding:1rem}
+#sound-help::backdrop{background:rgba(20,40,30,.42)}
+#sound-help h2{margin:0 0 .65rem;font-size:1.3rem}
+.sound-help-part{padding:.55rem 0;border-top:1px solid #c9d5c9}
+.sound-help-part h3{display:flex;align-items:center;gap:.65rem;font-size:1rem;margin:.15rem 0}
+.sound-help-symbol{font:400 2rem/1.45 HMBR,serif}
+.sound-help-part p{margin:.2rem 0}
+#sound-help-close{width:100%;margin-top:.65rem;min-height:44px}
