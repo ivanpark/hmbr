@@ -1,0 +1,3303 @@
+{
+  "schema": "barumi.thai-composition.v0.1",
+  "scope": "Closed set of curated examples; not a productive parser, speech model or pen-order standard.",
+  "strokeGeometry": null,
+  "referenceSources": {
+    "unicode": {
+      "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+      "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+    },
+    "thammasat": {
+      "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+      "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+    },
+    "alalc": {
+      "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+      "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+    },
+    "dltvLongA": {
+      "title": "DLTV · เขียนคำสระอา",
+      "url": "https://dltv.ac.th/teachplan/episode/81185"
+    },
+    "dltvChange": {
+      "title": "DLTV · สระอะและสระเอะเปลี่ยนรูป",
+      "url": "https://dltv.ac.th/teachplan/episode/59486"
+    },
+    "dltvChangeAe": {
+      "title": "DLTV · สระแอะและสระเออเปลี่ยนรูป",
+      "url": "https://dltv.ac.th/teachplan/episode/59487"
+    },
+    "dltvReduced": {
+      "title": "DLTV · สระโอะ สระเออ และสระอัวลดรูป",
+      "url": "https://dltv.ac.th/teachplan/episode/59488"
+    },
+    "dltvO": {
+      "title": "DLTV · สระเอาะ เงาะป่า",
+      "url": "https://dltv.ac.th/teachplan/episode/65345"
+    },
+    "dltvShortO": {
+      "title": "DLTV · ใบความรู้เรื่องสระเปลี่ยนรูป",
+      "url": "https://dltv.ac.th/utils/files/download/220085#page=15"
+    },
+    "dltvCentral": {
+      "title": "DLTV · สระเออ",
+      "url": "https://dltv.ac.th/teachplan/episode/73032"
+    },
+    "dltvIa": {
+      "title": "DLTV · สระเอีย",
+      "url": "https://dltv.ac.th/teachplan/episode/81195"
+    },
+    "dltvUea": {
+      "title": "DLTV · สระเอือ",
+      "url": "https://dltv.ac.th/teachplan/episode/90750"
+    },
+    "dltvUa": {
+      "title": "DLTV · สระอัว",
+      "url": "https://dltv.ac.th/teachplan/episode/90757"
+    },
+    "dltvAo": {
+      "title": "DLTV · สระเอา",
+      "url": "https://dltv.ac.th/teachplan/episode/81200"
+    },
+    "dltvAm": {
+      "title": "DLTV · สระอำ, including long-vowel น้ำ",
+      "url": "https://dltv.ac.th/teachplan/episode/65335"
+    }
+  },
+  "stages": [
+    {
+      "id": 1,
+      "title": "기준 자음과 모음의 자리",
+      "note": "글자의 위치와 읽는 순서는 같지 않을 수 있어요.",
+      "lessons": [
+        {
+          "id": "a-short",
+          "pattern": "◌ะ",
+          "title": "สระอะ · 오른쪽의 짧은 모음",
+          "note": "오른쪽에 ะ를 둡니다. 끝자음 글자가 없는 표기라도 이 예는 발음 끝에 성문 닫힘이 있습니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระอะและสระเอะเปลี่ยนรูป",
+              "url": "https://dltv.ac.th/teachplan/episode/59486"
+            }
+          ],
+          "examples": [
+            {
+              "text": "กะ",
+              "gloss": "어림하다",
+              "meaning": "어림하다",
+              "ipa": "/kàʔ/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ก"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ะ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ะ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E01",
+                "U+0E30"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "a-long",
+          "pattern": "◌า",
+          "title": "สระอา · 오른쪽의 긴 모음",
+          "note": "า는 기준 자음 오른쪽에 놓입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · เขียนคำสระอา",
+              "url": "https://dltv.ac.th/teachplan/episode/81185"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ตา",
+              "gloss": "눈",
+              "meaning": "눈",
+              "ipa": "/taː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "า"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E15",
+                "U+0E32"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "i-short",
+          "pattern": "◌ิ",
+          "title": "สระอิ · 위의 짧은 모음",
+          "note": "기준 자음 위에 놓이는 짧은 모음입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ติ",
+              "gloss": "나무라다",
+              "meaning": "나무라다",
+              "ipa": "/tìʔ/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ิ",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ิ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E15",
+                "U+0E34"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "i-long",
+          "pattern": "◌ี",
+          "title": "สระอี · 위의 긴 모음",
+          "note": "สระอิ와 자리는 같고 기호와 길이가 다릅니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ตี",
+              "gloss": "치다",
+              "meaning": "치다",
+              "ipa": "/tiː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ี",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ี"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E15",
+                "U+0E35"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "ue-short",
+          "pattern": "◌ึ + 끝자음",
+          "title": "สระอึ · 위 모음과 끝자음",
+          "note": "ึ는 위 모음입니다. 이 예는 끝자음이 있지만 여기서는 모음이 놓이는 자리를 먼저 봅니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ลึก",
+              "gloss": "깊다",
+              "meaning": "깊다",
+              "ipa": "/lɯ́k/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ล",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ล"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ึ",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ึ"
+                },
+                {
+                  "id": "coda",
+                  "text": "ก",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ก"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ก"
+              ],
+              "marks": [],
+              "base": "ล",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E25",
+                "U+0E36",
+                "U+0E01"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "u-short",
+          "pattern": "◌ุ",
+          "title": "สระอุ · 아래의 짧은 모음",
+          "note": "기준 자음 아래에 놓이는 짧은 모음입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ดุ",
+              "gloss": "야단치다",
+              "meaning": "야단치다",
+              "ipa": "/dùʔ/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ด",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ด"
+                },
+                {
+                  "id": "v-below",
+                  "text": "ุ",
+                  "role": "vowel",
+                  "position": "below",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ุ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ด",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E14",
+                "U+0E38"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-below"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "u-long",
+          "pattern": "◌ู",
+          "title": "สระอู · 아래의 긴 모음",
+          "note": "สระอุ와 자리는 같고 기호와 길이가 다릅니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ดู",
+              "gloss": "보다",
+              "meaning": "보다",
+              "ipa": "/duː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ด",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ด"
+                },
+                {
+                  "id": "v-below",
+                  "text": "ู",
+                  "role": "vowel",
+                  "position": "below",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ู"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ด",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E14",
+                "U+0E39"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-below"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "e-long",
+          "pattern": "เ◌",
+          "title": "สระเอ · 앞에 쓰는 긴 모음",
+          "note": "เ가 왼쪽에 보이지만 이 음절을 읽을 때에는 초성 ก 뒤에 모음이 들립니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "เก",
+              "gloss": "비뚤어지다",
+              "meaning": "비뚤어지다",
+              "ipa": "/keː/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ก"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E40",
+                "U+0E01"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "ae-long",
+          "pattern": "แ◌",
+          "title": "สระแอ · 앞에 쓰는 긴 모음",
+          "note": "แ가 초성 왼쪽에 옵니다. 사람에게 쓰는 แก는 격식을 갖춘 호칭이 아닙니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "แก",
+              "gloss": "그 사람 / 너 (친근한 말투)",
+              "meaning": "그 사람 / 너 (친근한 말투)",
+              "ipa": "/kɛː/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "แ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "แ"
+                },
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ก"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E41",
+                "U+0E01"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "o-long",
+          "pattern": "โ◌",
+          "title": "สระโอ · 앞에 쓰는 긴 모음",
+          "note": "โ가 초성 왼쪽에 옵니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "โต",
+              "gloss": "크다 / 자라다",
+              "meaning": "크다 / 자라다",
+              "ipa": "/toː/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "โ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "โ"
+                },
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ต"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E42",
+                "U+0E15"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "끝자음이 올 때 생기는 변화",
+      "note": "모음 기호가 바뀌어 적히거나 줄어드는 예를 한 쌍씩 비교해요.",
+      "lessons": [
+        {
+          "id": "a-coda-change",
+          "pattern": "◌ะ → ◌ั + 끝자음",
+          "title": "สระอะ · 끝자음 앞에서는 ั",
+          "note": "이 짝에서 ะ는 끝자음이 오면 위의 ั(ไม้หันอากาศ)로 바뀝니다. ั는 성조 부호가 아닙니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระอะและสระเอะเปลี่ยนรูป",
+              "url": "https://dltv.ac.th/teachplan/episode/59486"
+            }
+          ],
+          "examples": [
+            {
+              "text": "กะ",
+              "gloss": "어림하다",
+              "meaning": "어림하다",
+              "ipa": "/kàʔ/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ก"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ะ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ะ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E01",
+                "U+0E30"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "กัด",
+              "gloss": "물다",
+              "meaning": "물다",
+              "ipa": "/kàt/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ก"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ั",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ั"
+                },
+                {
+                  "id": "coda",
+                  "text": "ด",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ด"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ด"
+              ],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E01",
+                "U+0E31",
+                "U+0E14"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "aa-coda-stay",
+          "pattern": "◌า → ◌า + 끝자음",
+          "title": "สระอา · 끝자음이 와도 า 유지",
+          "note": "긴 า는 이 짝처럼 끝자음이 와도 모양을 유지합니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · เขียนคำสระอา",
+              "url": "https://dltv.ac.th/teachplan/episode/81185"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ตา",
+              "gloss": "눈",
+              "meaning": "눈",
+              "ipa": "/taː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "า"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E15",
+                "U+0E32"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "ตาก",
+              "gloss": "널어 말리다",
+              "meaning": "널어 말리다",
+              "ipa": "/tàːk/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "า"
+                },
+                {
+                  "id": "coda",
+                  "text": "ก",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ก"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ก"
+              ],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E15",
+                "U+0E32",
+                "U+0E01"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "e-coda-change",
+          "pattern": "เ◌ะ → เ◌็ + 끝자음",
+          "title": "สระเอะ · เ-ะ와 เ-็ 비교",
+          "note": "이 짝에서 ะ 대신 위에 ็(ไม้ไต่คู้)가 보입니다. 여기서 ็는 짧은 모음 표기의 일부입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระอะและสระเอะเปลี่ยนรูป",
+              "url": "https://dltv.ac.th/teachplan/episode/59486"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "เตะ",
+              "gloss": "차다",
+              "meaning": "차다",
+              "ipa": "/tèʔ/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ะ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ะ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E40",
+                "U+0E15",
+                "U+0E30"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "เจ็บ",
+              "gloss": "아프다",
+              "meaning": "아프다",
+              "ipa": "/tɕèp/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "จ",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "จ"
+                },
+                {
+                  "id": "vowel-mark",
+                  "text": "็",
+                  "role": "vowel-mark",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌็"
+                },
+                {
+                  "id": "coda",
+                  "text": "บ",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "บ"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "บ"
+              ],
+              "marks": [
+                "็"
+              ],
+              "base": "จ",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E40",
+                "U+0E08",
+                "U+0E47",
+                "U+0E1A"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "vowel-mark",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "ae-coda-change",
+          "pattern": "แ◌ะ → แ◌็ + 끝자음",
+          "title": "สระแอะ · แ-ะ와 แ-็ 비교",
+          "note": "짧은 /ɛ/의 위치와 모양을 비교합니다. ็를 성조 부호로 읽지 않습니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระแอะและสระเออเปลี่ยนรูป",
+              "url": "https://dltv.ac.th/teachplan/episode/59487"
+            }
+          ],
+          "examples": [
+            {
+              "text": "แกะ",
+              "gloss": "양 / 떼어 내다",
+              "meaning": "양 / 떼어 내다",
+              "ipa": "/kɛ̀ʔ/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "แ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "แ"
+                },
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ก"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ะ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ะ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E41",
+                "U+0E01",
+                "U+0E30"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "แข็ง",
+              "gloss": "단단하다",
+              "meaning": "단단하다",
+              "ipa": "/kʰɛ̌ŋ/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "แ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "แ"
+                },
+                {
+                  "id": "base",
+                  "text": "ข",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ข"
+                },
+                {
+                  "id": "vowel-mark",
+                  "text": "็",
+                  "role": "vowel-mark",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌็"
+                },
+                {
+                  "id": "coda",
+                  "text": "ง",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ง"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ง"
+              ],
+              "marks": [
+                "็"
+              ],
+              "base": "ข",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E41",
+                "U+0E02",
+                "U+0E47",
+                "U+0E07"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "vowel-mark",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "o-coda-reduced",
+          "pattern": "โ◌ะ → ◌ + 끝자음",
+          "title": "สระโอะ · 모음 글자가 줄어드는 짝",
+          "note": "모음 기호가 없는 모든 태국어 단어를 /o/로 읽는 규칙은 아닙니다. 확인된 예만 보여줍니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระโอะ สระเออ และสระอัวลดรูป",
+              "url": "https://dltv.ac.th/teachplan/episode/59488"
+            }
+          ],
+          "examples": [
+            {
+              "text": "โปะ",
+              "gloss": "덮어 얹다",
+              "meaning": "덮어 얹다",
+              "ipa": "/pòʔ/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "โ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "โ"
+                },
+                {
+                  "id": "base",
+                  "text": "ป",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ป"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ะ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ะ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ป",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E42",
+                "U+0E1B",
+                "U+0E30"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "กบ",
+              "gloss": "개구리",
+              "meaning": "개구리",
+              "ipa": "/kòp/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ก"
+                },
+                {
+                  "id": "coda",
+                  "text": "บ",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "บ"
+                }
+              ],
+              "note": "이 단어는 /o/가 들리지만 모음 기호는 쓰지 않습니다.",
+              "codas": [
+                "บ"
+              ],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E01",
+                "U+0E1A"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "aw-coda-change",
+          "pattern": "เ◌าะ → ◌็อ + 끝자음",
+          "title": "สระเอาะ · เ-าะ와 -็อ 비교",
+          "note": "같은 모음 범주의 표기가 달라지는 대표 예입니다. 모든 철자에 이 변형을 자동 적용하지 않습니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระเอาะ เงาะป่า",
+              "url": "https://dltv.ac.th/teachplan/episode/65345"
+            },
+            {
+              "title": "DLTV · ใบความรู้เรื่องสระเปลี่ยนรูป",
+              "url": "https://dltv.ac.th/utils/files/download/220085#page=15"
+            }
+          ],
+          "examples": [
+            {
+              "text": "เกาะ",
+              "gloss": "섬 / 붙다",
+              "meaning": "섬 / 붙다",
+              "ipa": "/kɔ̀ʔ/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ก"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "า"
+                },
+                {
+                  "id": "v-after-2",
+                  "text": "ะ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ะ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ก",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E40",
+                "U+0E01",
+                "U+0E32",
+                "U+0E30"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-after",
+                "v-after-2"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "ล็อก",
+              "gloss": "잠그다",
+              "meaning": "잠그다",
+              "ipa": "/lɔ́k/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ล",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ล"
+                },
+                {
+                  "id": "vowel-mark",
+                  "text": "็",
+                  "role": "vowel-mark",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌็"
+                },
+                {
+                  "id": "v-after",
+                  "text": "อ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "อ"
+                },
+                {
+                  "id": "coda",
+                  "text": "ก",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ก"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ก"
+              ],
+              "marks": [
+                "็"
+              ],
+              "base": "ล",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E25",
+                "U+0E47",
+                "U+0E2D",
+                "U+0E01"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "vowel-mark",
+                "v-after",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "oe-coda-change",
+          "pattern": "เ◌อ → เ◌ิ + 끝자음 / เ◌ย",
+          "title": "สระเออ · เ-อ, เ-ิ, 그리고 -ย 앞",
+          "note": "เดิน의 ิ는 앞의 เ와 한 묶음입니다. 케이스마다 확인해야 하며 예외가 있습니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระเออ",
+              "url": "https://dltv.ac.th/teachplan/episode/73032"
+            },
+            {
+              "title": "DLTV · สระโอะ สระเออ และสระอัวลดรูป",
+              "url": "https://dltv.ac.th/teachplan/episode/59488"
+            }
+          ],
+          "examples": [
+            {
+              "text": "เธอ",
+              "gloss": "너 / 그 사람",
+              "meaning": "너 / 그 사람",
+              "ipa": "/tʰɤː/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ธ",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ธ"
+                },
+                {
+                  "id": "v-after",
+                  "text": "อ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "อ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ธ",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E40",
+                "U+0E18",
+                "U+0E2D"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "เดิน",
+              "gloss": "걷다",
+              "meaning": "걷다",
+              "ipa": "/dɤːn/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ด",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ด"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ิ",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ิ"
+                },
+                {
+                  "id": "coda",
+                  "text": "น",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "น"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "น"
+              ],
+              "marks": [],
+              "base": "ด",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E40",
+                "U+0E14",
+                "U+0E34",
+                "U+0E19"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-above",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "เคย",
+              "gloss": "~한 적 있다",
+              "meaning": "~한 적 있다",
+              "ipa": "/kʰɤːj/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ค",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ค"
+                },
+                {
+                  "id": "coda",
+                  "text": "ย",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ย"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ย"
+              ],
+              "marks": [],
+              "base": "ค",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E40",
+                "U+0E04",
+                "U+0E22"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "자음을 둘러싸는 여러 조각",
+      "note": "여러 조각을 각각 읽지 말고 묶어서 모음 하나로 읽어요.",
+      "lessons": [
+        {
+          "id": "ue-long",
+          "pattern": "◌ือ → ◌ื + 끝자음",
+          "title": "สระอือ · 위와 오른쪽 / 끝자음 앞",
+          "note": "มือ에서 อ는 이 예의 모음 표기 일부입니다. คืบ에는 오른쪽의 อ를 쓰지 않습니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            }
+          ],
+          "examples": [
+            {
+              "text": "มือ",
+              "gloss": "손",
+              "meaning": "손",
+              "ipa": "/mɯː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ม",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ม"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ื",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ื"
+                },
+                {
+                  "id": "v-after",
+                  "text": "อ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "อ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ม",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E21",
+                "U+0E37",
+                "U+0E2D"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "คืบ",
+              "gloss": "한 뼘 / 기어가다",
+              "meaning": "한 뼘 / 기어가다",
+              "ipa": "/kʰɯ̂ːp/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ค",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ค"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ื",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ื"
+                },
+                {
+                  "id": "coda",
+                  "text": "บ",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "บ"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "บ"
+              ],
+              "marks": [],
+              "base": "ค",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E04",
+                "U+0E37",
+                "U+0E1A"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "ia",
+          "pattern": "เ◌ีย",
+          "title": "สระเอีย · 왼쪽, 위, 오른쪽",
+          "note": "여기서는 เ + ี + ย가 한 모음의 여러 조각입니다. เสียง에서 끝자음 글자는 ง입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระเอีย",
+              "url": "https://dltv.ac.th/teachplan/episode/81195"
+            }
+          ],
+          "examples": [
+            {
+              "text": "เสีย",
+              "gloss": "고장 나다 / 잃다",
+              "meaning": "고장 나다 / 잃다",
+              "ipa": "/sǐa/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ส",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ส"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ี",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ี"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ย",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ย"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ส",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E40",
+                "U+0E2A",
+                "U+0E35",
+                "U+0E22"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-above",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "เสียง",
+              "gloss": "소리",
+              "meaning": "소리",
+              "ipa": "/sǐaŋ/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ส",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ส"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ี",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ี"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ย",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ย"
+                },
+                {
+                  "id": "coda",
+                  "text": "ง",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    4
+                  ],
+                  "displayText": "ง"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ง"
+              ],
+              "marks": [],
+              "base": "ส",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E40",
+                "U+0E2A",
+                "U+0E35",
+                "U+0E22",
+                "U+0E07"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-above",
+                "v-after",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "uea",
+          "pattern": "เ◌ือ",
+          "title": "สระเอือ · 왼쪽, 위, 오른쪽",
+          "note": "이 예에서 อ는 모음 일부입니다. เดือน에 끝자음 น이 뒤따릅니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระเอือ",
+              "url": "https://dltv.ac.th/teachplan/episode/90750"
+            }
+          ],
+          "examples": [
+            {
+              "text": "เรือ",
+              "gloss": "배",
+              "meaning": "배",
+              "ipa": "/rɯa/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ร",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ร"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ื",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ื"
+                },
+                {
+                  "id": "v-after",
+                  "text": "อ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "อ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ร",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E40",
+                "U+0E23",
+                "U+0E37",
+                "U+0E2D"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-above",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "เดือน",
+              "gloss": "달 / 개월",
+              "meaning": "달 / 개월",
+              "ipa": "/dɯan/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ด",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ด"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ื",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ื"
+                },
+                {
+                  "id": "v-after",
+                  "text": "อ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "อ"
+                },
+                {
+                  "id": "coda",
+                  "text": "น",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    4
+                  ],
+                  "displayText": "น"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "น"
+              ],
+              "marks": [],
+              "base": "ด",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E40",
+                "U+0E14",
+                "U+0E37",
+                "U+0E2D",
+                "U+0E19"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-above",
+                "v-after",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "ua",
+          "pattern": "◌ัว → ◌ว + 끝자음",
+          "title": "สระอัว · -ัว와 -ว 비교",
+          "note": "ตัว와 สวน의 ว는 여기서는 모음 표기에 속합니다. สวน의 끝자음 글자는 น입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระอัว",
+              "url": "https://dltv.ac.th/teachplan/episode/90757"
+            },
+            {
+              "title": "DLTV · สระโอะ สระเออ และสระอัวลดรูป",
+              "url": "https://dltv.ac.th/teachplan/episode/59488"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ตัว",
+              "gloss": "몸 / 개체 단위",
+              "meaning": "몸 / 개체 단위",
+              "ipa": "/tua/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ั",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ั"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ว",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "ว"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E15",
+                "U+0E31",
+                "U+0E27"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "สวน",
+              "gloss": "정원",
+              "meaning": "정원",
+              "ipa": "/sǔan/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ส",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ส"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ว",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ว"
+                },
+                {
+                  "id": "coda",
+                  "text": "น",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "น"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "น"
+              ],
+              "marks": [],
+              "base": "ส",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E2A",
+                "U+0E27",
+                "U+0E19"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "pattern": "ใ◌ / ไ◌",
+          "title": "สระใอ / ไอ · 소리는 같고 철자는 다름",
+          "note": "두 기호는 이 예에서 /aj/로 들립니다. 단어 철자를 서로 바꾸지 않습니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ใจ",
+              "gloss": "마음",
+              "meaning": "마음",
+              "ipa": "/tɕaj/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "ใ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ใ"
+                },
+                {
+                  "id": "base",
+                  "text": "จ",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "จ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "จ",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E43",
+                "U+0E08"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            },
+            {
+              "text": "ไป",
+              "gloss": "가다",
+              "meaning": "가다",
+              "ipa": "/paj/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "ไ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ไ"
+                },
+                {
+                  "id": "base",
+                  "text": "ป",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ป"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ป",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E44",
+                "U+0E1B"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "ao",
+          "pattern": "เ◌า",
+          "title": "สระเอา · 왼쪽과 오른쪽의 한 묶음",
+          "note": "앞 เ와 뒤 า를 하나의 /aw/로 묶어 봅니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "DLTV · สระเอา",
+              "url": "https://dltv.ac.th/teachplan/episode/81200"
+            }
+          ],
+          "examples": [
+            {
+              "text": "เขา",
+              "gloss": "그 사람 / 산",
+              "meaning": "그 사람 / 산",
+              "ipa": "/kʰǎw/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "เ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "เ"
+                },
+                {
+                  "id": "base",
+                  "text": "ข",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ข"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "า"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ข",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E40",
+                "U+0E02",
+                "U+0E32"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "am",
+          "pattern": "◌ำ",
+          "title": "สระอำ · 위의 동그라미와 오른쪽 모양",
+          "note": "하나의 Unicode 글자 ำ을 설명용으로 두 모양으로 나눴습니다. 따로 입력하라는 뜻이 아닙니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            },
+            {
+              "title": "DLTV · สระอำ, including long-vowel น้ำ",
+              "url": "https://dltv.ac.th/teachplan/episode/65335"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ขำ",
+              "gloss": "웃기다 / 웃음이 나다",
+              "meaning": "웃기다 / 웃음이 나다",
+              "ipa": "/kʰǎm/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ข",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ข"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ํ",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "virtual": true,
+                  "displayText": "◌ํ"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "virtual": true,
+                  "displayText": "า"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [],
+              "base": "ข",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E02",
+                "U+0E33"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "v-after"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "위아래 겹쳐 쓰는 부호",
+      "note": "성조 부호의 모양·위치부터 익혀요. 실제 성조는 부호 하나만으로 정해지지 않아요.",
+      "lessons": [
+        {
+          "id": "mai-ek",
+          "pattern": "◌่",
+          "title": "ไม้เอก · 성조 부호 ่",
+          "note": "이 예에서 ่는 기준 자음 위입니다. 성조는 초성 부류와 음절 조건에 따라서도 달라집니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ข่า",
+              "gloss": "갈랑갈",
+              "meaning": "갈랑갈",
+              "ipa": "/kʰàː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ข",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ข"
+                },
+                {
+                  "id": "tone-mark",
+                  "text": "่",
+                  "role": "tone-mark",
+                  "position": "stacked-mark",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌่"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "า"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [
+                "่"
+              ],
+              "base": "ข",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E02",
+                "U+0E48",
+                "U+0E32"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after",
+                "tone-mark"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "mai-tho",
+          "pattern": "◌้",
+          "title": "ไม้โท · 성조 부호 ้",
+          "note": "여기서는 ว가 끝자음 글자입니다. ว가 모음 조각인 ตัว와 비교해 보세요.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "ข้าว",
+              "gloss": "쌀 / 밥",
+              "meaning": "쌀 / 밥",
+              "ipa": "/kʰâːw/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ข",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ข"
+                },
+                {
+                  "id": "tone-mark",
+                  "text": "้",
+                  "role": "tone-mark",
+                  "position": "stacked-mark",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌้"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "า"
+                },
+                {
+                  "id": "coda",
+                  "text": "ว",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ว"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ว"
+              ],
+              "marks": [
+                "้"
+              ],
+              "base": "ข",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E02",
+                "U+0E49",
+                "U+0E32",
+                "U+0E27"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after",
+                "tone-mark",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "mai-tri",
+          "pattern": "◌๊",
+          "title": "ไม้ตรี · 성조 부호 ๊",
+          "note": "โ와 ะ가 좌우에 있고 ๊는 기준 자음 위에 놓입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "โต๊ะ",
+              "gloss": "탁자",
+              "meaning": "탁자",
+              "ipa": "/tóʔ/",
+              "parts": [
+                {
+                  "id": "v-before",
+                  "text": "โ",
+                  "role": "vowel",
+                  "position": "before",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "โ"
+                },
+                {
+                  "id": "base",
+                  "text": "ต",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "displayText": "ต"
+                },
+                {
+                  "id": "tone-mark",
+                  "text": "๊",
+                  "role": "tone-mark",
+                  "position": "stacked-mark",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌๊"
+                },
+                {
+                  "id": "v-after",
+                  "text": "ะ",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ะ"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [
+                "๊"
+              ],
+              "base": "ต",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E42",
+                "U+0E15",
+                "U+0E4A",
+                "U+0E30"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-before",
+                "v-after",
+                "tone-mark"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "mai-chattawa",
+          "pattern": "◌๋",
+          "title": "ไม้จัตวา · 성조 부호 ๋",
+          "note": "모양부터 익혀요. 자주 나오는 네 개 부호의 사용 빈도는 같지 않습니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "จ๋า",
+              "gloss": "다정하게 부르거나 응답할 때",
+              "meaning": "다정하게 부르거나 응답할 때",
+              "ipa": "/tɕǎː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "จ",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "จ"
+                },
+                {
+                  "id": "tone-mark",
+                  "text": "๋",
+                  "role": "tone-mark",
+                  "position": "stacked-mark",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌๋"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "displayText": "า"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [
+                "๋"
+              ],
+              "base": "จ",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E08",
+                "U+0E4B",
+                "U+0E32"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-after",
+                "tone-mark"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "tone-above-vowel",
+          "pattern": "◌ี + ◌่",
+          "title": "모음도 성조도 위에 올 때",
+          "note": "ี 위에 ่가 놓입니다. 화면 표기는 실제 단어 พี่와 분리된 학습용 보기입니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "พี่",
+              "gloss": "손위 사람 / 형·언니",
+              "meaning": "손위 사람 / 형·언니",
+              "ipa": "/pʰîː/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "พ",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "พ"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ี",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ี"
+                },
+                {
+                  "id": "tone-mark",
+                  "text": "่",
+                  "role": "tone-mark",
+                  "position": "stacked-mark",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "tier": 2,
+                  "displayText": "◌่"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [
+                "่"
+              ],
+              "base": "พ",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E1E",
+                "U+0E35",
+                "U+0E48"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "tone-mark"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "tone-and-below-vowel",
+          "pattern": "◌ุ + ◌้",
+          "title": "아래 모음과 위의 성조 부호",
+          "note": "모음 ุ는 자음 아래, 성조 부호 ้는 자음 위입니다. 두 부호가 화면의 같은 자리에 붙는 것은 아닙니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            }
+          ],
+          "examples": [
+            {
+              "text": "กุ้ง",
+              "gloss": "새우",
+              "meaning": "새우",
+              "ipa": "/kûŋ/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "ก",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "ก"
+                },
+                {
+                  "id": "v-below",
+                  "text": "ุ",
+                  "role": "vowel",
+                  "position": "below",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "displayText": "◌ุ"
+                },
+                {
+                  "id": "tone-mark",
+                  "text": "้",
+                  "role": "tone-mark",
+                  "position": "stacked-mark",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "displayText": "◌้"
+                },
+                {
+                  "id": "coda",
+                  "text": "ง",
+                  "role": "coda",
+                  "position": "coda",
+                  "codepointIndices": [
+                    3
+                  ],
+                  "displayText": "ง"
+                }
+              ],
+              "note": "",
+              "codas": [
+                "ง"
+              ],
+              "marks": [
+                "้"
+              ],
+              "base": "ก",
+              "codaWritten": true,
+              "codepoints": [
+                "U+0E01",
+                "U+0E38",
+                "U+0E49",
+                "U+0E07"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-below",
+                "tone-mark",
+                "coda"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        },
+        {
+          "id": "am-with-tone",
+          "pattern": "◌้ำ",
+          "title": "สระอำ + 성조 부호 · น้ำ",
+          "note": "입력 문자열의 순서는 น + ้ + ำ입니다. 시각적으로 위쪽 동그라미는 ้ 아래입니다. DLTV는 이 단어의 긴 발음을 별도로 예시합니다.",
+          "sources": [
+            {
+              "title": "Thammasat University · Multimedia Thai Language, vowels and tones",
+              "url": "https://thaiarc.tu.ac.th/thai/thindex.htm"
+            },
+            {
+              "title": "Library of Congress · ALA-LC Thai Romanization Table (2011)",
+              "url": "https://www.loc.gov/catdir/cpso/romanization/thai.pdf"
+            },
+            {
+              "title": "Unicode 17.0 · Chapter 16, §16.1.1 Thai",
+              "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/"
+            },
+            {
+              "title": "DLTV · สระอำ, including long-vowel น้ำ",
+              "url": "https://dltv.ac.th/teachplan/episode/65335"
+            }
+          ],
+          "examples": [
+            {
+              "text": "น้ำ",
+              "gloss": "물",
+              "meaning": "물",
+              "ipa": "/náːm/",
+              "parts": [
+                {
+                  "id": "base",
+                  "text": "น",
+                  "role": "onset",
+                  "position": "base",
+                  "codepointIndices": [
+                    0
+                  ],
+                  "displayText": "น"
+                },
+                {
+                  "id": "v-above",
+                  "text": "ํ",
+                  "role": "vowel",
+                  "position": "above",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "anchorId": "base",
+                  "tier": 1,
+                  "virtual": true,
+                  "displayText": "◌ํ"
+                },
+                {
+                  "id": "v-after",
+                  "text": "า",
+                  "role": "vowel",
+                  "position": "after",
+                  "codepointIndices": [
+                    2
+                  ],
+                  "virtual": true,
+                  "displayText": "า"
+                },
+                {
+                  "id": "tone-mark",
+                  "text": "้",
+                  "role": "tone-mark",
+                  "position": "stacked-mark",
+                  "codepointIndices": [
+                    1
+                  ],
+                  "anchorId": "base",
+                  "tier": 2,
+                  "displayText": "◌้"
+                }
+              ],
+              "note": "",
+              "codas": [],
+              "marks": [
+                "้"
+              ],
+              "base": "น",
+              "codaWritten": false,
+              "codepoints": [
+                "U+0E19",
+                "U+0E49",
+                "U+0E33"
+              ],
+              "teachingRevealOrder": [
+                "base",
+                "v-above",
+                "v-after",
+                "tone-mark"
+              ],
+              "sequenceStatus": "pedagogical-scaffold",
+              "strokeGeometryStatus": "not-provided"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
