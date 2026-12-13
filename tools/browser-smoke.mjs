@@ -388,7 +388,7 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/thai-script-lab.html'});
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#combo-consonant option').length===42 && document.querySelectorAll('[data-tw=pattern] option').length===31 && !document.querySelector('#stroke-play').disabled",'Experimental school ready');
-  assert.ok(await evaluate("document.querySelector('#overview').nextElementSibling.id==='letters' && document.querySelectorAll('#overview .overview-tones>div').length===5 && document.querySelectorAll('#overview [data-overview-ipa] .travel-glyph').length===7 && !document.querySelector('#overview-tone-rules').open && document.querySelectorAll('#overview-tone-rules table').length===2 && document.querySelector('#thai-lab-overview-css') && document.querySelector('#thai-lab-module')"));
+  assert.ok(await evaluate("document.querySelector('#overview').nextElementSibling.id==='letters' && document.querySelectorAll('#overview .overview-tones>div').length===5 && document.querySelectorAll('#overview [data-overview-ipa] .travel-glyph').length===12 && !document.querySelector('#overview-tone-rules').open && document.querySelectorAll('#overview-tone-rules table').length===2 && document.querySelector('#thai-lab-overview-css') && document.querySelector('#thai-lab-module')"));
   await evaluate("document.querySelector('#overview-tone-rules summary').click()");
   assert.ok(await evaluate("document.querySelector('#overview-tone-rules').open && document.documentElement.scrollWidth<=innerWidth+1"));
   await evaluate("document.querySelector('#overview-tone-rules summary').click()");
@@ -406,6 +406,12 @@ try{
   await evaluate("document.querySelector('[data-tw=hide]').click()");
   assert.ok(await evaluate("document.querySelector('[data-tw=guide]').hidden && !document.querySelector('#combo-guide').hidden"));
   await evaluate("document.querySelector('[data-tw=hide]').click()");
+  assert.ok(await evaluate("document.querySelectorAll('#reading-cards .reading-card').length===10 && [...document.querySelectorAll('#reading-cards .reading-card')].every(d=>!d.open && d.querySelector('.reading-word') && d.querySelector('.reading-meaning') && d.querySelector('.reading-body .ipa') && d.querySelector('.reading-action .travel-glyph'))"));
+  await evaluate("document.querySelector('#reading-cards summary').click()");
+  assert.ok(await evaluate("document.querySelector('#reading-cards details').open && document.querySelector('#reading-cards .reading-action button').getBoundingClientRect().height>=44"));
+  await cmd('Emulation.setDeviceMetricsOverride',{width:950,height:500,deviceScaleFactor:2,mobile:true});
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=\\\"100\\\"]').click()");
+  assert.ok(await evaluate("document.querySelector('#reading-cards .reading-action').getBoundingClientRect().left>document.querySelector('#reading-cards .reading-ipa').getBoundingClientRect().left"));
   for(const width of [320,390,650,1000]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
     for(const size of ['100','150']){
