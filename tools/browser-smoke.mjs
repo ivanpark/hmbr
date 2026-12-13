@@ -292,6 +292,21 @@ try{
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
   await evaluate("document.querySelector('[data-mode=essential]').click();document.querySelector('#cards .travel-accordion-trigger').click();document.querySelector('#cards details').open=true");
   assert.ok(await evaluate("document.querySelectorAll('#cards article .dialogue-pronunciation .tone-cell .travel-glyph').length>0 && !document.querySelector('#cards .ipa')"));
+  await wait("document.querySelector('.hmbr-reading-size [data-size=\"150\"]')",'Shared reading-size controls');
+  const normalThaiSize=await evaluate("parseFloat(getComputedStyle(document.querySelector('#cards .travel-glyph')).fontSize)");
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"150\"]').click()");
+  assert.ok(await evaluate("document.documentElement.dataset.hmbrText==='150' && getComputedStyle(document.documentElement).fontSize==='24px' && document.querySelector('.hmbr-reading-size [data-size=\"150\"]').getAttribute('aria-pressed')==='true'"));
+  assert.ok(await evaluate("parseFloat(getComputedStyle(document.querySelector('#cards .travel-glyph')).fontSize)")>=normalThaiSize*1.49);
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+  for(const page of ['index.html','more.html','guide.html','pilot.html','app.html','review-brief-260916.html','chiangmai.html','chiangmai-travel.html']){
+    await cmd('Page.navigate',{url:origin+'/'+page});
+    await wait("document.querySelector('.hmbr-reading-size [data-size=\"150\"][aria-pressed=true]') && getComputedStyle(document.documentElement).fontSize==='24px'",'Reading-size preference on '+page);
+  }
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"125\"]').click()");
+  assert.ok(await evaluate("getComputedStyle(document.documentElement).fontSize==='20px'"));
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"100\"]').click()");
+  assert.ok(await evaluate("getComputedStyle(document.documentElement).fontSize==='16px'"));
+  await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
