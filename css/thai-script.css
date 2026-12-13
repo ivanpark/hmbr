@@ -11,3 +11,22 @@
 #vowel-grid .vowel-original{font-size:1.55rem;line-height:1.45}
 #vowel-grid .vowel-hmbr{font-size:1.35rem;line-height:1.4}
 #vowel-grid button[aria-pressed=true] .vowel-hmbr{color:#fff}
+
+/* One writing pad follows the active consonant, at either screen size. */
+.letter-study{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;align-items:start}
+.letter-info,.writing-panel{min-width:0}
+.letter-info .script-detail{margin:0 0 .6rem}
+.letter-info .script-fields button{flex:1 1 auto}
+.letter-info #progress{margin:.6rem 0 0}
+.writing-panel{border:1px solid var(--line);border-radius:10px;padding:.65rem;background:#fffefa;scroll-margin-top:1rem}
+.writing-panel>summary{font-weight:700;cursor:pointer;min-height:44px;line-height:1.5;padding:.35rem .15rem}
+.writing-panel .writing-heading{display:none;margin:0 0 .4rem;font-size:1.05rem}
+.writing-panel .writing-char{font-size:1.35em;color:var(--forest)}
+.writing-panel .writing-content p{font-size:.86rem;margin:.45rem 0;overflow-wrap:anywhere}
+.writing-panel .trace-box #trace-guide{font-size:clamp(3rem, min(12rem, 45vw), 12rem)}
+.writing-panel .trace-box{container-type:inline-size}
+@supports(font-size:50cqi){.writing-panel .trace-box #trace-guide{font-size:72cqi}}
+.writing-panel .script-fields button{flex:1 1 auto}
+.letter-study.is-wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.letter-study.is-wide .writing-panel>summary{display:none}
+.letter-study.is-wide .writing-heading{display:block}
