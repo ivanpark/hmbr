@@ -1,0 +1,20 @@
+/* Introductory overview, experiment only. */
+#overview h3{font-size:1.05rem;margin:1rem 0 .35rem}
+#overview p{margin:.35rem 0;overflow-wrap:anywhere}
+#overview .overview-formula{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;justify-content:center;padding:.65rem;background:#eaf2e9;border-radius:.6rem;text-align:center;font-weight:700}
+#overview .overview-formula span{border:1px solid var(--line);border-radius:.4rem;padding:.35rem .45rem;background:#fffefa}
+#overview .overview-thai{font-family:BarumiThaiLooped,sans-serif;font-size:1.5rem;line-height:1.5}
+#overview .overview-tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6.2rem,100%),1fr));gap:.4rem}
+#overview .overview-tones>div{min-width:0;border:1px solid var(--line);padding:.35rem;border-radius:.55rem;text-align:center}
+#overview .overview-tones .script-tone{width:100%;max-width:4.5rem;height:2.1rem;margin:auto}
+#overview table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.86rem;text-align:center}
+#overview th,#overview td{padding:.35rem .12rem;border:1px solid var(--line);overflow-wrap:anywhere;vertical-align:middle}
+#overview th{background:#eaf2e9}
+#overview table .overview-thai{font-size:1.2rem}
+#overview .overview-table-note{font-size:.82rem;color:var(--muted)}
+#overview .overview-links{display:flex;flex-wrap:wrap;gap:.55rem;margin:.5rem 0}
+#overview details{margin:.6rem 0}
+#overview summary{cursor:pointer;font-weight:700;padding:.35rem 0}
+#overview .overview-example{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:.4rem;margin:.5rem 0}
+#overview .overview-example>div{border:1px solid var(--line);padding:.4rem;border-radius:.5rem;text-align:center}
+#overview .overview-example small{display:block}
