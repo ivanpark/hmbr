@@ -1,0 +1,25 @@
+/* Shared reading-size preference; keep the ordinary layout unchanged at 100%. */
+html[data-hmbr-text="125"]{font-size:125%;--hmbr-text-factor:1.25}
+html[data-hmbr-text="150"]{font-size:150%;--hmbr-text-factor:1.5}
+.hmbr-reading-size{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem .6rem;padding:.45rem .7rem;background:#f5f3ea;color:#193f33;border-bottom:1px solid #cbd6ce;font:600 1rem/1.4 system-ui,sans-serif}
+.hmbr-reading-size button{font:inherit;min-height:44px;min-width:44px;padding:.3rem .65rem;border:1px solid #789384;border-radius:8px;background:#fffef9;color:#193f33;cursor:pointer;white-space:nowrap}
+.hmbr-reading-size button[aria-pressed=true]{background:#193f33;color:white;border-color:#193f33}
+.hmbr-reading-size button:focus-visible{outline:3px solid #a75d32;outline-offset:2px}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .site-header{height:auto;min-height:68px;position:static;flex-wrap:wrap;gap:.55rem;padding-block:.55rem}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) :is(.site-header nav,.masthead,.masthead nav,.travel-brand,.hero-actions,.output-toolbar){flex-wrap:wrap;min-width:0}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) :is(main,header,footer){overflow-wrap:anywhere}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) :is(.mapping-grid,.mapping-guide[data-mapping-guide="thai"] .mapping-grid){grid-template-columns:minmax(0,1fr)}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .mapping-note summary{flex-wrap:wrap}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .travel-simple .travel-accordion-label{white-space:normal;overflow-wrap:anywhere}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .travel-simple :is(.travel-add textarea,.toolbox input[type=search]){font-size:1rem}
+html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .travel-simple .tone-cell svg{height:1.375rem}
+@media(max-width:700px){
+ html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .travel-simple .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .travel-simple #deck-controls{position:static;gap:.3rem}
+ html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .travel-simple #deck-position{min-width:0}
+ html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .travel-simple #cards.deck-active{scroll-margin-top:.5rem}
+ html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .workspace{grid-template-columns:minmax(0,1fr)}
+ html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .hero-specimen:before{max-width:100%}
+ html:is([data-hmbr-text="125"],[data-hmbr-text="150"]) .mapping-tones{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media print{.hmbr-reading-size{display:none}html[data-hmbr-text]{font-size:100%;--hmbr-text-factor:1}}
