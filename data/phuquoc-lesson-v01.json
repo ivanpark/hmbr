@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.2",
   "profile": "Southern Vietnamese target; Korean approximation, not canonical HMBR; native speaker review pending",
   "sources": [
     "https://vietnam.travel/plan-your-trip/vietnamese-phrases/",
@@ -365,6 +365,526 @@
       "vi": "Một, hai, ba, vô!",
       "hangul": "못 하이 바 요",
       "review": "draft"
+    },
+    {
+      "id": "VB001",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "안녕하세요",
+      "vi": "Xin chào",
+      "hangul": "씬 짜오",
+      "review": "draft",
+      "note": "태국어는 여성 공손체 ค่ะ를 사용했으며 인사와 작별에 모두 쓸 수 있습니다."
+    },
+    {
+      "id": "VB002",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "감사합니다",
+      "vi": "Cảm ơn",
+      "hangul": "깜 언",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB003",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "죄송합니다",
+      "vi": "Xin lỗi",
+      "hangul": "씬 로이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB004",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "안녕히 가세요",
+      "vi": "Tạm biệt",
+      "hangul": "땀 비엣",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB005",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "괜찮아요",
+      "vi": "Không sao",
+      "hangul": "콩 싸오",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB006",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "네",
+      "vi": "Dạ",
+      "hangul": "야",
+      "review": "draft",
+      "note": "태국어 ใช่는 '맞아요'에 해당합니다. 베트남어 Dạ는 공손한 응답입니다."
+    },
+    {
+      "id": "VB007",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "아니요",
+      "vi": "Dạ không",
+      "hangul": "야 콩",
+      "review": "draft",
+      "note": "태국어 ไม่ใช่는 '아니에요/맞지 않아요'의 뜻입니다."
+    },
+    {
+      "id": "VB008",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "얼마예요?",
+      "vi": "Bao nhiêu tiền?",
+      "hangul": "바오 니에우 띠엔",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB009",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "이거 주세요",
+      "vi": "Cho tôi cái này",
+      "hangul": "쪼 또이 까이 나이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB010",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "화장실 어디예요?",
+      "vi": "Nhà vệ sinh ở đâu?",
+      "hangul": "냐 베 씬 어 더우",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB011",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "잘 모르겠어요",
+      "vi": "Tôi không hiểu",
+      "hangul": "또이 콩 히에우",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB012",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "천천히 말해 주세요",
+      "vi": "Nói chậm giùm",
+      "hangul": "노이 쩜 윰",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB013",
+      "mode": "vocab",
+      "topic": "기초회화",
+      "ko": "도와주세요",
+      "vi": "Giúp tôi với",
+      "hangul": "윱 또이 버이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB014",
+      "mode": "vocab",
+      "topic": "날씨·온도",
+      "ko": "덥다 (날씨)",
+      "vi": "Nóng",
+      "hangul": "농",
+      "review": "draft",
+      "note": "태국어와 베트남어에서 음식이 뜨겁다는 말과 같은 낱말을 씁니다."
+    },
+    {
+      "id": "VB015",
+      "mode": "vocab",
+      "topic": "날씨·온도",
+      "ko": "뜨겁다 (음식·물)",
+      "vi": "Nóng",
+      "hangul": "농",
+      "review": "draft",
+      "note": "날씨가 덥다는 말과 같은 낱말입니다."
+    },
+    {
+      "id": "VB016",
+      "mode": "vocab",
+      "topic": "날씨·온도",
+      "ko": "춥다 (날씨)",
+      "vi": "Lạnh",
+      "hangul": "란",
+      "review": "draft",
+      "note": "태국어 หนาว는 날씨나 몸으로 느끼는 추위입니다."
+    },
+    {
+      "id": "VB017",
+      "mode": "vocab",
+      "topic": "날씨·온도",
+      "ko": "차갑다 (음식·물)",
+      "vi": "Lạnh",
+      "hangul": "란",
+      "review": "draft",
+      "note": "태국어 เย็น은 시원하거나 차가울 때, 베트남어 lạnh은 차갑거나 추울 때 사용합니다."
+    },
+    {
+      "id": "VB018",
+      "mode": "vocab",
+      "topic": "날씨·온도",
+      "ko": "시원하다",
+      "vi": "Mát",
+      "hangul": "맛",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB019",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "맵다",
+      "vi": "Cay",
+      "hangul": "까이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB020",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "짜다",
+      "vi": "Mặn",
+      "hangul": "만",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB021",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "달다",
+      "vi": "Ngọt",
+      "hangul": "응옷",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB022",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "시다",
+      "vi": "Chua",
+      "hangul": "쭈어",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB023",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "쓰다 (맛)",
+      "vi": "Đắng",
+      "hangul": "당",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB024",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "싱겁다",
+      "vi": "Lạt",
+      "hangul": "랏",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB025",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "맛있다",
+      "vi": "Ngon",
+      "hangul": "응온",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB026",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "안 맵게",
+      "vi": "Không cay",
+      "hangul": "콩 까이",
+      "review": "draft",
+      "note": "고추를 완전히 빼려면 별도로 요청하세요."
+    },
+    {
+      "id": "VB027",
+      "mode": "vocab",
+      "topic": "맛",
+      "ko": "조금 맵게",
+      "vi": "Cay ít thôi",
+      "hangul": "까이 잇 토이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB028",
+      "mode": "vocab",
+      "topic": "음식·음료",
+      "ko": "얼음",
+      "vi": "Đá",
+      "hangul": "다",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB029",
+      "mode": "vocab",
+      "topic": "음식·음료",
+      "ko": "밥",
+      "vi": "Cơm",
+      "hangul": "껌",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB030",
+      "mode": "vocab",
+      "topic": "음식·음료",
+      "ko": "닭고기",
+      "vi": "Thịt gà",
+      "hangul": "팃 가",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB031",
+      "mode": "vocab",
+      "topic": "음식·음료",
+      "ko": "돼지고기",
+      "vi": "Thịt heo",
+      "hangul": "팃 헤오",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB032",
+      "mode": "vocab",
+      "topic": "음식·음료",
+      "ko": "새우",
+      "vi": "Tôm",
+      "hangul": "똠",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB033",
+      "mode": "vocab",
+      "topic": "쇼핑·상태",
+      "ko": "비싸다",
+      "vi": "Mắc",
+      "hangul": "막",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB034",
+      "mode": "vocab",
+      "topic": "쇼핑·상태",
+      "ko": "싸다 (가격)",
+      "vi": "Rẻ",
+      "hangul": "레",
+      "review": "draft",
+      "note": "가격이 저렴하다는 뜻입니다."
+    },
+    {
+      "id": "VB035",
+      "mode": "vocab",
+      "topic": "쇼핑·상태",
+      "ko": "크다",
+      "vi": "Lớn",
+      "hangul": "런",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB036",
+      "mode": "vocab",
+      "topic": "쇼핑·상태",
+      "ko": "작다",
+      "vi": "Nhỏ",
+      "hangul": "뇨",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB037",
+      "mode": "vocab",
+      "topic": "쇼핑·상태",
+      "ko": "많다",
+      "vi": "Nhiều",
+      "hangul": "니에우",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB038",
+      "mode": "vocab",
+      "topic": "쇼핑·상태",
+      "ko": "조금",
+      "vi": "Một chút",
+      "hangul": "못 쭛",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB039",
+      "mode": "vocab",
+      "topic": "쇼핑·상태",
+      "ko": "좋다",
+      "vi": "Tốt",
+      "hangul": "똣",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB040",
+      "mode": "vocab",
+      "topic": "몸·기분",
+      "ko": "배고프다",
+      "vi": "Đói",
+      "hangul": "도이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB041",
+      "mode": "vocab",
+      "topic": "몸·기분",
+      "ko": "목마르다",
+      "vi": "Khát nước",
+      "hangul": "캇 느억",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB042",
+      "mode": "vocab",
+      "topic": "몸·기분",
+      "ko": "피곤하다",
+      "vi": "Mệt",
+      "hangul": "멧",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB043",
+      "mode": "vocab",
+      "topic": "몸·기분",
+      "ko": "아프다 (몸이)",
+      "vi": "Bị bệnh",
+      "hangul": "비 벤",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB044",
+      "mode": "vocab",
+      "topic": "몸·기분",
+      "ko": "예쁘다",
+      "vi": "Đẹp",
+      "hangul": "뎁",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB045",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "어디",
+      "vi": "Ở đâu",
+      "hangul": "어 더우",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB046",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "여기",
+      "vi": "Ở đây",
+      "hangul": "어 더이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB047",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "저기",
+      "vi": "Ở đó",
+      "hangul": "어 도",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB048",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "가깝다",
+      "vi": "Gần",
+      "hangul": "건",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB049",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "멀다",
+      "vi": "Xa",
+      "hangul": "싸",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB050",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "왼쪽",
+      "vi": "Trái",
+      "hangul": "짜이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB051",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "오른쪽",
+      "vi": "Phải",
+      "hangul": "파이",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
+    },
+    {
+      "id": "VB052",
+      "mode": "vocab",
+      "topic": "길·위치",
+      "ko": "직진",
+      "vi": "Đi thẳng",
+      "hangul": "디 탕",
+      "review": "draft",
+      "note": "남부 발음 지향 · 한글 근사 표기 · 원어민 검수 전"
     },
     {
       "id": "V041",
