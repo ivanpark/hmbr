@@ -327,6 +327,7 @@ try{
     assert.ok(await evaluate("!document.querySelector('.hmbr-reading-size') && !document.documentElement.hasAttribute('data-hmbr-text')"));
   }
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/thai-script.html'});
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#vowel-grid button').length===18",'Thai script alphabet and vowels');
   assert.ok(await evaluate("document.querySelectorAll('#letter-grid .letter-hmbr').length===44 && [...document.querySelectorAll('#letter-grid button')].every(b=>b.querySelector('.letter-original').textContent.length===1 && b.querySelector('.letter-hmbr').textContent.length===1 && getComputedStyle(b.querySelector('.letter-hmbr')).fontFamily.includes('HMBR'))"));
@@ -344,6 +345,22 @@ try{
   assert.ok(await evaluate("document.querySelector('#tone-detail').textContent.includes('มาก') && document.querySelector('#tone-detail').textContent.includes('하강 성조')"));
   await evaluate("document.querySelector('#tone-mark').value='4';document.querySelector('#tone-mark').dispatchEvent(new Event('change'))");
   assert.ok(await evaluate("document.querySelector('#tone-audio').disabled"));
+  await wait("!document.querySelector('#letter-study').classList.contains('is-wide') && !document.querySelector('#writing').open",'Mobile writing accordion starts closed');
+  assert.ok(await evaluate("document.querySelector('#letters').contains(document.querySelector('#writing')) && document.querySelectorAll('#trace-pad').length===1 && document.querySelector('#writing summary .writing-char').textContent==='ข'"));
+  await evaluate("document.querySelector('#writing summary').click()");
+  assert.ok(await evaluate("document.querySelector('#writing').open && document.querySelector('#trace-pad').getBoundingClientRect().width>0"));
+  await evaluate("window.savedCanvas=document.querySelector('#trace-pad'); savedCanvas.getContext('2d').fillRect(10,10,4,4);");
+  await cmd('Emulation.setDeviceMetricsOverride',{width:1000,height:844,deviceScaleFactor:2,mobile:false});
+  await wait("document.querySelector('#letter-study').classList.contains('is-wide') && document.querySelector('#writing').open",'Wide inline handwriting panel');
+  assert.ok(await evaluate("document.querySelector('#writing').getBoundingClientRect().left>=document.querySelector('.letter-info').getBoundingClientRect().right && window.savedCanvas===document.querySelector('#trace-pad') && savedCanvas.getContext('2d').getImageData(10,10,1,1).data[3]>0"));
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await wait("!document.querySelector('#letter-study').classList.contains('is-wide') && document.querySelector('#writing').open",'Accordion remembers open state after resize');
+  await evaluate("document.querySelector('#writing summary').click()");
+  assert.ok(await evaluate("!document.querySelector('#writing').open"));
+  await evaluate("document.querySelector('.script-nav a[href=\\\"#writing\\\"]').click()");
+  assert.ok(await evaluate("document.querySelector('#writing').open"));
+  await evaluate("document.querySelector('#letter-grid button:nth-child(2)').click()");
+  assert.ok(await evaluate("document.querySelector('#trace-guide').textContent==='ฃ' && document.querySelector('#writing summary .writing-char').textContent==='ฃ' && savedCanvas.getContext('2d').getImageData(10,10,1,1).data[3]===0"));
   await evaluate("document.querySelector('#trace-toggle').click()");
   assert.ok(await evaluate("document.querySelector('#trace-guide').hidden && document.querySelectorAll('#reading-cards details').length===10"));
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"150\"]').click()");
