@@ -1,0 +1,41 @@
+.script-school main{max-width:880px}.script-school header{padding:1rem max(1rem,calc((100% - 850px)/2))}.script-school h1{font-size:2rem}.script-school h2{font-size:1.3rem;margin:.1rem 0 .5rem}.script-school .plan{scroll-margin-top:1rem}.script-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}.script-nav a{border:1px solid #82988a;border-radius:8px;padding:.45rem .7rem;background:#fffefa;text-decoration:none}.letter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(3.2rem,1fr));gap:.35rem;margin:.7rem 0}.letter-grid button{min-width:0;min-height:48px;font-size:1.55rem;line-height:1.35;padding:.4rem .15rem}.letter-grid button[data-class=mid]{border-bottom:4px solid #54836c}.letter-grid button[data-class=high]{border-bottom:4px solid #357da0}.letter-grid button[data-class=low]{border-bottom:4px solid #b27345}.letter-grid button[aria-pressed=true],#letter-known[aria-pressed=true]{background:#193f33;color:#fff}.letter-grid button small{display:block;font:normal .68rem system-ui}.script-detail{background:#f0f3e9;border-radius:10px;padding:.7rem;margin:.6rem 0;overflow-wrap:anywhere}.script-big{font-size:3rem;line-height:1.5;color:#193f33;margin:.1rem 0}.script-fields{display:flex;flex-wrap:wrap;gap:.5rem}.script-fields label{flex:1 1 10rem;min-width:0;display:grid;gap:.2rem}.script-fields select{width:100%;min-width:0}.script-school button{min-height:44px}.script-school .travel-glyph{font-size:2.3rem}.script-tone{display:block;width:90px;height:48px}.script-tone path{fill:none;stroke:#277d9d;stroke-width:2.5;stroke-linecap:round}.trace-box{position:relative;max-width:320px;width:100%;aspect-ratio:1;margin:.7rem auto;background:linear-gradient(90deg,transparent 49.8%,#c8d3c9 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,#c8d3c9 50%,transparent 50.2%),#fff;border:1px solid #879e90;border-radius:8px;overflow:hidden}.trace-box canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.trace-box #trace-guide{position:absolute;inset:0;display:grid;place-items:center;font-size:min(12rem,48vw);line-height:1;color:#193f33;opacity:.17;pointer-events:none}.trace-box #trace-guide[hidden]{display:none}.script-school #reading-cards details{border-bottom:1px solid var(--line);padding:.6rem 0}.script-school #reading-cards summary{font-size:1.5rem}.script-school .vowels-grid{grid-template-columns:repeat(auto-fit,minmax(4rem,1fr))}.script-school #script-audio-status{min-height:1.5em}.script-school .script-detail p{margin:.25rem 0}.script-school .script-detail .script-big{margin:.15rem 0}
+/* Thai consonant and its HMBR onset: preserve the class label even after learning. */
+#letter-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;min-height:5.15rem}
+#letter-grid .letter-original{font-size:1.65rem;line-height:1.3}
+#letter-grid .letter-hmbr{font:400 1.35rem/1.4 HMBR,serif;color:var(--forest);white-space:nowrap}
+#letter-grid button[aria-pressed=true] .letter-hmbr{color:#fff}
+#letter-grid button small{overflow-wrap:anywhere}
+
+/* Show vowel quality and length with the same optical runs as the phrase cards. */
+#vowel-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;min-height:5.15rem}
+#vowel-grid .vowel-original{font-size:1.55rem;line-height:1.45}
+#vowel-grid .vowel-hmbr{font-size:1.35rem;line-height:1.4}
+#vowel-grid button[aria-pressed=true] .vowel-hmbr{color:#fff}
+
+/* One writing pad follows the active consonant, at either screen size. */
+.letter-study{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;align-items:start}
+.letter-info,.writing-panel{min-width:0}
+.letter-info .script-detail{margin:0 0 .6rem}
+.letter-info .script-fields button{flex:1 1 auto}
+.letter-info #progress{margin:.6rem 0 0}
+.writing-panel{border:1px solid var(--line);border-radius:10px;padding:.65rem;background:#fffefa;scroll-margin-top:1rem}
+.writing-panel>summary{font-weight:700;cursor:pointer;min-height:44px;line-height:1.5;padding:.35rem .15rem}
+.writing-panel .writing-heading{display:none;margin:0 0 .4rem;font-size:1.05rem}
+.writing-panel .writing-char{font-size:1.35em;color:var(--forest)}
+.writing-panel .writing-content p{font-size:.86rem;margin:.45rem 0;overflow-wrap:anywhere}
+.writing-panel .trace-box #trace-guide{font-size:clamp(3rem, min(12rem, 45vw), 12rem)}
+.writing-panel .trace-box{container-type:inline-size}
+@supports(font-size:50cqi){.writing-panel .trace-box #trace-guide{font-size:72cqi}}
+.writing-panel .script-fields button{flex:1 1 auto}
+.letter-study.is-wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.letter-study.is-wide .writing-panel>summary{display:none}
+.letter-study.is-wide .writing-heading{display:block}
+
+/* Keep the sound reference outside the Thai handwriting surface. */
+.writing-example{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;margin:.65rem 0}
+.writing-example .trace-box{flex:1 1 10rem;min-width:0;width:auto;max-width:320px;margin:0;align-self:center}
+.writing-reference{flex:0 0 auto;min-width:3.3rem;max-width:100%;text-align:center;color:var(--forest)}
+.writing-reference small{display:block;font-size:.72rem;line-height:1.35}
+#writing-hmbr{display:block;font:400 2.4rem/1.4 HMBR,serif}
+.writing-panel .trace-box #trace-guide{font-size:clamp(6rem,min(19rem,75vw),19rem)}
+@supports(font-size:50cqi){.writing-panel .trace-box #trace-guide{font-size:105cqi}}
