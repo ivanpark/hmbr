@@ -346,6 +346,15 @@ try{
   await evaluate("document.querySelector('#tone-mark').value='4';document.querySelector('#tone-mark').dispatchEvent(new Event('change'))");
   assert.ok(await evaluate("document.querySelector('#tone-audio').disabled"));
   await wait("!document.querySelector('#letter-study').classList.contains('is-wide') && !document.querySelector('#writing').open",'Mobile writing accordion starts closed');
+  assert.ok(await evaluate("document.querySelector('link[href=\\\"css/thai-script-r5.css\\\"]') && document.querySelector('script[src=\\\"js/thai-script-r5.js\\\"]') && getComputedStyle(document.querySelector('#letter-study')).display==='grid'"));
+  await cmd('Emulation.setDeviceMetricsOverride',{width:650,height:844,deviceScaleFactor:2,mobile:true});
+  await wait("document.querySelector('#letter-study').classList.contains('is-wide') && document.querySelector('#writing').open",'Intermediate-width unfolded mobile layout');
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=\\\"150\\\"]').click()");
+  await wait("!document.querySelector('#letter-study').classList.contains('is-wide') && !document.querySelector('#writing').open",'Intermediate width accommodates larger text');
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=\\\"100\\\"]').click()");
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await wait("!document.querySelector('#letter-study').classList.contains('is-wide') && !document.querySelector('#writing').open",'Return to narrow mobile layout');
+
   assert.ok(await evaluate("document.querySelector('#letters').contains(document.querySelector('#writing')) && document.querySelectorAll('#trace-pad').length===1 && document.querySelector('#writing summary .writing-char').textContent==='ข'"));
   await evaluate("document.querySelector('#writing summary').click()");
   assert.ok(await evaluate("document.querySelector('#writing').open && document.querySelector('#trace-pad').getBoundingClientRect().width>0"));
