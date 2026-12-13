@@ -328,7 +328,7 @@ try{
   }
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
-  await cmd('Page.navigate',{url:origin+'/thai-script.html'});
+  await cmd('Page.navigate',{url:origin+'/thai-script-legacy.html'});
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#vowel-grid button').length===18",'Thai script alphabet and vowels');
   assert.ok(await evaluate("document.querySelectorAll('#letter-grid .letter-hmbr').length===44 && [...document.querySelectorAll('#letter-grid button')].every(b=>b.querySelector('.letter-original').textContent.length===1 && b.querySelector('.letter-hmbr').textContent.length===1 && getComputedStyle(b.querySelector('.letter-hmbr')).fontFamily.includes('HMBR'))"));
   assert.ok(await evaluate("document.querySelector('#letter-grid button:first-child .letter-hmbr').textContent==='ᄁ' && document.querySelector('#letter-grid button:nth-child(2) .letter-hmbr').textContent==='ᄏ'"));
@@ -384,10 +384,19 @@ try{
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"150\"]').click()");
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
   await evaluate("localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.reading-size.v1')");
-  // Isolated experimental school: no modification of the stable page or progress key.
-  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  // Promotion: preserve the old URL snapshot and merge existing progress only once.
+  await evaluate("localStorage.setItem('hmbr.thai-script.known.v1',JSON.stringify(['ก']));localStorage.setItem('hmbr.thai-script.lab.known.v1',JSON.stringify(['ข','ก']));localStorage.removeItem('hmbr.thai-script.promoted.v012')");
   await cmd('Page.navigate',{url:origin+'/thai-script-lab.html'});
+  await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelector('.lab-banner a').getAttribute('href')==='thai-script.html'",'Preserved experiment snapshot');
+  assert.ok(await evaluate("document.querySelector('#progress').textContent.includes('2 / 44')"));
+  // The complete previously validated experiment is now the canonical school.
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await cmd('Page.navigate',{url:origin+'/thai-script.html'});
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#combo-consonant option').length===42 && document.querySelectorAll('[data-tw=pattern] option').length===31 && !document.querySelector('#stroke-play').disabled",'Experimental school ready');
+  assert.ok(await evaluate("document.querySelector('.lab-banner a').getAttribute('href')==='thai-script-legacy.html' && document.querySelector('#progress').textContent.includes('2 / 44') && JSON.parse(localStorage.getItem('hmbr.thai-script.known.v1')).sort().join('')==='กข' && localStorage.getItem('hmbr.thai-script.promoted.v012')==='1'"));
+  await evaluate("document.querySelector('#letter-known').click()");
+  assert.ok(await evaluate("JSON.parse(localStorage.getItem('hmbr.thai-script.known.v1')).join('')==='ข' && JSON.parse(localStorage.getItem('hmbr.thai-script.lab.known.v1')).length===2"));
+
   assert.ok(await evaluate("document.querySelector('#overview').nextElementSibling.id==='letters' && document.querySelectorAll('#overview .overview-tones>div').length===5 && document.querySelectorAll('#overview [data-overview-ipa] .travel-glyph').length===12 && !document.querySelector('#overview-tone-rules').open && document.querySelectorAll('#overview-tone-rules table').length===2 && document.querySelector('#thai-lab-overview-css') && document.querySelector('#thai-lab-module')"));
   await evaluate("document.querySelector('#overview-tone-rules summary').click()");
   assert.ok(await evaluate("document.querySelector('#overview-tone-rules').open && document.documentElement.scrollWidth<=innerWidth+1"));
@@ -419,7 +428,9 @@ try{
       assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Experimental school overflow '+width+' '+size);
     }
   }
-  await evaluate("localStorage.removeItem('hmbr.reading-size.v1');localStorage.removeItem('hmbr.thai-script.lab.known.v1')");
+  await cmd('Page.reload',{ignoreCache:true});
+  await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelector('#progress').textContent.includes('1 / 44')",'Progress migration is not repeated');
+  await evaluate("localStorage.removeItem('hmbr.reading-size.v1');localStorage.removeItem('hmbr.thai-script.lab.known.v1');localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.thai-script.promoted.v012')");
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
