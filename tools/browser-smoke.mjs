@@ -388,6 +388,11 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/thai-script-lab.html'});
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#combo-consonant option').length===42 && document.querySelectorAll('[data-tw=pattern] option').length===31 && !document.querySelector('#stroke-play').disabled",'Experimental school ready');
+  assert.ok(await evaluate("document.querySelector('#overview').nextElementSibling.id==='letters' && document.querySelectorAll('#overview .overview-tones>div').length===5 && document.querySelectorAll('#overview [data-overview-ipa] .travel-glyph').length===7 && !document.querySelector('#overview-tone-rules').open && document.querySelectorAll('#overview-tone-rules table').length===2 && document.querySelector('#thai-lab-overview-css') && document.querySelector('#thai-lab-module')"));
+  await evaluate("document.querySelector('#overview-tone-rules summary').click()");
+  assert.ok(await evaluate("document.querySelector('#overview-tone-rules').open && document.documentElement.scrollWidth<=innerWidth+1"));
+  await evaluate("document.querySelector('#overview-tone-rules summary').click()");
+
   assert.ok(await evaluate("document.querySelector('#combo-guide').textContent==='กา' && document.querySelector('#vowel-detail .lab-tone').textContent.includes('중평') && document.querySelectorAll('#vowel-detail .lab-term .travel-glyph').length===3"));
   await evaluate("document.querySelector('#combo-pad').getContext('2d').fillRect(2,2,4,4);document.querySelector('#combo-consonant').value='ข';document.querySelector('#combo-consonant').dispatchEvent(new Event('change'))");
   assert.ok(await evaluate("document.querySelector('#combo-guide').textContent==='ขา' && document.querySelector('#vowel-detail .lab-tone').textContent.includes('상승') && document.querySelector('#combo-pad').getContext('2d').getImageData(2,2,1,1).data[3]===0"));
