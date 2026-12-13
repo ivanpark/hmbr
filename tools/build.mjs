@@ -5,12 +5,12 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const name of ['index.html','more.html','app.html','pilot.html','chiangmai.html','chiangmai-travel.html','thai-script.html','thai-script-lab.html','guide.html','review-brief-260916.html','css','js','fonts','data','assets','docs','SHA256SUMS.txt']) await cp(root+name,dist+name,{recursive:true});
+for (const name of ['index.html','more.html','app.html','pilot.html','chiangmai.html','chiangmai-travel.html','thai-script.html','thai-script-legacy.html','thai-script-lab.html','guide.html','review-brief-260916.html','css','js','fonts','data','assets','docs','SHA256SUMS.txt']) await cp(root+name,dist+name,{recursive:true});
 await mkdir(dist+'legacy',{recursive:true});
 for(const name of ['index.html','css','js'])await cp(root+'legacy/'+name,dist+'legacy/'+name,{recursive:true});
 // Publish the Thai school page-specific CSS and module as one HTML revision.
 // Hash exact inline text for CSP; shared assets and fonts remain external.
-const schoolPath=dist+'thai-script.html';
+const schoolPath=dist+'thai-script-legacy.html';
 let school=await readFile(schoolPath,'utf8');
 const schoolCSS=await readFile(root+'css/thai-script-r7.css','utf8');
 const schoolJS=(await readFile(root+'js/thai-script-r7.js','utf8')).replace("from './thai-display.js'","from './js/thai-display.js'");
@@ -20,15 +20,17 @@ const jsTag='<script type="module" src="js/thai-script-r7.js"></script>';
 if(!school.includes(cssTag)||!school.includes(jsTag)||/<\/style/i.test(schoolCSS)||/<\/script/i.test(schoolJS))throw new Error('Thai school bundle mismatch');
 school=school.replace(cssTag,()=>'<style id="thai-school-css">'+schoolCSS+'</style>').replace(jsTag,()=>'<script type="module" id="thai-school-module">'+schoolJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(schoolJS)+";").replace("style-src 'self';","style-src 'self' "+hash(schoolCSS)+";");
 await writeFile(schoolPath,school);
-// Publish the experimental overview and its matching module together.
-const labPath=dist+'thai-script-lab.html';
-let lab=await readFile(labPath,'utf8');
+// Bundle the promoted school and preserved experiment with their matching modules.
 const labOverview=await readFile(root+'css/thai-script-overview-v011.css','utf8');
-const labJS=(await readFile(root+'js/thai-script-lab-v010.js','utf8')).replace("from './thai-display.js'","from './js/thai-display.js'");
 const overviewTag='<link rel="stylesheet" href="css/thai-script-overview-v011.css">';
-const labModuleTag='<script type="module" src="js/thai-script-lab-v010.js"></script>';
-if(!lab.includes(overviewTag)||!lab.includes(labModuleTag)||/<\/style/i.test(labOverview)||/<\/script/i.test(labJS))throw new Error('Thai lab bundle mismatch');
-lab=lab.replace(overviewTag,()=>'<style id="thai-lab-overview-css">'+labOverview+'</style>').replace(labModuleTag,()=>'<script type="module" id="thai-lab-module">'+labJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(labJS)+";").replace("style-src 'self';","style-src 'self' "+hash(labOverview)+";");
-await writeFile(labPath,lab);
+for(const [page,module] of [['thai-script.html','thai-script-v012.js'],['thai-script-lab.html','thai-script-lab-v010.js']]){
+ const labPath=dist+page;
+ let lab=await readFile(labPath,'utf8');
+ const labJS=(await readFile(root+'js/'+module,'utf8')).replace("from './thai-display.js'","from './js/thai-display.js'");
+ const labModuleTag='<script type="module" src="js/'+module+'"></script>';
+ if(!lab.includes(overviewTag)||!lab.includes(labModuleTag)||/<\/style/i.test(labOverview)||/<\/script/i.test(labJS))throw new Error('Thai school bundle mismatch: '+page);
+ lab=lab.replace(overviewTag,()=>'<style id="thai-lab-overview-css">'+labOverview+'</style>').replace(labModuleTag,()=>'<script type="module" id="thai-lab-module">'+labJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(labJS)+";").replace("style-src 'self';","style-src 'self' "+hash(labOverview)+";");
+ await writeFile(labPath,lab);
+}
 await writeFile(dist+'.nojekyll','');
 console.log('Static site ready: dist/');
