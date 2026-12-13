@@ -447,6 +447,13 @@ try{
   assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 25'"));
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=150]').click()".replace('[data-size=150]','[data-size="150"]'));
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+  assert.ok(await evaluate("document.querySelector('.tone-cell .lexical-curve') && document.querySelector('.tone-cell .vn-sound')"));
+  await evaluate("document.querySelector('#view').click()");
+  assert.ok(await evaluate("document.querySelectorAll('.travel-accordion-trigger').length===25 && !document.querySelector('#cards .vn-sound') && document.querySelector('#deck-controls').hidden"));
+  await evaluate("document.querySelector('.travel-accordion-trigger').click()");
+  assert.ok(await evaluate("document.querySelector('.travel-accordion-trigger').getAttribute('aria-expanded')==='true' && document.querySelector('#cards .vn-sound')"));
+  await cmd('Page.navigate',{url:origin+'/vietnamese-mapping-lab.html'});
+  await wait("document.querySelectorAll('.mapping-table').length===4 && document.body.textContent.includes('저자 판정 전')",'Vietnamese experimental mapping review');
   await cmd('Page.navigate',{url:origin+'/phuquoc.html'});
   await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));
