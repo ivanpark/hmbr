@@ -23,10 +23,10 @@ await writeFile(schoolPath,school);
 // Bundle the promoted school and preserved experiment with their matching modules.
 const labOverview=await readFile(root+'css/thai-script-overview-v011.css','utf8');
 const overviewTag='<link rel="stylesheet" href="css/thai-script-overview-v011.css">';
-for(const [page,module] of [['thai-script.html','thai-script-v012.js'],['thai-script-lab.html','thai-script-lab-v010.js']]){
+for(const [page,module] of [['thai-script.html','thai-script-v013.js'],['thai-script-lab.html','thai-script-lab-v010.js']]){
  const labPath=dist+page;
  let lab=await readFile(labPath,'utf8');
- const labJS=(await readFile(root+'js/'+module,'utf8')).replace("from './thai-display.js'","from './js/thai-display.js'");
+ const labJS=(await readFile(root+'js/'+module,'utf8')).replace("from './thai-display.js'","from './js/thai-display.js'").replace("from './thai-sound-help.js'","from './js/thai-sound-help.js'");
  const labModuleTag='<script type="module" src="js/'+module+'"></script>';
  if(!lab.includes(overviewTag)||!lab.includes(labModuleTag)||/<\/style/i.test(labOverview)||/<\/script/i.test(labJS))throw new Error('Thai school bundle mismatch: '+page);
  lab=lab.replace(overviewTag,()=>'<style id="thai-lab-overview-css">'+labOverview+'</style>').replace(labModuleTag,()=>'<script type="module" id="thai-lab-module">'+labJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(labJS)+";").replace("style-src 'self';","style-src 'self' "+hash(labOverview)+";");
