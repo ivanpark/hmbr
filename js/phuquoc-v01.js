@@ -33,7 +33,7 @@ function learnerCard(c,inAccordion=false){
   body.append(make('p',c.hangul?'음절별 높낮이 연결 확인 중':'한글 소리표기 미등록','vn-sound-label'));
  }
  body.append(listen(c,'vi-VN','phrase',c.vi));
- if(c.id?.startsWith('V-'))body.append(sharedExtras(c));try{localStorage.setItem(key,JSON.stringify(personal));}catch{}render();}));
+ if(c.id?.startsWith('V-'))body.append(sharedExtras(c));
  a.append(body);return a;
 }
 function accordion(c,i){
