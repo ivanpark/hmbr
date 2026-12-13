@@ -439,6 +439,7 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/phuquoc-travel.html'});
   await wait("document.querySelector('#cards .hangul') && document.querySelector('#pos').textContent==='1 / 30'",'Vietnamese learner card');
+  assert.ok(await evaluate("document.querySelector('#vietnamese-mapping') && document.querySelector('[data-mode=shared]') && document.querySelector('#shared-ko') && !document.querySelector('#personal-form')"));
   await evaluate("document.querySelector('#next').click()");
   assert.ok(await evaluate("document.querySelector('#pos').textContent==='2 / 30' && document.querySelector('#cards h2').textContent==='감사합니다'"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
