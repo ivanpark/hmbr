@@ -198,7 +198,7 @@ try{
   assert.equal(await evaluate("document.querySelectorAll('#cards .solution > .thai-hmbr').length"),15);
   assert.equal(await evaluate("document.querySelectorAll('#cards .english-hmbr').length"),15);
   await evaluate("document.querySelector('[data-mode=vocab]').click()");
-  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),59);
+  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),113);
   await evaluate("document.querySelector('[data-mode=essential]').click()");
   assert.ok(await evaluate("document.querySelector('#showTones').checked && document.querySelectorAll('#cards .solution > .thai-hmbr').length===30 && document.querySelectorAll('#cards .english-hmbr').length===30 && document.querySelector('.tone-cell .travel-glyph') && document.querySelector('.tone-cell svg path')"));
   await evaluate("document.querySelector('#showTones').click()");
@@ -302,7 +302,7 @@ try{
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger').length"),15);
   await evaluate("document.querySelector('[data-mode=vocab]').click()");
-  assert.equal(await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger').length"),59);
+  assert.equal(await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger').length"),113);
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
   await evaluate("document.querySelector('[data-mode=essential]').click();document.querySelector('#cards .travel-accordion-trigger').click();document.querySelector('#cards details').open=true");
   assert.ok(await evaluate("document.querySelectorAll('#cards article .dialogue-pronunciation .tone-cell .travel-glyph').length>0 && !document.querySelector('#cards .ipa')"));
@@ -444,12 +444,12 @@ try{
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 10' && document.querySelector('#cards .hangul') && document.querySelector('#tones').children.length===8"));
   await evaluate("document.querySelector('[data-mode=vocab]').click()");
-  assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 25'"));
+  assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 77'"));
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=150]').click()".replace('[data-size=150]','[data-size="150"]'));
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
   assert.ok(await evaluate("document.querySelector('.tone-cell .lexical-curve') && document.querySelector('.tone-cell .vn-sound')"));
   await evaluate("document.querySelector('#view').click()");
-  assert.ok(await evaluate("document.querySelectorAll('.travel-accordion-trigger').length===25 && !document.querySelector('#cards .vn-sound') && document.querySelector('#deck-controls').hidden"));
+  assert.ok(await evaluate("document.querySelectorAll('.travel-accordion-trigger').length===77 && !document.querySelector('#cards .vn-sound') && document.querySelector('#deck-controls').hidden"));
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('.travel-accordion-trigger').getAttribute('aria-expanded')==='true' && document.querySelector('#cards .vn-sound')"));
   await cmd('Page.navigate',{url:origin+'/vietnamese-mapping-lab.html'});
