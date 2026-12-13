@@ -1,0 +1,595 @@
+{
+  "version": "0.1.0",
+  "profile": "Southern Vietnamese target; Korean approximation, not canonical HMBR; native speaker review pending",
+  "sources": [
+    "https://vietnam.travel/plan-your-trip/vietnamese-phrases/",
+    "https://doi.org/10.1017/S0025100316000402"
+  ],
+  "cards": [
+    {
+      "id": "V001",
+      "mode": "essential",
+      "topic": "인사",
+      "ko": "안녕하세요",
+      "vi": "Xin chào",
+      "hangul": "씬 짜오",
+      "review": "draft"
+    },
+    {
+      "id": "V002",
+      "mode": "essential",
+      "topic": "인사",
+      "ko": "감사합니다",
+      "vi": "Cảm ơn",
+      "hangul": "깜 언",
+      "review": "draft"
+    },
+    {
+      "id": "V003",
+      "mode": "essential",
+      "topic": "인사",
+      "ko": "실례합니다 / 미안해요",
+      "vi": "Xin lỗi",
+      "hangul": "씬 로이",
+      "review": "draft"
+    },
+    {
+      "id": "V004",
+      "mode": "essential",
+      "topic": "인사",
+      "ko": "안녕히 가세요",
+      "vi": "Tạm biệt",
+      "hangul": "땀 비엣",
+      "review": "draft"
+    },
+    {
+      "id": "V005",
+      "mode": "essential",
+      "topic": "인사",
+      "ko": "네, 알겠어요",
+      "vi": "Dạ, được",
+      "hangul": "야 드억",
+      "review": "draft"
+    },
+    {
+      "id": "V006",
+      "mode": "essential",
+      "topic": "인사",
+      "ko": "괜찮아요",
+      "vi": "Không sao",
+      "hangul": "콤 싸오",
+      "review": "draft"
+    },
+    {
+      "id": "V007",
+      "mode": "essential",
+      "topic": "쇼핑",
+      "ko": "얼마예요?",
+      "vi": "Bao nhiêu tiền?",
+      "hangul": "바오 니에우 띠엔",
+      "review": "draft"
+    },
+    {
+      "id": "V008",
+      "mode": "essential",
+      "topic": "쇼핑",
+      "ko": "너무 비싸요!",
+      "vi": "Đắt quá!",
+      "hangul": "닷 꽈",
+      "review": "draft"
+    },
+    {
+      "id": "V009",
+      "mode": "essential",
+      "topic": "쇼핑",
+      "ko": "조금 깎아 주세요",
+      "vi": "Bớt chút đi",
+      "hangul": "벗 쭛 디",
+      "review": "draft"
+    },
+    {
+      "id": "V010",
+      "mode": "essential",
+      "topic": "쇼핑",
+      "ko": "이걸로 할게요",
+      "vi": "Tôi lấy cái này",
+      "hangul": "또이 러이 까이 나이",
+      "review": "draft"
+    },
+    {
+      "id": "V011",
+      "mode": "essential",
+      "topic": "쇼핑",
+      "ko": "카드 되나요?",
+      "vi": "Trả bằng thẻ được không?",
+      "hangul": "짜 방 테 드억 콤",
+      "review": "draft"
+    },
+    {
+      "id": "V012",
+      "mode": "essential",
+      "topic": "식당",
+      "ko": "메뉴 보여 주세요",
+      "vi": "Cho tôi xem thực đơn",
+      "hangul": "쩌 또이 쌤 특 던",
+      "review": "draft"
+    },
+    {
+      "id": "V013",
+      "mode": "essential",
+      "topic": "식당",
+      "ko": "이거 주세요",
+      "vi": "Cho tôi cái này",
+      "hangul": "쩌 또이 까이 나이",
+      "review": "draft"
+    },
+    {
+      "id": "V014",
+      "mode": "essential",
+      "topic": "식당",
+      "ko": "안 맵게 해 주세요",
+      "vi": "Đừng làm cay",
+      "hangul": "등 람 까이",
+      "review": "draft"
+    },
+    {
+      "id": "V015",
+      "mode": "essential",
+      "topic": "식당",
+      "ko": "물 주세요",
+      "vi": "Cho tôi nước",
+      "hangul": "쩌 또이 느억",
+      "review": "draft"
+    },
+    {
+      "id": "V016",
+      "mode": "essential",
+      "topic": "식당",
+      "ko": "얼음 빼 주세요",
+      "vi": "Không lấy đá",
+      "hangul": "콤 러이 다",
+      "review": "draft"
+    },
+    {
+      "id": "V017",
+      "mode": "essential",
+      "topic": "식당",
+      "ko": "정말 맛있어요!",
+      "vi": "Ngon quá!",
+      "hangul": "응온 꽈",
+      "review": "draft"
+    },
+    {
+      "id": "V018",
+      "mode": "essential",
+      "topic": "식당",
+      "ko": "계산해 주세요",
+      "vi": "Tính tiền giùm",
+      "hangul": "띤 띠엔 윰",
+      "review": "draft"
+    },
+    {
+      "id": "V019",
+      "mode": "essential",
+      "topic": "이동",
+      "ko": "여기로 가 주세요",
+      "vi": "Cho tôi đến đây",
+      "hangul": "쩌 또이 덴 더이",
+      "review": "draft"
+    },
+    {
+      "id": "V020",
+      "mode": "essential",
+      "topic": "이동",
+      "ko": "여기서 세워 주세요",
+      "vi": "Dừng ở đây",
+      "hangul": "융 어 더이",
+      "review": "draft"
+    },
+    {
+      "id": "V021",
+      "mode": "essential",
+      "topic": "이동",
+      "ko": "공항으로 가 주세요",
+      "vi": "Cho tôi đến sân bay",
+      "hangul": "쩌 또이 덴 썬 바이",
+      "review": "draft"
+    },
+    {
+      "id": "V022",
+      "mode": "essential",
+      "topic": "이동",
+      "ko": "얼마나 걸려요?",
+      "vi": "Mất bao lâu?",
+      "hangul": "멋 바오 러우",
+      "review": "draft"
+    },
+    {
+      "id": "V023",
+      "mode": "essential",
+      "topic": "호텔",
+      "ko": "체크인 하고 싶어요",
+      "vi": "Tôi muốn nhận phòng",
+      "hangul": "또이 무온 년 퐁",
+      "review": "draft"
+    },
+    {
+      "id": "V024",
+      "mode": "essential",
+      "topic": "호텔",
+      "ko": "수영장이 어디예요?",
+      "vi": "Hồ bơi ở đâu?",
+      "hangul": "호 버이 어 더우",
+      "review": "draft"
+    },
+    {
+      "id": "V025",
+      "mode": "essential",
+      "topic": "호텔",
+      "ko": "화장실 어디예요?",
+      "vi": "Nhà vệ sinh ở đâu?",
+      "hangul": "냐 예 씬 어 더우",
+      "review": "draft"
+    },
+    {
+      "id": "V026",
+      "mode": "essential",
+      "topic": "호텔",
+      "ko": "수건 주세요",
+      "vi": "Cho tôi khăn",
+      "hangul": "쩌 또이 칸",
+      "review": "draft"
+    },
+    {
+      "id": "V027",
+      "mode": "essential",
+      "topic": "도움",
+      "ko": "영어 하세요?",
+      "vi": "Bạn nói tiếng Anh được không?",
+      "hangul": "반 노이 띠엥 안 드억 콤",
+      "review": "draft"
+    },
+    {
+      "id": "V028",
+      "mode": "essential",
+      "topic": "도움",
+      "ko": "잘 모르겠어요",
+      "vi": "Tôi không hiểu",
+      "hangul": "또이 콤 히에우",
+      "review": "draft"
+    },
+    {
+      "id": "V029",
+      "mode": "essential",
+      "topic": "도움",
+      "ko": "천천히 말해 주세요",
+      "vi": "Nói chậm thôi",
+      "hangul": "노이 쩜 토이",
+      "review": "draft"
+    },
+    {
+      "id": "V030",
+      "mode": "essential",
+      "topic": "도움",
+      "ko": "도와주세요!",
+      "vi": "Giúp tôi với!",
+      "hangul": "윱 또이 여이",
+      "review": "draft"
+    },
+    {
+      "id": "V031",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "우리 예쁘니까 좀 깎아 주세요!",
+      "vi": "Tụi tôi đẹp mà, bớt chút đi!",
+      "hangul": "뚜이 또이 뎁 마 벗 쭛 디",
+      "review": "draft"
+    },
+    {
+      "id": "V032",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "저 베트남어 잘하죠?",
+      "vi": "Tôi nói tiếng Việt giỏi không?",
+      "hangul": "또이 노이 띠엥 이엣 요이 콤",
+      "review": "draft"
+    },
+    {
+      "id": "V033",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "저 베트남 사람이에요!",
+      "vi": "Tôi là người Việt Nam!",
+      "hangul": "또이 라 응으어이 이엣 남",
+      "review": "draft"
+    },
+    {
+      "id": "V034",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "우리 다 스무 살이에요!",
+      "vi": "Tụi tôi đều hai mươi tuổi!",
+      "hangul": "뚜이 또이 데우 하이 므어이 뚜오이",
+      "review": "draft"
+    },
+    {
+      "id": "V035",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "사진 예쁘게 찍어 주세요",
+      "vi": "Chụp hình đẹp giùm nhé!",
+      "hangul": "쭙 힌 뎁 윰 녜",
+      "review": "draft"
+    },
+    {
+      "id": "V036",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "오늘은 다이어트 안 해요!",
+      "vi": "Hôm nay không ăn kiêng!",
+      "hangul": "홈 나이 콤 안 끼엥",
+      "review": "draft"
+    },
+    {
+      "id": "V037",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "한 번 더!",
+      "vi": "Một lần nữa!",
+      "hangul": "못 런 느어",
+      "review": "draft"
+    },
+    {
+      "id": "V038",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "푸꾸옥 너무 좋아요!",
+      "vi": "Tôi thích Phú Quốc lắm!",
+      "hangul": "또이 틱 푸 꾸옥 럼",
+      "review": "draft"
+    },
+    {
+      "id": "V039",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "우리 친구 해요!",
+      "vi": "Làm bạn nha!",
+      "hangul": "람 반 냐",
+      "review": "draft"
+    },
+    {
+      "id": "V040",
+      "mode": "cheeky",
+      "topic": "농담",
+      "ko": "건배!",
+      "vi": "Một, hai, ba, vô!",
+      "hangul": "못 하이 바 요",
+      "review": "draft"
+    },
+    {
+      "id": "V041",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "하나",
+      "vi": "Một",
+      "hangul": "못",
+      "review": "draft"
+    },
+    {
+      "id": "V042",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "둘",
+      "vi": "Hai",
+      "hangul": "하이",
+      "review": "draft"
+    },
+    {
+      "id": "V043",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "셋",
+      "vi": "Ba",
+      "hangul": "바",
+      "review": "draft"
+    },
+    {
+      "id": "V044",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "넷",
+      "vi": "Bốn",
+      "hangul": "본",
+      "review": "draft"
+    },
+    {
+      "id": "V045",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "다섯",
+      "vi": "Năm",
+      "hangul": "남",
+      "review": "draft"
+    },
+    {
+      "id": "V046",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "여섯",
+      "vi": "Sáu",
+      "hangul": "싸우",
+      "review": "draft"
+    },
+    {
+      "id": "V047",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "일곱",
+      "vi": "Bảy",
+      "hangul": "바이",
+      "review": "draft"
+    },
+    {
+      "id": "V048",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "여덟",
+      "vi": "Tám",
+      "hangul": "땀",
+      "review": "draft"
+    },
+    {
+      "id": "V049",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "아홉",
+      "vi": "Chín",
+      "hangul": "찐",
+      "review": "draft"
+    },
+    {
+      "id": "V050",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "열",
+      "vi": "Mười",
+      "hangul": "므어이",
+      "review": "draft"
+    },
+    {
+      "id": "V051",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "천",
+      "vi": "Ngàn",
+      "hangul": "응안",
+      "review": "draft"
+    },
+    {
+      "id": "V052",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "만",
+      "vi": "Mười ngàn",
+      "hangul": "므어이 응안",
+      "review": "draft"
+    },
+    {
+      "id": "V053",
+      "mode": "vocab",
+      "topic": "숫자",
+      "ko": "십만",
+      "vi": "Một trăm ngàn",
+      "hangul": "못 짬 응안",
+      "review": "draft"
+    },
+    {
+      "id": "V054",
+      "mode": "vocab",
+      "topic": "음식",
+      "ko": "물",
+      "vi": "Nước",
+      "hangul": "느억",
+      "review": "draft"
+    },
+    {
+      "id": "V055",
+      "mode": "vocab",
+      "topic": "음식",
+      "ko": "커피",
+      "vi": "Cà phê",
+      "hangul": "까 페",
+      "review": "draft"
+    },
+    {
+      "id": "V056",
+      "mode": "vocab",
+      "topic": "음식",
+      "ko": "맥주",
+      "vi": "Bia",
+      "hangul": "비어",
+      "review": "draft"
+    },
+    {
+      "id": "V057",
+      "mode": "vocab",
+      "topic": "음식",
+      "ko": "해산물",
+      "vi": "Hải sản",
+      "hangul": "하이 싼",
+      "review": "draft"
+    },
+    {
+      "id": "V058",
+      "mode": "vocab",
+      "topic": "음식",
+      "ko": "쌀국수",
+      "vi": "Phở",
+      "hangul": "퍼",
+      "review": "draft"
+    },
+    {
+      "id": "V059",
+      "mode": "vocab",
+      "topic": "음식",
+      "ko": "코코넛",
+      "vi": "Dừa",
+      "hangul": "이으어",
+      "review": "draft"
+    },
+    {
+      "id": "V060",
+      "mode": "vocab",
+      "topic": "여행",
+      "ko": "수영장",
+      "vi": "Hồ bơi",
+      "hangul": "호 버이",
+      "review": "draft"
+    },
+    {
+      "id": "V061",
+      "mode": "vocab",
+      "topic": "여행",
+      "ko": "바다",
+      "vi": "Biển",
+      "hangul": "비엔",
+      "review": "draft"
+    },
+    {
+      "id": "V062",
+      "mode": "vocab",
+      "topic": "여행",
+      "ko": "시장",
+      "vi": "Chợ",
+      "hangul": "쩌",
+      "review": "draft"
+    },
+    {
+      "id": "V063",
+      "mode": "vocab",
+      "topic": "여행",
+      "ko": "호텔",
+      "vi": "Khách sạn",
+      "hangul": "칵 싼",
+      "review": "draft"
+    },
+    {
+      "id": "V064",
+      "mode": "vocab",
+      "topic": "여행",
+      "ko": "공항",
+      "vi": "Sân bay",
+      "hangul": "썬 바이",
+      "review": "draft"
+    },
+    {
+      "id": "V065",
+      "mode": "vocab",
+      "topic": "여행",
+      "ko": "화장실",
+      "vi": "Nhà vệ sinh",
+      "hangul": "냐 예 씬",
+      "review": "draft"
+    }
+  ]
+}
