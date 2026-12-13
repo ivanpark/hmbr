@@ -48,8 +48,8 @@
 /* Match the interaction to available space and pointing device, not the user agent. */
 .travel-simple #cards:not(.deck-active){grid-template-columns:repeat(2,minmax(0,1fr))}
 .travel-simple #deck-controls{max-width:720px;margin-inline:auto;scroll-padding-top:.5rem}
-.travel-simple .travel-add textarea{font-size:16px}
-.travel-simple .toolbox input[type=search]{font-size:16px}
+.travel-simple .travel-add textarea{font-size:1rem}
+.travel-simple .toolbox input[type=search]{font-size:1rem}
 .travel-simple .travel-glyph{max-width:100%}
 @media(max-width:700px){
  .travel-simple #cards:not(.deck-active){grid-template-columns:minmax(0,1fr)}
