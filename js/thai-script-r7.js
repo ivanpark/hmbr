@@ -73,16 +73,74 @@ let activeAudio=null,audioSerial=0;
 function stopAudio(){audioSerial++;if(activeAudio){activeAudio.textContent=activeAudio.dataset.label;activeAudio.setAttribute('aria-pressed','false');activeAudio=null;}window.speechSynthesis?.cancel();}
 function speak(button,text){const was=activeAudio===button;stopAudio();if(was)return;const synth=window.speechSynthesis;const voice=synth?.getVoices().find(v=>/^th(?:[-_]|$)/i.test(v.lang));if(!text||!voice||!window.SpeechSynthesisUtterance){$('script-audio-status').textContent='이 기기에서 태국어 TTS를 사용할 수 없습니다. 기기 음성 설정을 확인하세요.';return;}const serial=audioSerial;button.dataset.label=button.textContent;button.textContent='■ 중지';button.setAttribute('aria-pressed','true');activeAudio=button;const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';u.voice=voice;u.rate=.8;const end=()=>{if(serial===audioSerial)stopAudio();};u.onend=end;u.onerror=()=>{if(serial===audioSerial){end();$('script-audio-status').textContent='음성 재생 실패';}};try{synth.speak(u);$('script-audio-status').textContent='기기 태국어 합성 음성';}catch{end();}}
 function renderLetters(){const grid=$('letter-grid'),filter=$('class-filter').value;grid.replaceChildren();for(const l of letters.filter(l=>filter==='all'||l.group===filter)){const b=el('button');b.type='button';b.dataset.class=l.group;b.dataset.onset=l.onset;b.setAttribute('aria-pressed',String(l===selected));b.setAttribute('aria-label',l.char+' '+l.word+' '+classes[l.group]+' · 초성 '+THAI_ONSETS[l.onset]+(known.has(l.char)?' · 익힘 완료':''));const letter=th('span',l.char,'letter-original');const hmbr=el('span',THAI_ONSETS[l.onset],'letter-hmbr');hmbr.lang='ko';hmbr.title='훈민바름 초성';b.append(letter,hmbr,el('small',classes[l.group]+(known.has(l.char)?' ✓':'')));b.addEventListener('click',()=>{stopAudio();selected=l;renderLetters();showLetter();clearTrace();});grid.append(b);} $('progress').textContent='익힌 문자 '+known.size+' / 44';}
-function showLetter(){const l=selected,d=$('letter-detail');d.replaceChildren(th('p',l.char+' '+l.word,'script-big'),el('p',classes[l.group]+' · '+l.ko));const initial=el('p','초성 /'+l.onset+'/  →  ');initial.append(glyph([{text:THAI_ONSETS[l.onset],role:'onset',scale:1}]));d.append(initial);const final=el('p',l.final?'종성 /'+l.final+'/  →  ':'일반적인 종성으로 쓰이지 않음');if(l.final)final.append(glyph([{text:THAI_CODAS[l.final]||THAI_INDEPENDENT_CODAS[l.final],role:'coda',scale:1}]));d.append(final);if('ฃฅ'.includes(l.char))d.append(el('p','현재 일반 철자에서 사용하지 않는 문자입니다.','notice'));if(l.char==='ฑ')d.append(el('p','일부 낱말에서는 /d/로 읽습니다.','notice'));if(l.char==='อ')d.append(el('p','모음 시작을 받치는 자음으로도 쓰이며 문맥에 따라 모음 표기의 일부가 됩니다.','notice'));if(l.char==='ห')d.append(el('p','일부 결합에서는 발음하지 않고 뒤 자음의 성조 등급을 바꿉니다.','notice'));$('letter-known').setAttribute('aria-pressed',String(known.has(l.char)));$('letter-known').textContent=known.has(l.char)?'익힘 완료 ✓':'익혔어요';$('trace-guide').textContent=l.char;for(const label of document.querySelectorAll('.writing-char'))label.textContent=l.char;$('writing-hmbr').textContent=THAI_ONSETS[l.onset];}
+function showLetter(){const l=selected,d=$('letter-detail');d.replaceChildren(th('p',l.char+' '+l.word,'script-big'),el('p',classes[l.group]+' · '+l.ko));const initial=el('p','초성 /'+l.onset+'/  →  ');initial.append(glyph([{text:THAI_ONSETS[l.onset],role:'onset',scale:1}]));d.append(initial);const final=el('p',l.final?'종성 /'+l.final+'/  →  ':'일반적인 종성으로 쓰이지 않음');if(l.final)final.append(glyph([{text:THAI_CODAS[l.final]||THAI_INDEPENDENT_CODAS[l.final],role:'coda',scale:1}]));d.append(final);if('ฃฅ'.includes(l.char))d.append(el('p','현재 일반 철자에서 사용하지 않는 문자입니다.','notice'));if(l.char==='ฑ')d.append(el('p','일부 낱말에서는 /d/로 읽습니다.','notice'));if(l.char==='อ')d.append(el('p','모음 시작을 받치는 자음으로도 쓰이며 문맥에 따라 모음 표기의 일부가 됩니다.','notice'));if(l.char==='ห')d.append(el('p','일부 결합에서는 발음하지 않고 뒤 자음의 성조 등급을 바꿉니다.','notice'));$('letter-known').setAttribute('aria-pressed',String(known.has(l.char)));$('letter-known').textContent=known.has(l.char)?'익힘 완료 ✓':'익혔어요';$('trace-guide').textContent=l.char;for(const label of document.querySelectorAll('.writing-char'))label.textContent=l.char;$('writing-hmbr').textContent=THAI_ONSETS[l.onset];renderStrokeGuide();}
 function renderVowels(){const grid=$('vowel-grid');grid.replaceChildren();vowels.forEach((v,i)=>{const b=el('button');b.type='button';b.setAttribute('aria-pressed',String(i===vowelIndex));const sound=thaiSyllables(v[2]+'˧')[0];const hmbr=glyph(sound.runs);hmbr.classList.add('vowel-hmbr');hmbr.lang='ko';hmbr.title='훈민바름 모음 (ㅇ은 모음 자리)';b.append(th('span',v[0],'vowel-original'),hmbr,el('small',v[4]?'장모음':'단모음'));b.addEventListener('click',()=>{stopAudio();vowelIndex=i;renderVowels();});grid.append(b);});const v=vowels[vowelIndex],d=$('vowel-detail');d.replaceChildren(th('p','ก + '+v[0]+' = '+v[1],'script-big'),el('p',v[3]+' · '+(v[4]?'장모음':'단모음')));showSound(d,'k'+v[2]+(v[4]?'˧':'ʔ˩'));}
 function renderTone(){const group=$('tone-class').value,type=$('tone-type').value,mark=Number($('tone-mark').value),d=$('tone-detail');toneWord='';d.replaceChildren();let t;const example={mid:['กา','ก่า','ก้า','ก๊า','ก๋า'],high:['ขา','ข่า','ข้า'],low:['คา','ค่า','ค้า']};if(type==='live'){t=({mid:['mid','low','falling','high','rising'],high:['rising','low','falling'],low:['mid','falling','high']})[group][mark];toneWord=example[group][mark]||'';}else if(mark===0){t=group==='low'?(type==='short'?'high':'falling'):'low';toneWord=({mid:{short:'จะ',long:'จีบ'},high:{short:'สะ',long:'ขาด'},low:{short:'คะ',long:'มาก'}})[group][type];}
 if(!t){d.append(el('p','이 조합은 첫걸음 규칙표에서 다루지 않습니다. 성조 부호가 있는 닫힌 음절과 특수 철자는 후속 단계에서 배웁니다.'));$('tone-audio').disabled=true;return;}d.append(th('p',toneWord,'script-big'),el('p',classes[group]+' → '+toneNames[t]+' 성조'),toneCurve(t),el('p','성조 곡선은 범주 도식이며 실측 음높이가 아닙니다.','notice'));$('tone-audio').disabled=false;}
+// Local school-letter geometry, CC BY 4.0. No third-party runtime dependency.
+const strokeNS='http://www.w3.org/2000/svg';
+let strokeData=null,strokeFrame=0,strokePlaying=false,strokeLetter=null,strokeParts=[];
+const strokeSVG=$('stroke-guide'),strokeButton=$('stroke-play'),strokeStatus=$('stroke-status');
+function svgNode(tag,attrs){const e=document.createElementNS(strokeNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;}
+function stopStrokeDemo(){
+ cancelAnimationFrame(strokeFrame);strokeFrame=0;strokePlaying=false;
+ for(const p of strokeParts)p.ink.setAttribute('stroke-dashoffset','1');
+ strokeButton.textContent='▶ 필순 보기';strokeButton.setAttribute('aria-pressed','false');
+}
+function renderStrokeGuide(){
+ if(strokeLetter===selected.char&&strokeData)return;
+ stopStrokeDemo();strokeLetter=selected.char;strokeParts=[];
+ strokeSVG.replaceChildren();const g=strokeData?.glyphs?.[selected.char];
+ strokeButton.disabled=!g;
+ strokeSVG.closest('.trace-box').classList.toggle('has-strokes',!!g);
+ if(!g){strokeSVG.hidden=true;return;}
+ const {minX,minY,maxX,maxY}=g.bbox;
+ const side=Math.max(maxX-minX,maxY-minY)+.9;
+ strokeSVG.setAttribute('viewBox',[(minX+maxX-side)/2,(minY+maxY-side)/2,side,side].join(' '));
+ const base=svgNode('g',{class:'stroke-base'}),ink=svgNode('g',{class:'stroke-ink'});
+ const lifts=new Set(g.penStrokes.map(p=>p[0]-1));
+ g.paths.forEach((d,i)=>{
+  base.append(svgNode('path',{d}));
+  const p=svgNode('path',{d,pathLength:1,'stroke-dasharray':'1','stroke-dashoffset':'1'});
+  ink.append(p);strokeParts.push({ink:p,lift:lifts.has(i)});
+ });
+ strokeSVG.append(base,ink);strokeSVG.hidden=!guideVisible;
+ strokeStatus.textContent='필순 본보기 · '+g.penStrokes.length+'회 펜을 대어 쓰기';
+}
+async function loadStrokeGuide(){
+ try{
+  const r=await fetch('data/thai-stroke-reference.json');if(!r.ok)throw Error('data unavailable');
+  const data=await r.json();
+  if(data.format!=='hmbr.thai-stroke-reference.v1'||!letters.every(l=>Array.isArray(data.glyphs?.[l.char]?.paths)&&data.glyphs[l.char].paths.length))throw Error('incomplete');
+  strokeData=data;strokeLetter=null;renderStrokeGuide();
+ }catch{strokeStatus.textContent='필순 자료를 불러오지 못했습니다. 글꼴 본보기로 연습할 수 있습니다.';}
+}
+function playStrokeDemo(){
+ if(strokePlaying){stopStrokeDemo();return;}
+ if(!strokeParts.length)return;
+ if(!guideVisible)$('trace-toggle').click();
+ stopStrokeDemo();strokePlaying=true;strokeButton.textContent='■ 필순 중지';strokeButton.setAttribute('aria-pressed','true');
+ let total=0;
+ const schedule=strokeParts.map((p,i)=>{if(i&&p.lift)total+=300;const start=total;const duration=Math.max(100,p.ink.getTotalLength()*190);total+=duration;return {...p,start,duration};});
+ let startTime=null;
+ function tick(now){
+  if(!strokePlaying)return;
+  if(startTime===null)startTime=now;const elapsed=now-startTime;
+  for(const p of schedule)p.ink.setAttribute('stroke-dashoffset',String(1-Math.max(0,Math.min(1,(elapsed-p.start)/p.duration))));
+  if(elapsed<total){strokeFrame=requestAnimationFrame(tick);return;}
+  strokePlaying=false;strokeFrame=0;strokeButton.textContent='▶ 필순 다시 보기';strokeButton.setAttribute('aria-pressed','false');
+ }
+ strokeFrame=requestAnimationFrame(tick);
+}
+strokeButton.addEventListener('click',playStrokeDemo);
+window.addEventListener('pagehide',stopStrokeDemo);
+
 const canvas=$('trace-pad'),ctx=canvas.getContext('2d');let pointer=null;
 function clearTrace(){ctx.clearRect(0,0,canvas.width,canvas.height);pointer=null;}
 function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];}
 canvas.addEventListener('pointerdown',e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);ctx.strokeStyle='#193f33';ctx.fillStyle='#193f33';ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';const [x,y]=point(e);ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fill();ctx.beginPath();ctx.moveTo(x,y);});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;ctx.lineTo(...point(e));ctx.stroke();});for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===pointer)pointer=null;});
-$('trace-clear').addEventListener('click',clearTrace);$('trace-toggle').addEventListener('click',()=>{guideVisible=!guideVisible;$('trace-guide').hidden=!guideVisible;$('trace-toggle').setAttribute('aria-pressed',String(guideVisible));$('trace-toggle').textContent=guideVisible?'본보기 가리기':'본보기 보기';});
+$('trace-clear').addEventListener('click',clearTrace);$('trace-toggle').addEventListener('click',()=>{guideVisible=!guideVisible;$('trace-guide').hidden=!guideVisible;strokeSVG.hidden=!guideVisible||!strokeData;stopStrokeDemo();$('trace-toggle').setAttribute('aria-pressed',String(guideVisible));$('trace-toggle').textContent=guideVisible?'본보기 가리기':'본보기 보기';});
 $('class-filter').addEventListener('change',()=>{stopAudio();const f=$('class-filter').value;if(f!=='all'&&selected.group!==f){selected=letters.find(l=>l.group===f);showLetter();clearTrace();}renderLetters();});
 $('letter-known').addEventListener('click',()=>{known.has(selected.char)?known.delete(selected.char):known.add(selected.char);save();renderLetters();showLetter();});
 $('letter-audio').addEventListener('click',()=>speak($('letter-audio'),selected.char+' '+selected.word));
@@ -90,7 +148,7 @@ $('vowel-audio').addEventListener('click',()=>speak($('vowel-audio'),vowels[vowe
 $('tone-audio').addEventListener('click',()=>speak($('tone-audio'),toneWord));
 for(const id of ['tone-class','tone-type','tone-mark'])$(id).addEventListener('change',()=>{stopAudio();renderTone();});
 for(const [word,ko,ipa] of words){const d=el('details');d.append(th('summary',word),el('p',ko));showSound(d,ipa);const b=el('button','▶ 듣기');b.type='button';b.addEventListener('click',()=>speak(b,word));d.append(b);d.addEventListener('toggle',()=>{if(!d.open&&activeAudio&&d.contains(activeAudio))stopAudio();});$('reading-cards').append(d);}
-window.addEventListener('pagehide',stopAudio);renderLetters();showLetter();renderVowels();renderTone();
+window.addEventListener('pagehide',stopAudio);renderLetters();showLetter();renderVowels();renderTone();loadStrokeGuide();
 // CSS determines the layout; this button only controls narrow-screen disclosure.
 const writingToggle=$('writing-toggle');
 function setWritingOpen(open){writingToggle.setAttribute('aria-expanded',String(open));}
