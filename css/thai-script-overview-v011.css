@@ -21,3 +21,22 @@
 
 #overview .overview-hmbr .travel-glyph{font-size:1.35rem;line-height:1.4;gap:0}
 #overview .overview-hmbr{min-height:1.9em}
+
+/* Reading exercise: compact disclosure, usable on narrow and wide viewports. */
+.script-school #reading-cards .reading-card{padding:.15rem 0;border-bottom:1px solid var(--line)}
+.script-school #reading-cards .reading-card>summary{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:.55rem;min-height:44px;padding:.3rem 0;cursor:pointer;list-style:none;font-size:1rem}
+#reading-cards .reading-card>summary::-webkit-details-marker{display:none}
+#reading-cards .reading-card>summary::before{content:'▸';font-size:.9rem}
+#reading-cards .reading-card[open]>summary::before{content:'▾'}
+#reading-cards .reading-word{font-size:1.5rem;font-weight:600;line-height:1.35}
+#reading-cards .reading-meaning{font-size:.92rem;font-weight:400;overflow-wrap:anywhere}
+#reading-cards .reading-body{display:grid;gap:.2rem .65rem;align-items:center;padding:.15rem 0 .55rem 1.1rem;min-width:0}
+#reading-cards .reading-body p{margin:0}
+#reading-cards .reading-action{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;min-width:0}
+#reading-cards .reading-action .tone-row{margin:0;padding:0;gap:.2rem}
+#reading-cards .reading-action .tone-cell{padding:.15rem .3rem;min-width:0}
+#reading-cards .reading-action .travel-glyph{font-size:1.4rem;line-height:1.35}
+#reading-cards .reading-action button{min-height:44px;padding:.25rem .65rem}
+@media(min-width:600px){html:not([data-hmbr-text="125"]):not([data-hmbr-text="150"]) #reading-cards .reading-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:720px){html[data-hmbr-text="125"] #reading-cards .reading-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:840px){html[data-hmbr-text="150"] #reading-cards .reading-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
