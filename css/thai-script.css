@@ -5,3 +5,9 @@
 #letter-grid .letter-hmbr{font:400 1.35rem/1.4 HMBR,serif;color:var(--forest);white-space:nowrap}
 #letter-grid button[aria-pressed=true] .letter-hmbr{color:#fff}
 #letter-grid button small{overflow-wrap:anywhere}
+
+/* Show vowel quality and length with the same optical runs as the phrase cards. */
+#vowel-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;min-height:5.15rem}
+#vowel-grid .vowel-original{font-size:1.55rem;line-height:1.45}
+#vowel-grid .vowel-hmbr{font-size:1.35rem;line-height:1.4}
+#vowel-grid button[aria-pressed=true] .vowel-hmbr{color:#fff}
