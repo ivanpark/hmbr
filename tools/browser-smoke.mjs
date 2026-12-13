@@ -436,6 +436,21 @@ try{
   await cmd('Page.reload',{ignoreCache:true});
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelector('#progress').textContent.includes('1 / 44')",'Progress migration is not repeated');
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1');localStorage.removeItem('hmbr.thai-script.lab.known.v1');localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.thai-script.promoted.v012')");
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await cmd('Page.navigate',{url:origin+'/phuquoc-travel.html'});
+  await wait("document.querySelector('#cards .hangul') && document.querySelector('#pos').textContent==='1 / 30'",'Vietnamese learner card');
+  await evaluate("document.querySelector('#next').click()");
+  assert.ok(await evaluate("document.querySelector('#pos').textContent==='2 / 30' && document.querySelector('#cards h2').textContent==='감사합니다'"));
+  await evaluate("document.querySelector('[data-mode=cheeky]').click()");
+  assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 10' && document.querySelector('#cards .hangul') && document.querySelector('#tones').children.length===8"));
+  await evaluate("document.querySelector('[data-mode=vocab]').click()");
+  assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 25'"));
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=150]').click()".replace('[data-size=150]','[data-size="150"]'));
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+  await cmd('Page.navigate',{url:origin+'/phuquoc.html'});
+  await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
+  assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));
+  await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
