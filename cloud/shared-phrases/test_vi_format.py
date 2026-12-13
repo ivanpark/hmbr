@@ -10,6 +10,7 @@ class VietnameseFormat(unittest.TestCase):
         with self.assertRaises(ValueError):validated(self.card)
     def test_reject_thai(self):
         self.card['vi']='สวัสดี'
+        self.card['hangul']='싸왓디'
         with self.assertRaises(ValueError):validated(self.card)
     def test_reject_missing(self):
         del self.card['follow_ko']

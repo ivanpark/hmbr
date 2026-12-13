@@ -16,7 +16,7 @@ function stop(){serial++;synth?.cancel();if(remoteAudio){remoteAudio.pause();rem
 function audio(b,txt){const same=active===b;stop();if(same)return;const v=voices()[0];if(!v||!window.SpeechSynthesisUtterance){$('status').textContent='이 기기에 베트남어 음성이 없어요. 베트남어 원문을 보여 주세요.';return;}const n=serial,u=new SpeechSynthesisUtterance(txt);u.voice=v;u.lang=v.lang;u.rate=.82;b.textContent='■ 듣기 중지';b.setAttribute('aria-pressed','true');active=b;$('status').textContent='기기 음성 재생 중 · 남부 발음 보장 안 됨';u.onend=()=>{if(n===serial){stop();$('status').textContent='재생 완료';}};u.onerror=()=>{if(n===serial){stop();$('status').textContent='음성을 재생하지 못했어요.';}};synth.speak(u);}
 function audioState(){for(const b of document.querySelectorAll('.listen'))b.disabled=b.dataset.remote!=='1'&&!voices().length;$('status').textContent=voices().length?'베트남어 기기 음성 사용 가능 · 지역 발음 미확인':'베트남어 기기 음성 없음 · 원문을 보여 주세요.';}
 function filtered(){const q=$('find').value.trim().toLowerCase();return (mode==='shared'?shared:data.filter(c=>c.mode===mode)).filter(c=>[c.ko,c.vi,c.hangul,c.topic,c.en].some(x=>String(x||'').toLowerCase().includes(q)));}
-function researchCard(c){const a=make('article',null,'card');a.append(make('p',c.topic||'내 회화','muted'),make('h2',c.ko));if(c.hangul)a.append(make('p',c.hangul,'hangul'),make('p','한글로 읽기 · 근사 표기','muted'));else a.append(make('p','한글 소리표기 미등록','muted'));const v=make('p',c.vi,'vi');v.lang='vi';a.append(v);a.append(listen(c,'vi-VN','phrase',c.vi));const d=make('details');if(research)d.open=true;d.append(make('summary','소리 높낮이 보기'));const row=make('div',null,'tone-row');for(const w of syllables(c.vi))row.append(tone(w));d.append(row,make('p','남부 성조 모식도 · 실제 녹음의 측정값이 아니에요.','muted'));a.append(d);if(c.id?.startsWith('V-'))a.append(sharedExtras(c));return a;}
+function researchCard(c){const a=make('article',null,'card');a.append(make('p',c.topic||'회화','muted'),make('h2',c.ko));if(c.hangul)a.append(make('p',c.hangul,'hangul'),make('p','한글로 읽기 · 근사 표기','muted'));else a.append(make('p','한글 소리표기 미등록','muted'));const v=make('p',c.vi,'vi');v.lang='vi';a.append(v);a.append(listen(c,'vi-VN','phrase',c.vi));const d=make('details');if(research)d.open=true;d.append(make('summary','소리 높낮이 보기'));const row=make('div',null,'tone-row');for(const w of syllables(c.vi))row.append(tone(w));d.append(row,make('p','남부 성조 모식도 · 실제 녹음의 측정값이 아니에요.','muted'));a.append(d);if(validShared(c))a.append(sharedExtras(c));return a;}
 let openCard=null;
 function learnerCard(c,inAccordion=false){
  const a=make('article',null,'card '+(mode==='cheeky'?'fun':'focus'));
@@ -33,7 +33,7 @@ function learnerCard(c,inAccordion=false){
   body.append(make('p',c.hangul?'음절별 높낮이 연결 확인 중':'한글 소리표기 미등록','vn-sound-label'));
  }
  body.append(listen(c,'vi-VN','phrase',c.vi));
- if(c.id?.startsWith('V-'))body.append(sharedExtras(c));
+ if(validShared(c))body.append(sharedExtras(c));
  a.append(body);return a;
 }
 function accordion(c,i){

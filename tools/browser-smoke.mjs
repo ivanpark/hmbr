@@ -437,6 +437,8 @@ try{
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelector('#progress').textContent.includes('1 / 44')",'Progress migration is not repeated');
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1');localStorage.removeItem('hmbr.thai-script.lab.known.v1');localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.thai-script.promoted.v012')");
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  const viFixture={id:'V-'+'1'.repeat(32),ko:'안녕하세요 테스트',vi:'Xin chào',hangul:'씬 짜오',en:'Hello',response_vi:'Chào chị',response_ko:'안녕하세요',response_hangul:'짜오 찌',follow_vi:'Cảm ơn',follow_ko:'감사합니다',follow_hangul:'깜 언',topic:'우리의 회화장'};
+  await cmd('Page.addScriptToEvaluateOnNewDocument',{source:'('+((fixture)=>{const original=window.fetch.bind(window);let entries=[];window.fetch=async(input,opts={})=>{const url=String(input);if(url.endsWith('/vi/entries')){if(opts.method==='POST'){entries=[fixture];return new Response(JSON.stringify({entry:fixture}),{status:200});}return new Response(JSON.stringify({entries}),{status:200});}return original(input,opts);};}).toString()+')('+JSON.stringify(viFixture)+')'});
   await cmd('Page.navigate',{url:origin+'/phuquoc-travel.html'});
   await wait("document.querySelector('#cards .hangul') && document.querySelector('#pos').textContent==='1 / 30'",'Vietnamese learner card');
   assert.ok(await evaluate("document.querySelector('#vietnamese-mapping') && document.querySelector('[data-mode=shared]') && document.querySelector('#shared-ko') && !document.querySelector('#personal-form')"));
@@ -453,6 +455,12 @@ try{
   assert.ok(await evaluate("document.querySelectorAll('.travel-accordion-trigger').length===77 && !document.querySelector('#cards .vn-sound') && document.querySelector('#deck-controls').hidden"));
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('.travel-accordion-trigger').getAttribute('aria-expanded')==='true' && document.querySelector('#cards .vn-sound')"));
+  await evaluate("document.querySelector('[data-mode=shared]').click()");
+  await wait("!document.querySelector('#shared-submit').disabled",'Vietnamese shared mock connection');
+  await evaluate("document.querySelector('#shared-ko').value='안녕하세요 테스트';document.querySelector('#shared-form').requestSubmit()");
+  await wait("document.querySelector('#sharedCount').textContent==='1' && document.querySelector('.travel-accordion-trigger')",'Vietnamese shared mock generation and retrieval');
+  await evaluate("document.querySelector('.travel-accordion-trigger').click()");
+  assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=1]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
   await cmd('Page.navigate',{url:origin+'/vietnamese-mapping-lab.html'});
   await wait("document.querySelectorAll('.mapping-table').length===4 && document.body.textContent.includes('저자 판정 전')",'Vietnamese experimental mapping review');
   await cmd('Page.navigate',{url:origin+'/phuquoc.html'});

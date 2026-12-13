@@ -18,7 +18,7 @@ def validated(data):
     for vi,ko in PAIRS:
         original=out[vi]
         parts=out[ko].split()
-        if not re.fullmatch(r"[A-Za-zÀ-ỹĐđ\s.,!?;:()'’–-]+",original) or not words(original):
+        if not re.fullmatch(r"[A-Za-zÀ-ỹĐđ\s.,!?;:()'’–-]+",original) or not words(original) or any(c.isalpha() and not unicodedata.name(c,'').startswith('LATIN ') for c in original):
             raise ValueError(vi)
         if len(words(original))!=len(parts) or not all(re.fullmatch(r'[가-힣]+',p) for p in parts):
             raise ValueError(ko)
