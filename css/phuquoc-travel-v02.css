@@ -1,0 +1,17 @@
+/* Vietnamese learner-specific details; shared travel UI comes from Chiang Mai styles. */
+.travel-simple.vn-travel .vn-original{font:600 1.25rem/1.55 system-ui,sans-serif;color:var(--forest);margin:.25rem 0}
+.travel-simple.vn-travel .hangul{margin:.15rem 0 .4rem}
+.travel-simple.vn-travel .vn-sound{font:700 1.75rem/1.4 system-ui,sans-serif;color:var(--forest);white-space:nowrap}
+.travel-simple.vn-travel .tone-cell .lexical-curve{width:2.6rem;height:1.35rem}
+.travel-simple.vn-travel .vn-sound-label{font-size:.75rem;color:var(--muted);margin:.15rem 0}
+.travel-simple.vn-travel .tone-table{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.4rem}
+.travel-simple.vn-travel .tone-example{border:1px solid var(--line);border-radius:8px;padding:.4rem;text-align:center}
+.travel-simple.vn-travel .tone-example .tone{display:flex;flex-direction:column;align-items:center}
+.travel-simple.vn-travel .tone-example svg{width:3rem;height:1.8rem;fill:none;stroke:#279ac2;stroke-width:2.5;stroke-linecap:round}
+.travel-simple.vn-travel .tone-example .base{stroke:#8e9a94;stroke-width:1}
+.travel-simple.vn-travel #pos{font-weight:750;text-align:center;min-width:4rem;font-variant-numeric:tabular-nums}
+.travel-simple.vn-travel #personal-form input{display:block;width:100%;min-height:44px;font:inherit;border:1px solid #8f9e90;border-radius:8px;padding:.4rem;margin:.2rem 0 .6rem}
+.travel-simple.vn-travel #personal-form .primary{width:100%;min-height:48px}
+.travel-simple.vn-travel #cards .listen{display:inline-block;margin:.45rem 0;min-height:48px}
+.travel-simple.vn-travel #status:empty{display:none}
+.travel-simple.vn-travel [hidden]{display:none!important}
