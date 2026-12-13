@@ -62,3 +62,12 @@
  html[data-hmbr-text="150"] #writing-toggle+.writing-content{display:block}
  html[data-hmbr-text="150"] .writing-heading{display:block}
 }
+
+/* Traditional school-style guide: the SVG and writable canvas share one square. */
+#stroke-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#stroke-guide[hidden]{display:none}
+.trace-box.has-strokes #trace-guide{visibility:hidden}
+#stroke-guide path{fill:none;stroke-width:.16;stroke-linecap:round;stroke-linejoin:round}
+#stroke-guide .stroke-base{stroke:#193f33;opacity:.24}
+#stroke-guide .stroke-ink{stroke:#193f33;opacity:.85}
+#stroke-status{color:var(--muted)}
