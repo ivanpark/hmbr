@@ -384,6 +384,31 @@ try{
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"150\"]').click()");
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
   await evaluate("localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.reading-size.v1')");
+  // Isolated experimental school: no modification of the stable page or progress key.
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await cmd('Page.navigate',{url:origin+'/thai-script-lab.html'});
+  await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#combo-consonant option').length===42 && document.querySelectorAll('[data-tw=pattern] option').length===31 && !document.querySelector('#stroke-play').disabled",'Experimental school ready');
+  assert.ok(await evaluate("document.querySelector('#combo-guide').textContent==='กา' && document.querySelector('#vowel-detail .lab-tone').textContent.includes('중평') && document.querySelectorAll('#vowel-detail .lab-term .travel-glyph').length===3"));
+  await evaluate("document.querySelector('#combo-pad').getContext('2d').fillRect(2,2,4,4);document.querySelector('#combo-consonant').value='ข';document.querySelector('#combo-consonant').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelector('#combo-guide').textContent==='ขา' && document.querySelector('#vowel-detail .lab-tone').textContent.includes('상승') && document.querySelector('#combo-pad').getContext('2d').getImageData(2,2,1,1).data[3]===0"));
+  await evaluate("document.querySelector('#vowel-grid button:first-child').click()");
+  assert.ok(await evaluate("document.querySelector('#combo-guide').textContent==='ขะ' && document.querySelector('#vowel-detail .lab-tone').textContent.includes('저 성조')"));
+  await evaluate("document.querySelector('#combo-consonant').value='ค';document.querySelector('#combo-consonant').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelector('#combo-guide').textContent==='คะ' && document.querySelector('#vowel-detail .lab-tone').textContent.includes('고 성조')"));
+  await evaluate("document.querySelector('[data-tw=pattern]').value='am-with-tone';document.querySelector('[data-tw=pattern]').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelector('[data-tw=guide]').textContent==='น้ำ' && document.querySelector('[data-tw=looped]').textContent==='น้ำ' && document.querySelector('[data-tw=loopless]').textContent==='น้ำ' && document.querySelector('[data-tw=codepoints]').textContent==='U+0E19 U+0E49 U+0E33' && document.querySelector('[data-tw=hmbr] .travel-run')"));
+  assert.ok(await evaluate("Promise.all([document.fonts.load('32px BarumiThaiLooped','น้ำ'),document.fonts.load('32px NotoThaiLocal','น้ำ')]).then(a=>a.every(f=>f.length && f.every(x=>x.status==='loaded')))"));
+  await evaluate("document.querySelector('[data-tw=hide]').click()");
+  assert.ok(await evaluate("document.querySelector('[data-tw=guide]').hidden && !document.querySelector('#combo-guide').hidden"));
+  await evaluate("document.querySelector('[data-tw=hide]').click()");
+  for(const width of [320,390,650,1000]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
+    for(const size of ['100','150']){
+      await evaluate("document.querySelector('.hmbr-reading-size [data-size=\\\""+size+"\\\"]').click()");
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Experimental school overflow '+width+' '+size);
+    }
+  }
+  await evaluate("localStorage.removeItem('hmbr.reading-size.v1');localStorage.removeItem('hmbr.thai-script.lab.known.v1')");
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
