@@ -329,6 +329,8 @@ try{
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
   await cmd('Page.navigate',{url:origin+'/thai-script.html'});
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#vowel-grid button').length===18",'Thai script alphabet and vowels');
+  assert.ok(await evaluate("document.querySelectorAll('#letter-grid .letter-hmbr').length===44 && [...document.querySelectorAll('#letter-grid button')].every(b=>b.querySelector('.letter-original').textContent.length===1 && b.querySelector('.letter-hmbr').textContent.length===1 && getComputedStyle(b.querySelector('.letter-hmbr')).fontFamily.includes('HMBR'))"));
+  assert.ok(await evaluate("document.querySelector('#letter-grid button:first-child .letter-hmbr').textContent==='ᄁ' && document.querySelector('#letter-grid button:nth-child(2) .letter-hmbr').textContent==='ᄏ'"));
   assert.ok(await evaluate("document.querySelectorAll('#letter-grid [data-class=mid]').length===9 && document.querySelectorAll('#letter-grid [data-class=high]').length===11 && document.querySelectorAll('#letter-grid [data-class=low]').length===24 && document.querySelector('#trace-guide').textContent==='ก'"));
   await evaluate("document.querySelector('#class-filter').value='high';document.querySelector('#class-filter').dispatchEvent(new Event('change'))");
   assert.ok(await evaluate("document.querySelectorAll('#letter-grid button').length===11 && document.querySelector('#trace-guide').textContent==='ข'"));
