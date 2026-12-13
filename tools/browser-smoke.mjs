@@ -248,13 +248,24 @@ try{
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('#cards article').length===1"));
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await evaluate("document.querySelector('#deck-toggle').click()");
-  await wait("document.querySelectorAll('#cards article').length===30 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Simple traveler full-list RP lookup');
-  assert.ok(await evaluate("document.querySelector('#deck-controls').hidden"));
-  for(const [width,cols] of [[768,2],[1024,2],[1280,3],[390,1]]){
+  await wait("document.querySelectorAll('#cards .travel-accordion-trigger').length===30 && !document.querySelector('#cards article')",'Collapsed Korean-only full list');
+  assert.ok(await evaluate("document.querySelector('#deck-controls').hidden && [...document.querySelectorAll('#cards .travel-accordion-trigger')].every(b=>b.getAttribute('aria-expanded')==='false' && b.querySelector('.travel-accordion-label').textContent.trim())"));
+  await evaluate("document.querySelector('#cards .travel-accordion-trigger').click()");
+  await wait("document.querySelector('#cards article .english-hmbr[data-ready=true] .travel-glyph')",'Expanded first row retains RP lookup');
+  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),1);
+  await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger')[1].click()");
+  assert.ok(await evaluate("document.querySelectorAll('#cards article').length===1 && document.querySelectorAll('#cards .travel-accordion-trigger')[0].getAttribute('aria-expanded')==='false' && document.querySelectorAll('#cards .travel-accordion-trigger')[1].getAttribute('aria-expanded')==='true'"));
+  await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger')[1].click()");
+  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),0);
+  for(const width of [320,768,1024,1280,390]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<701});
-    await wait("getComputedStyle(document.querySelector('#cards')).gridTemplateColumns.split(' ').length==="+cols,'Traveler responsive grid '+width);
-    assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('#cards article').length===30"));
+    await wait("getComputedStyle(document.querySelector('#cards')).gridTemplateColumns.split(' ').length===1",'Traveler responsive accordion '+width);
+    assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('#cards .travel-accordion-trigger').length===30"));
   }
+  await evaluate("document.querySelector('#pick').click()");
+  assert.ok(await evaluate("document.querySelectorAll('#cards article').length===1 && !document.querySelector('#deck-controls').hidden"));
+  await evaluate("document.querySelector('#deck-toggle').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger').length"),30);
 
   await wait("document.querySelectorAll('[data-mapping-guide=thai] .mapping-table').length===3 && document.querySelectorAll('.mapping-tone').length===5",'Thai reference maps and tones');
   await evaluate("document.querySelector('#thai-mapping').open=true");
@@ -266,18 +277,21 @@ try{
 
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('[data-mapping-guide=thai] .mapping-note').length===31"));
   await evaluate("document.querySelector('#thai-mapping').open=false");
+  await evaluate("document.querySelector('[data-entry=E14] .travel-accordion-trigger').click()");
   await wait("document.querySelector('#entry-E14 .english-hmbr[data-ready=true]')",'RP unsweetened lookup');
-  assert.ok(await evaluate("!document.querySelector('#entry-E14 .english-hmbr .hmbr-unresolved') && [...document.querySelectorAll('#entry-E12 > .solution > .thai-hmbr .tone-cell')].map(e=>e.getAttribute('aria-label')).join(',')==='중평 성조,저 성조,중평 성조,하강 성조,중평 성조,중평 성조,상승 성조,고 성조'"));
+  assert.ok(await evaluate("!document.querySelector('#entry-E14 .english-hmbr .hmbr-unresolved')"));
+  await evaluate("document.querySelector('[data-entry=E12] .travel-accordion-trigger').click()");
+  assert.ok(await evaluate("[...document.querySelectorAll('#entry-E12 > .solution > .thai-hmbr .tone-cell')].map(e=>e.getAttribute('aria-label')).join(',')==='중평 성조,저 성조,중평 성조,하강 성조,중평 성조,중평 성조,상승 성조,고 성조'"));
   assert.ok(await evaluate("!document.querySelector('#cards .travel-glyph .role-unassigned')"));
   assert.ok(await evaluate("!document.querySelector('#cards .lexical-curve .unknown') && [...document.querySelectorAll('#cards .hmbr-unresolved,#cards .role-unassigned')].every(e=>!e.textContent.includes('?')) && getComputedStyle(document.querySelector('#cards .travel-glyph')).fontFamily.includes('HMBR')"));
   assert.ok(await evaluate("document.querySelector('#enAccent').value==='en-GB' && !document.querySelector('#cards .ipa') && !document.querySelector('#cards .tone-cell b') && !!document.querySelector('#cards .tone-cell svg path') && [...document.querySelectorAll('#cards .english-hmbr')].every(x=>x.dataset.accent==='rp')"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
-  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
+  assert.equal(await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger').length"),15);
   await evaluate("document.querySelector('[data-mode=vocab]').click()");
-  assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),59);
+  assert.equal(await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger').length"),59);
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
-  await evaluate("document.querySelector('[data-mode=essential]').click();document.querySelector('#cards details').open=true");
-  assert.ok(await evaluate("document.querySelectorAll('#cards article:first-child .dialogue-pronunciation .tone-cell .travel-glyph').length>0 && !document.querySelector('#cards .ipa')"));
+  await evaluate("document.querySelector('[data-mode=essential]').click();document.querySelector('#cards .travel-accordion-trigger').click();document.querySelector('#cards details').open=true");
+  assert.ok(await evaluate("document.querySelectorAll('#cards article .dialogue-pronunciation .tone-cell .travel-glyph').length>0 && !document.querySelector('#cards .ipa')"));
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
