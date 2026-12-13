@@ -327,6 +327,24 @@ try{
     assert.ok(await evaluate("!document.querySelector('.hmbr-reading-size') && !document.documentElement.hasAttribute('data-hmbr-text')"));
   }
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
+  await cmd('Page.navigate',{url:origin+'/thai-script.html'});
+  await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelectorAll('#vowel-grid button').length===18",'Thai script alphabet and vowels');
+  assert.ok(await evaluate("document.querySelectorAll('#letter-grid [data-class=mid]').length===9 && document.querySelectorAll('#letter-grid [data-class=high]').length===11 && document.querySelectorAll('#letter-grid [data-class=low]').length===24 && document.querySelector('#trace-guide').textContent==='ก'"));
+  await evaluate("document.querySelector('#class-filter').value='high';document.querySelector('#class-filter').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelectorAll('#letter-grid button').length===11 && document.querySelector('#trace-guide').textContent==='ข'"));
+  await evaluate("document.querySelector('#letter-known').click()");
+  assert.ok(await evaluate("document.querySelector('#progress').textContent.includes('1 / 44') && JSON.parse(localStorage.getItem('hmbr.thai-script.known.v1')).includes('ข')"));
+  await evaluate("document.querySelectorAll('#vowel-grid button')[2].click()");
+  assert.ok(await evaluate("document.querySelector('#vowel-detail').textContent.includes('กิ') && document.querySelector('#vowel-detail .ipa').textContent.includes('kiʔ˩')"));
+  await evaluate("document.querySelector('#tone-class').value='low';document.querySelector('#tone-type').value='long';document.querySelector('#tone-type').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelector('#tone-detail').textContent.includes('มาก') && document.querySelector('#tone-detail').textContent.includes('하강 성조')"));
+  await evaluate("document.querySelector('#tone-mark').value='4';document.querySelector('#tone-mark').dispatchEvent(new Event('change'))");
+  assert.ok(await evaluate("document.querySelector('#tone-audio').disabled"));
+  await evaluate("document.querySelector('#trace-toggle').click()");
+  assert.ok(await evaluate("document.querySelector('#trace-guide').hidden && document.querySelectorAll('#reading-cards details').length===10"));
+  await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"150\"]').click()");
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+  await evaluate("localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.reading-size.v1')");
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');
 }finally{socket?.close();chrome.kill('SIGTERM');await new Promise(r=>server.close(r));await sleep(250);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:250}).catch(()=>{})}
