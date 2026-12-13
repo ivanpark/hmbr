@@ -5,7 +5,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const name of ['index.html','more.html','app.html','pilot.html','chiangmai.html','chiangmai-travel.html','phuquoc-travel.html','phuquoc.html','thai-script.html','thai-script-legacy.html','thai-script-lab.html','guide.html','review-brief-260916.html','css','js','fonts','data','assets','docs','SHA256SUMS.txt']) await cp(root+name,dist+name,{recursive:true});
+for (const name of ['index.html','more.html','app.html','pilot.html','chiangmai.html','chiangmai-travel.html','phuquoc-travel.html','phuquoc.html','vietnamese-mapping-lab.html','thai-script.html','thai-script-legacy.html','thai-script-lab.html','guide.html','review-brief-260916.html','css','js','fonts','data','assets','docs','SHA256SUMS.txt']) await cp(root+name,dist+name,{recursive:true});
 await mkdir(dist+'legacy',{recursive:true});
 for(const name of ['index.html','css','js'])await cp(root+'legacy/'+name,dist+'legacy/'+name,{recursive:true});
 // Publish the Thai school page-specific CSS and module as one HTML revision.
