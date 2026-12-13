@@ -346,7 +346,7 @@ try{
   await evaluate("document.querySelector('#tone-mark').value='4';document.querySelector('#tone-mark').dispatchEvent(new Event('change'))");
   assert.ok(await evaluate("document.querySelector('#tone-audio').disabled"));
   await wait("!document.querySelector('#letter-study').classList.contains('is-wide') && !document.querySelector('#writing').open",'Mobile writing accordion starts closed');
-  assert.ok(await evaluate("document.querySelector('link[href=\\\"css/thai-script-r5.css\\\"]') && document.querySelector('script[src=\\\"js/thai-script-r5.js\\\"]') && getComputedStyle(document.querySelector('#letter-study')).display==='grid'"));
+  assert.ok(await evaluate("document.querySelector('link[href=\\\"css/thai-script-r6.css\\\"]') && document.querySelector('script[src=\\\"js/thai-script-r6.js\\\"]') && getComputedStyle(document.querySelector('#letter-study')).display==='grid'"));
   await cmd('Emulation.setDeviceMetricsOverride',{width:650,height:844,deviceScaleFactor:2,mobile:true});
   await wait("document.querySelector('#letter-study').classList.contains('is-wide') && document.querySelector('#writing').open",'Intermediate-width unfolded mobile layout');
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=\\\"150\\\"]').click()");
@@ -358,6 +358,7 @@ try{
   assert.ok(await evaluate("document.querySelector('#letters').contains(document.querySelector('#writing')) && document.querySelectorAll('#trace-pad').length===1 && document.querySelector('#writing summary .writing-char').textContent==='ข'"));
   await evaluate("document.querySelector('#writing summary').click()");
   assert.ok(await evaluate("document.querySelector('#writing').open && document.querySelector('#trace-pad').getBoundingClientRect().width>0"));
+  assert.ok(await evaluate("document.querySelector('#writing-hmbr').textContent==='ᄏ' && !document.querySelector('.trace-box').contains(document.querySelector('#writing-hmbr')) && getComputedStyle(document.querySelector('#writing-hmbr')).fontFamily.includes('HMBR') && parseFloat(getComputedStyle(document.querySelector('#trace-guide')).fontSize)>=document.querySelector('#trace-pad').getBoundingClientRect().width*.95"));
   await evaluate("window.savedCanvas=document.querySelector('#trace-pad'); savedCanvas.getContext('2d').fillRect(10,10,4,4);");
   await cmd('Emulation.setDeviceMetricsOverride',{width:1000,height:844,deviceScaleFactor:2,mobile:false});
   await wait("document.querySelector('#letter-study').classList.contains('is-wide') && document.querySelector('#writing').open",'Wide inline handwriting panel');
@@ -369,7 +370,9 @@ try{
   await evaluate("document.querySelector('.script-nav a[href=\\\"#writing\\\"]').click()");
   assert.ok(await evaluate("document.querySelector('#writing').open"));
   await evaluate("document.querySelector('#letter-grid button:nth-child(2)').click()");
-  assert.ok(await evaluate("document.querySelector('#trace-guide').textContent==='ฃ' && document.querySelector('#writing summary .writing-char').textContent==='ฃ' && savedCanvas.getContext('2d').getImageData(10,10,1,1).data[3]===0"));
+  assert.ok(await evaluate("document.querySelector('#trace-guide').textContent==='ฃ' && document.querySelector('#writing summary .writing-char').textContent==='ฃ' && document.querySelector('#writing-hmbr').textContent==='ᄏ' && savedCanvas.getContext('2d').getImageData(10,10,1,1).data[3]===0"));
+  await evaluate("document.querySelector('#class-filter').value='all';document.querySelector('#class-filter').dispatchEvent(new Event('change'));document.querySelector('#letter-grid button:first-child').click()");
+  assert.ok(await evaluate("document.querySelector('#trace-guide').textContent==='ก' && document.querySelector('#writing-hmbr').textContent==='ᄁ'"));
   await evaluate("document.querySelector('#trace-toggle').click()");
   assert.ok(await evaluate("document.querySelector('#trace-guide').hidden && document.querySelectorAll('#reading-cards details').length===10"));
   await evaluate("document.querySelector('.hmbr-reading-size [data-size=\"150\"]').click()");
