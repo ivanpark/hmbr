@@ -177,7 +177,23 @@ $('letter-audio').addEventListener('click',()=>speak($('letter-audio'),selected.
 $('vowel-audio').addEventListener('click',()=>speak($('vowel-audio'),combinedWord));
 $('tone-audio').addEventListener('click',()=>speak($('tone-audio'),toneWord));
 for(const id of ['tone-class','tone-type','tone-mark'])$(id).addEventListener('change',()=>{stopAudio();renderTone();});
-for(const [word,ko,ipa] of words){const d=el('details');d.append(th('summary',word),el('p',ko));showSound(d,ipa);const b=el('button','▶ 듣기');b.type='button';b.addEventListener('click',()=>speak(b,word));d.append(b);d.addEventListener('toggle',()=>{if(!d.open&&activeAudio&&d.contains(activeAudio))stopAudio();});$('reading-cards').append(d);}
+for(const [word,ko,ipa] of words){
+ const d=el('details',null,'reading-card');
+ const summary=el('summary'),original=th('span',word,'reading-word'),meaning=el('span',ko,'reading-meaning');
+ summary.append(original,meaning);
+ const body=el('div',null,'reading-body'),sound=el('div',null,'reading-sound');
+ showSound(sound,ipa);
+ const phonetic=sound.querySelector('.ipa'),hmbr=sound.querySelector('.tone-row');
+ const pronunciation=el('div',null,'reading-ipa');
+ pronunciation.append(phonetic);
+ const action=el('div',null,'reading-action');action.append(hmbr);
+ const b=el('button','▶ 듣기');b.type='button';b.addEventListener('click',()=>speak(b,word));action.append(b);
+ body.append(pronunciation,action);d.append(summary,body);
+ d.addEventListener('toggle',()=>{
+  if(!d.open&&activeAudio&&d.contains(activeAudio))stopAudio();
+ });
+ $('reading-cards').append(d);
+}
 window.addEventListener('pagehide',stopAudio);renderLetters();showLetter();renderVowels();renderTone();loadStrokeGuide();
 // CSS determines the layout; this button only controls narrow-screen disclosure.
 const writingToggle=$('writing-toggle');
