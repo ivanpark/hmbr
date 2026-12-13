@@ -14,7 +14,7 @@ const fmt=(x)=>x?'/'+String(x).trim().replace(/^[/]|[/]$/g,'')+'/':'미수록 ·
 const safeHref=url=>{try{const u=new URL(url);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}};
 let tab='essential',single=null,voices=[],sharedAudio=null,sharedPosting=false;
 const mobileView=window.matchMedia('(max-width: 700px)');
-let deckMode=simple&&mobileView.matches,viewOverride=false,deckId=null;
+let deckMode=simple&&mobileView.matches,viewOverride=false,deckId=null,accordionId=null;
 const deckReady=()=>simple&&!!$('deck-controls');
 function stopPlayback(){stopShared();cached.stop();window.speechSynthesis?.cancel();}
 function moveDeck(delta){const list=filtered();const at=list.findIndex(x=>x.id===deckId),next=list[at+delta];if(!next)return;stopPlayback();deckId=next.id;render();$('cards').scrollIntoView({block:'start',behavior:'auto'});}
@@ -168,7 +168,7 @@ function manageButtons(x){
   try{
    const res=await fetch(sharedBase+'/entries/'+x.id+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ko===undefined?{}:{ko}),signal:AbortSignal.timeout(180000)});
    const data=await res.json();if(!res.ok)throw Error(data.error||'변경 실패');
-   stopShared();single=null;if(data.entry?.id)deckId=data.entry.id;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':action==='upgrade'?'훈민바름 표기를 갱신했어요.':'회화를 수정했어요.');
+   stopShared();single=null;if(data.entry?.id){deckId=data.entry.id;accordionId=data.entry.id;}else accordionId=null;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':action==='upgrade'?'훈민바름 표기를 갱신했어요.':'회화를 수정했어요.');
   }catch(e){status.textContent=e.message;sharedStatus(e.message);}
   finally{sharedPosting=false;$('shared-submit').disabled=false;for(const b of row.querySelectorAll('button'))b.disabled=false;}
  };
@@ -188,11 +188,11 @@ function dialoguePronunciation(x,key){
  if(!simple&&ipa)block.append(elt('p',fmt(ipa),'ipa'));
  block.append(tonePreview(ipa));return block;
 }
-function simpleCard(x){
+function simpleCard(x,inAccordion=false){
  const isV=tab==='vocab',p=elt('article',null,'card '+(tab==='cheeky'?'fun':'focus'));
  p.id='entry-'+x.id;p.dataset.entry=x.id;
  if(x.title&&x.title!==x.ko)p.append(elt('span',x.title,'meta'));
- p.append(elt('h2',x.ko||x.title));
+ if(!inAccordion)p.append(elt('h2',x.ko||x.title));
  const body=elt('div',null,'solution');body.hidden=$('practice').checked&&!isV;
  if(body.hidden){const reveal=btn('표현 보기',()=>{body.hidden=!body.hidden;reveal.textContent=body.hidden?'표현 보기':'다시 가리기';reveal.setAttribute('aria-expanded',String(!body.hidden));});body.id='answer-'+x.id;reveal.setAttribute('aria-controls',body.id);reveal.setAttribute('aria-expanded','false');p.append(reveal);}
  const legacy=tab==='shared'&&x.content_version<2;
@@ -232,22 +232,48 @@ function card(x){
  return p;
 }
 function filtered(){const q=$('find').value.trim().normalize('NFC').toLocaleLowerCase();return DATA[tab].filter(x=>!q||Object.values(x).filter(v=>typeof v==='string').join(' ').normalize('NFC').toLocaleLowerCase().includes(q));}
+// Compact traveler list: create detailed cards only for the selected row.
+function accordionRow(item){
+ const row=elt('div',null,'travel-accordion-row');
+ const button=elt('button',null,'travel-accordion-trigger');button.type='button';
+ button.append(elt('span',item.ko||item.title,'travel-accordion-label'));
+ const arrow=elt('span','›','travel-accordion-arrow');arrow.setAttribute('aria-hidden','true');button.append(arrow);
+ const panel=elt('div',null,'travel-accordion-panel');panel.id='accordion-'+item.id;panel.hidden=true;
+ button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
+ const update=()=>{
+  const open=accordionId===item.id;
+  button.setAttribute('aria-expanded',String(open));panel.hidden=!open;
+  if(open&&!panel.firstChild)panel.append(simpleCard(item,true));
+  if(!open)panel.replaceChildren();
+ };
+ button.addEventListener('click',()=>{
+  stopPlayback();const previous=accordionId;accordionId=previous===item.id?null:item.id;
+  for(const other of $('cards').querySelectorAll('.travel-accordion-row')){
+   if(other===row||other.dataset.entry===previous)other.updateAccordion();
+  }
+  refreshPlaybackButtons();
+  if(accordionId===item.id)button.scrollIntoView({block:'nearest',behavior:'auto'});
+ });
+ row.dataset.entry=item.id;row.updateAccordion=update;row.append(button,panel);update();return row;
+}
 function render(){
  const list=filtered();
  const deck=deckReady()&&deckMode;
  if(deck&&!list.some(x=>x.id===deckId))deckId=list[0]?.id??null;
  const now=deck?list.filter(x=>x.id===deckId):single?list.filter(x=>x.id===single):list;
- const f=document.createDocumentFragment();for(const item of now)f.append(card(item));
+ const accordion=deckReady()&&!deck;
+ if(accordion&&!now.some(x=>x.id===accordionId))accordionId=null;
+ const f=document.createDocumentFragment();for(const item of now)f.append(accordion?accordionRow(item):card(item));
  if(!now.length)f.append(elt('p',tab==='shared'&&!DATA.shared.length?'아직 불러온 공동 회화가 없습니다. 연결 상태를 확인하거나 첫 표현을 추가하세요.':'일치하는 카드가 없습니다. 다른 낱말을 검색해 보세요.'));
  $('cards').replaceChildren(f);refreshPlaybackButtons();$('sharedCount').textContent=String(DATA.shared.length);
  $('resultCount').textContent=single?'한 장 연습 · 검색 결과 '+list.length+'개':now.length+'개 카드';
  $('pick').textContent=deck?'무작위 카드':single?'모두 보기':'한 장 뽑기';$('pick').disabled=!list.length;
- if(deckReady()){const index=list.findIndex(x=>x.id===deckId);$('deck-controls').hidden=!deck;$('deck-prev').disabled=index<=0;$('deck-next').disabled=index<0||index>=list.length-1;$('deck-position').textContent=list.length?(index+1)+' / '+list.length:'0 / 0';$('deck-toggle').textContent=deck?'전체 목록':'한 장 보기';$('deck-toggle').setAttribute('aria-pressed',String(deck));$('cards').classList.toggle('deck-active',deck);if(deck)$('resultCount').textContent='검색 결과 '+list.length+'개';}
+ if(deckReady()){const index=list.findIndex(x=>x.id===deckId);$('deck-controls').hidden=!deck;$('deck-prev').disabled=index<=0;$('deck-next').disabled=index<0||index>=list.length-1;$('deck-position').textContent=list.length?(index+1)+' / '+list.length:'0 / 0';$('deck-toggle').textContent=deck?'전체 목록':'한 장 보기';$('deck-toggle').setAttribute('aria-pressed',String(deck));$('cards').classList.toggle('deck-active',deck);$('cards').classList.toggle('accordion-active',accordion);$('resultCount').textContent='검색 결과 '+list.length+'개';$('pick').textContent='무작위 카드';}
  for(const a of document.querySelectorAll('[data-mode]'))a.setAttribute('aria-pressed',String(a.dataset.mode===tab));
 }
-for(const a of document.querySelectorAll('[data-mode]'))a.addEventListener('click',()=>{if(deckReady())stopPlayback();tab=a.dataset.mode;single=null;deckId=null;render();});
-$('find').addEventListener('input',()=>{if(deckReady())stopPlayback();single=null;deckId=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{const on=$('showTones').checked;for(const p of document.querySelectorAll('.lexical-curve')){if(on)p.removeAttribute('display');else p.setAttribute('display','none');}for(const p of document.querySelectorAll('.lexical-label'))p.hidden=!on;});$('enAccent').addEventListener('change',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();initAudio();});
-$('pick').addEventListener('click',()=>{const l=filtered();if(deckReady()&&deckMode){stopPlayback();const other=l.filter(x=>x.id!==deckId);deckId=(other.length?other[Math.floor(Math.random()*other.length)]:l[0])?.id??null;}else single=single?null:l[Math.floor(Math.random()*l.length)]?.id;render();});
+for(const a of document.querySelectorAll('[data-mode]'))a.addEventListener('click',()=>{if(deckReady())stopPlayback();tab=a.dataset.mode;single=null;deckId=null;accordionId=null;render();});
+$('find').addEventListener('input',()=>{if(deckReady())stopPlayback();single=null;deckId=null;accordionId=null;render();});$('practice').addEventListener('change',render);$('showTones').addEventListener('change',()=>{const on=$('showTones').checked;for(const p of document.querySelectorAll('.lexical-curve')){if(on)p.removeAttribute('display');else p.setAttribute('display','none');}for(const p of document.querySelectorAll('.lexical-label'))p.hidden=!on;});$('enAccent').addEventListener('change',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();initAudio();});
+$('pick').addEventListener('click',()=>{const l=filtered();if(deckReady()){stopPlayback();const current=deckMode?deckId:accordionId;const other=l.filter(x=>x.id!==current);deckId=(other.length?other[Math.floor(Math.random()*other.length)]:l[0])?.id??null;viewOverride=true;deckMode=true;accordionId=null;single=null;}else single=single?null:l[Math.floor(Math.random()*l.length)]?.id;render();});
 if(deckReady()){
  $('deck-prev').addEventListener('click',()=>moveDeck(-1));$('deck-next').addEventListener('click',()=>moveDeck(1));
  document.addEventListener('keydown',e=>{
@@ -255,8 +281,8 @@ if(deckReady()){
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const button=$(e.key==='ArrowLeft'?'deck-prev':'deck-next');if(!button.disabled){e.preventDefault();moveDeck(e.key==='ArrowLeft'?-1:1);}}
  });
 
- $('deck-toggle').addEventListener('click',()=>{viewOverride=true;stopPlayback();if(!deckMode&&single)deckId=single;single=null;deckMode=!deckMode;render();});
- mobileView.addEventListener('change',e=>{if(!viewOverride){stopPlayback();single=null;deckMode=e.matches;render();}});
+ $('deck-toggle').addEventListener('click',()=>{viewOverride=true;stopPlayback();if(!deckMode&&accordionId)deckId=accordionId;accordionId=null;single=null;deckMode=!deckMode;render();});
+ mobileView.addEventListener('change',e=>{if(!viewOverride){stopPlayback();single=null;accordionId=null;deckMode=e.matches;render();}});
  if(mobileView.matches)$('travel-add-panel')?.removeAttribute('open');
 }
 $('stop').addEventListener('click',()=>{stopShared();cached.stop();window.speechSynthesis?.cancel();$('audioState').textContent='재생을 멈췄습니다.';});
@@ -288,7 +314,7 @@ $('shared-form').addEventListener('submit',async e=>{
   const res=await fetch(sharedBase+'/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
   const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'생성 실패');
   if(!validShared(data.entry))throw Error('생성 결과 형식 오류');
-  $('shared-ko').value='';tab='shared';single=null;deckId=data.entry.id;$('find').value='';await refreshShared();render();if(deckReady()&&deckMode&&DATA.shared.some(x=>x.id===data.entry.id))$('cards').scrollIntoView({block:'start',behavior:'auto'});if(simple)sharedStatus(needsThaiGeneration(data.entry)?'기존 또는 미완성 표현 · 훈민바름 생성 버튼으로 다시 시도할 수 있어요.':'새 표현과 훈민바름이 저장됐어요!');else if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
+  $('shared-ko').value='';tab='shared';single=null;deckId=data.entry.id;accordionId=data.entry.id;$('find').value='';await refreshShared();render();if(deckReady()&&DATA.shared.some(x=>x.id===data.entry.id))$('cards').scrollIntoView({block:'start',behavior:'auto'});if(simple)sharedStatus(needsThaiGeneration(data.entry)?'기존 또는 미완성 표현 · 훈민바름 생성 버튼으로 다시 시도할 수 있어요.':'새 표현과 훈민바름이 저장됐어요!');else if(!data.entry.ipa||!data.entry.ga)sharedStatus('저장 완료 · 일부 IPA는 형식 검증 보류 (번역 및 음성은 이용 가능)');
  }catch(err){sharedStatus('생성 실패: '+err.message);}
  finally{sharedPosting=false;$('shared-submit').disabled=false;}
 });
