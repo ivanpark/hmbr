@@ -78,3 +78,23 @@
  .travel-simple .card details>button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.travel-simple{scroll-behavior:auto}}
+
+/* Full list stays a Korean-only index on every screen size. */
+.travel-simple #cards.accordion-active:not(.deck-active){grid-template-columns:minmax(0,1fr);gap:0;max-width:900px;margin-inline:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.travel-simple .travel-accordion-row{min-width:0}
+.travel-simple .travel-accordion-row+.travel-accordion-row{border-top:1px solid var(--line)}
+.travel-simple .travel-accordion-trigger{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:.75rem;text-align:left;border:0;border-radius:0;background:transparent;padding:.65rem .9rem;color:var(--ink);font-weight:650;font-size:1rem;line-height:1.4}
+.travel-simple .travel-accordion-row:first-child .travel-accordion-trigger{border-radius:11px 11px 0 0}
+.travel-simple .travel-accordion-row:last-child .travel-accordion-trigger[aria-expanded=false]{border-radius:0 0 11px 11px}
+.travel-simple .travel-accordion-trigger:focus-visible{outline-offset:-3px}
+.travel-simple .travel-accordion-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.travel-simple .travel-accordion-arrow{flex:none;color:var(--muted);font-size:1.35rem;line-height:1;transition:transform .15s}
+.travel-simple .travel-accordion-trigger[aria-expanded=true]{background:#e8eee5;color:var(--forest)}
+.travel-simple .travel-accordion-trigger[aria-expanded=true] .travel-accordion-label{white-space:normal;overflow-wrap:anywhere}
+.travel-simple .travel-accordion-trigger[aria-expanded=true] .travel-accordion-arrow{transform:rotate(90deg)}
+.travel-simple .travel-accordion-panel[hidden]{display:none}
+.travel-simple .travel-accordion-panel{padding:.35rem .65rem .65rem;background:var(--card)}
+.travel-simple .travel-accordion-panel>.card{border:0;border-radius:0;padding:.6rem .3rem .35rem;background:transparent}
+.travel-simple .travel-accordion-panel>.card .meta{display:block;margin-bottom:.35rem}
+@media(hover:hover){.travel-simple .travel-accordion-trigger:hover{background:#edf1e9}}
+@media(prefers-reduced-motion:reduce){.travel-simple .travel-accordion-arrow{transition:none}}
