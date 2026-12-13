@@ -93,7 +93,7 @@ function renderStrokeGuide(){
  strokeSVG.replaceChildren();const g=strokeData?.glyphs?.[selected.char];
  strokeButton.disabled=!g;
  strokeSVG.closest('.trace-box').classList.toggle('has-strokes',!!g);
- if(!g){strokeSVG.hidden=true;return;}
+ if(!g){strokeSVG.setAttribute('hidden','');return;}
  const {minX,minY,maxX,maxY}=g.bbox;
  const side=Math.max(maxX-minX,maxY-minY)+.9;
  strokeSVG.setAttribute('viewBox',[(minX+maxX-side)/2,(minY+maxY-side)/2,side,side].join(' '));
@@ -104,7 +104,7 @@ function renderStrokeGuide(){
   const p=svgNode('path',{d,pathLength:1,'stroke-dasharray':'1','stroke-dashoffset':'1'});
   ink.append(p);strokeParts.push({ink:p,lift:lifts.has(i)});
  });
- strokeSVG.append(base,ink);strokeSVG.hidden=!guideVisible;
+ strokeSVG.append(base,ink);strokeSVG.toggleAttribute('hidden',!guideVisible);
  strokeStatus.textContent='필순 본보기 · '+g.penStrokes.length+'회 펜을 대어 쓰기';
 }
 async function loadStrokeGuide(){
@@ -140,7 +140,7 @@ function clearTrace(){ctx.clearRect(0,0,canvas.width,canvas.height);pointer=null
 function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];}
 canvas.addEventListener('pointerdown',e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);ctx.strokeStyle='#193f33';ctx.fillStyle='#193f33';ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';const [x,y]=point(e);ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fill();ctx.beginPath();ctx.moveTo(x,y);});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;ctx.lineTo(...point(e));ctx.stroke();});for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===pointer)pointer=null;});
-$('trace-clear').addEventListener('click',clearTrace);$('trace-toggle').addEventListener('click',()=>{guideVisible=!guideVisible;$('trace-guide').hidden=!guideVisible;strokeSVG.hidden=!guideVisible||!strokeData;stopStrokeDemo();$('trace-toggle').setAttribute('aria-pressed',String(guideVisible));$('trace-toggle').textContent=guideVisible?'본보기 가리기':'본보기 보기';});
+$('trace-clear').addEventListener('click',clearTrace);$('trace-toggle').addEventListener('click',()=>{guideVisible=!guideVisible;$('trace-guide').hidden=!guideVisible;strokeSVG.toggleAttribute('hidden',!guideVisible||!strokeData);stopStrokeDemo();$('trace-toggle').setAttribute('aria-pressed',String(guideVisible));$('trace-toggle').textContent=guideVisible?'본보기 가리기':'본보기 보기';});
 $('class-filter').addEventListener('change',()=>{stopAudio();const f=$('class-filter').value;if(f!=='all'&&selected.group!==f){selected=letters.find(l=>l.group===f);showLetter();clearTrace();}renderLetters();});
 $('letter-known').addEventListener('click',()=>{known.has(selected.char)?known.delete(selected.char):known.add(selected.char);save();renderLetters();showLetter();});
 $('letter-audio').addEventListener('click',()=>speak($('letter-audio'),selected.char+' '+selected.word));
