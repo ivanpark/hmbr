@@ -462,7 +462,12 @@ try{
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=\"1\"]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
   await cmd('Page.navigate',{url:origin+'/vietnamese-mapping-lab.html'});
-  await wait("document.querySelectorAll('.mapping-table').length===4 && document.body.textContent.includes('저자 판정 전')",'Vietnamese experimental mapping review');
+  await wait("document.querySelectorAll('.mapping-table').length===4 && document.querySelectorAll('#vi-guide-tones .mapping-tone').length===8 && document.querySelectorAll('.mapping-char').length>30",'Vietnamese pronunciation guide');
+  for(const width of [320,390,650,1000]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
+    assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && [...document.querySelectorAll('.mapping-table thead tr')].every(r=>r.cells.length===3) && !/훈바|태국어|타이/.test(document.body.innerText)"));
+  }
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/phuquoc.html'});
   await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));
