@@ -468,6 +468,40 @@ try{
     assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && [...document.querySelectorAll('.mapping-table thead tr')].every(r=>r.cells.length===3) && !/훈바|태국어|타이/.test(document.body.innerText)"));
   }
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+
+  // Actual shipped fonts, not system substitutes. A one-cell advance is a
+  // necessary structural condition, not proof of a visually correct syllable.
+  const viFontReport=await evaluate(`(async()=>{
+    const onsets=[0x1114,0x115a,0x115e,0x112d,0x1141,0x113e,0x113f],
+      vowels=[0x1175,0x1166,0x1162,0x1173,0x1165,0x1161,0x116e,0x1169,0x1182,0x119e],
+      codas=[null,0x11c1,0x11c0,0x11bf,0x11b7,0x11ab,0x11bc];
+    const out=[];
+    for(const [family,file] of [['VIAuditSerif','HMBR-Myeongjo-YetHangul-Full.woff2'],['VIAuditSans','HMBR-BarunGothic-YetHangul-Full.woff2']]){
+      const face=new FontFace(family,'url(fonts/'+file+')');await face.load();document.fonts.add(face);
+      const ctx=document.createElement('canvas').getContext('2d');ctx.font='32px '+family;
+      const ref=ctx.measureText('가').width,rows=[];
+      for(const o of onsets){
+        const failures=[],samples=[];
+        for(const v of vowels)for(const c of codas){
+          const s=String.fromCodePoint(...[o,v,c].filter(x=>x!==null));
+          const width=ctx.measureText(s).width;samples.push(s);
+          if(Math.abs(width-ref)>1.6)failures.push({v,c,width});
+        }
+        const node=document.createElement('span');node.id=family+'-'+o;node.style.fontFamily=family;node.style.fontSize='32px';node.textContent=samples.join(' ');document.body.append(node);
+        rows.push({onset:o,pass:70-failures.length,failures});
+      }
+      out.push({family,file,loaded:face.status==='loaded',ref,rows});
+    }
+    return out;
+  })()`);
+  await cmd('DOM.enable');await cmd('CSS.enable');
+  const {root:viAuditRoot}=await cmd('DOM.getDocument');
+  for(const f of viFontReport)for(const row of f.rows){
+    const {nodeId}=await cmd('DOM.querySelector',{nodeId:viAuditRoot.nodeId,selector:'#'+f.family+'-'+row.onset});
+    row.platformFonts=(await cmd('CSS.getPlatformFontsForNode',{nodeId})).fonts;
+  }
+  console.log('HMBR_VI_FONT_AUDIT '+JSON.stringify(viFontReport));
+  await evaluate("document.querySelectorAll('[id^=VIAudit]').forEach(e=>e.remove())");
   await cmd('Page.navigate',{url:origin+'/phuquoc.html'});
   await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));
