@@ -4,26 +4,36 @@ import argparse, hashlib, json, os, pathlib, re, tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 DEST=ROOT/'assets'/'tts'
 VOICES={'en-US':'en-US-Standard-C','en-GB':'en-GB-Standard-A','en-AU':'en-AU-Standard-A','th-TH':'th-TH-Standard-A','vi-VN':'vi-VN-Standard-A'}
-def jobs():
-    html=(ROOT/'chiangmai.html').read_text(encoding='utf-8')
-    data=json.loads(re.search(r'<script[^>]*id="lessonData"[^>]*>(.*?)</script>',html,re.S).group(1))
+def jobs(locale=None):
+    if locale is not None and locale not in VOICES:
+        raise ValueError('Unsupported locale: '+locale)
+    selected=set(VOICES) if locale is None else {locale}
+    english=selected.intersection(('en-US','en-GB','en-AU'))
     out=set()
-    def add(locale,text):
-        if isinstance(text,str) and text.strip() and len(text.strip())<=500: out.add((locale,text.strip()))
-    for section in ('essential','cheeky','vocab'):
-        for item in data[section]:
-            for locale in VOICES:
-                if locale in ('en-US','en-GB','en-AU'): add(locale,item.get('en'))
-            if not re.search(r'คำเมือง|Northern Thai|북부 태국어',item.get('variety') or '',re.I):
-                for field in ('th','response_th','follow_th'): add('th-TH',item.get(field))
-    pack=json.loads((ROOT/'data'/'pilot-tourist-en-20261211.json').read_text(encoding='utf-8'))
-    for locale in ('en-US','en-GB','en-AU'):
-        for p in pack['phrases']:
-            add(locale,p['english'])
-            for w in p['words']: add(locale,w['spelling'])
-        for p in ('where is the hotel?','Where is the hotel?','where','is','the','hotel','boost','play','friend','cats','pass','hot','near','about','catch','pick it up','we can play','ten men','next day','button','winter','get me','docile','niche','herbs'): add(locale,p)
-    for card in json.loads((ROOT/'data'/'phuquoc-lesson-v01.json').read_text(encoding='utf-8'))['cards']:
-        add('vi-VN',card['vi'])
+    def add(lang,text):
+        if lang in selected and isinstance(text,str) and text.strip() and len(text.strip())<=500:
+            out.add((lang,text.strip()))
+    if english or 'th-TH' in selected:
+        data=json.loads((ROOT/'data'/'chiangmai-lesson.json').read_text(encoding='utf-8'))
+        for section in ('essential','cheeky','vocab'):
+            for item in data[section]:
+                for lang in english:
+                    add(lang,item.get('en'))
+                if 'th-TH' in selected and not re.search(r'คำเมือง|Northern Thai|북부 태국어',item.get('variety') or '',re.I):
+                    for field in ('th','response_th','follow_th'):
+                        add('th-TH',item.get(field))
+    if english:
+        pack=json.loads((ROOT/'data'/'pilot-tourist-en-20261211.json').read_text(encoding='utf-8'))
+        for lang in english:
+            for p in pack['phrases']:
+                add(lang,p['english'])
+                for w in p['words']: add(lang,w['spelling'])
+            for p in ('where is the hotel?','Where is the hotel?','where','is','the','hotel','boost','play','friend','cats','pass','hot','near','about','catch','pick it up','we can play','ten men','next day','button','winter','get me','docile','niche','herbs'):
+                add(lang,p)
+    if 'vi-VN' in selected:
+        data=json.loads((ROOT/'data'/'phuquoc-lesson-v01.json').read_text(encoding='utf-8'))
+        for card in data['cards']:
+            add('vi-VN',card['vi'])
     return out
 def filename(locale,text):
     return hashlib.sha256(json.dumps(['google-standard-v1',VOICES[locale],text,'MP3',1.0],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()+'.mp3'
@@ -37,8 +47,7 @@ def valid_mp3(p):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--generate',action='store_true',help='explicitly permit authenticated billable API calls');p.add_argument('--locale',choices=VOICES);p.add_argument('--text',help='optional additional exact phrase, requires --locale');p.add_argument('--max-new-chars',type=int,default=50000);a=p.parse_args()
     if a.text is not None and (not a.locale or not a.text.strip() or len(a.text.strip())>500):p.error('--text requires --locale and 1–500 characters')
-    todo=jobs() if a.text is None else {(a.locale,a.text.strip())}
-    if a.locale:todo={x for x in todo if x[0]==a.locale}
+    todo=jobs(a.locale) if a.text is None else {(a.locale,a.text.strip())}
     pending=[(l,t) for l,t in sorted(todo) if not valid_mp3(DEST/filename(l,t))]
     chars=sum(len(t) for l,t in pending)
     print(f'{len(todo)} unique requests; {len(pending)} new clips; {chars} new input characters')
