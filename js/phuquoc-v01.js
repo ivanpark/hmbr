@@ -1,3 +1,4 @@
+import {createCachedAudio} from './audio/cached.js?v=2';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {TONES,syllables,toneOf} from './vietnamese-tone-v01.js';
 const $=id=>document.getElementById(id),research=document.body.classList.contains('research');
@@ -12,9 +13,10 @@ let shared=[],sharedReady=false,posting=false,remoteAudio=null,sharedRequest=0;
 const base=sharedEndpoint+'/vi';
 let mode='essential',index=0,deck=!research&&matchMedia('(max-width: 719px)').matches,active=null,serial=0;
 function voices(){return (synth?.getVoices()||[]).filter(v=>/^vi(?:[-_]|$)/i.test(v.lang));}
-function stop(){serial++;synth?.cancel();if(remoteAudio){remoteAudio.pause();remoteAudio=null;}if(active){active.textContent=active.dataset.label||'▶ 베트남어 듣기';active.setAttribute('aria-pressed','false');active=null;}}
+function stop(){serial++;cached.stop();synth?.cancel();if(remoteAudio){remoteAudio.pause();remoteAudio=null;}if(active){active.textContent=active.dataset.label||'▶ 베트남어 듣기';active.setAttribute('aria-pressed','false');active=null;}}
 function audio(b,txt){const same=active===b;stop();if(same)return;const v=voices()[0];if(!v||!window.SpeechSynthesisUtterance){$('status').textContent='이 기기에 베트남어 음성이 없어요. 베트남어 원문을 보여 주세요.';return;}const n=serial,u=new SpeechSynthesisUtterance(txt);u.voice=v;u.lang=v.lang;u.rate=.82;b.textContent='■ 듣기 중지';b.setAttribute('aria-pressed','true');active=b;$('status').textContent='기기 음성 재생 중 · 남부 발음 보장 안 됨';u.onend=()=>{if(n===serial){stop();$('status').textContent='재생 완료';}};u.onerror=()=>{if(n===serial){stop();$('status').textContent='음성을 재생하지 못했어요.';}};synth.speak(u);}
-function audioState(){for(const b of document.querySelectorAll('.listen'))b.disabled=b.dataset.remote!=='1'&&!voices().length;$('status').textContent=voices().length?'베트남어 기기 음성 사용 가능 · 지역 발음 미확인':'베트남어 기기 음성 없음 · 원문을 보여 주세요.';}
+function audioState(){for(const b of document.querySelectorAll('.listen'))b.disabled=b.dataset.remote!=='1'&&!cached.lookup('vi-VN',b.dataset.speech||'')&&!voices().length;if(!active)$('status').textContent=cached.hasLocale('vi-VN')?'Google 저장 음성 사용 가능 · 지역 발음 미확인':voices().length?'베트남어 기기 음성 사용 가능 · 지역 발음 미확인':'베트남어 음성 준비 전 · 원문을 보여 주세요.';}
+const cached=createCachedAudio({onReady:audioState,onStatus:s=>{if(s==='playing')$('status').textContent='Google 저장 음성 재생 중';if(['ended','error','unavailable'].includes(s)){stop();$('status').textContent=s==='ended'?'재생 완료':'저장 음성을 재생하지 못했어요.';}}});
 function filtered(){const q=$('find').value.trim().toLowerCase();return (mode==='shared'?shared:data.filter(c=>c.mode===mode)).filter(c=>[c.ko,c.vi,c.hangul,c.topic,c.en].some(x=>String(x||'').toLowerCase().includes(q)));}
 function researchCard(c){const a=make('article',null,'card');a.append(make('p',c.topic||'회화','muted'),make('h2',c.ko));if(c.hangul)a.append(make('p',c.hangul,'hangul'),make('p','한글로 읽기 · 근사 표기','muted'));else a.append(make('p','한글 소리표기 미등록','muted'));const v=make('p',c.vi,'vi');v.lang='vi';a.append(v);a.append(listen(c,'vi-VN','phrase',c.vi));const d=make('details');if(research)d.open=true;d.append(make('summary','소리 높낮이 보기'));const row=make('div',null,'tone-row');for(const w of syllables(c.vi))row.append(tone(w));d.append(row,make('p','남부 성조 모식도 · 실제 녹음의 측정값이 아니에요.','muted'));a.append(d);if(validShared(c))a.append(sharedExtras(c));return a;}
 let openCard=null;
@@ -61,7 +63,7 @@ function sharedStatus(msg){$('shared-status').textContent=msg;$('shared-submit')
 function listen(c,locale,kind,txt){
  const remote=validShared(c),label=locale==='en-GB'?'▶ 영어 듣기':'▶ 베트남어 듣기';
  const b=button(label,()=>{
-  if(!remote){audio(b,txt);return;}
+  if(!remote){if(cached.lookup(locale,txt)){const same=active===b;stop();if(same)return;active=b;b.textContent='■ 듣기 중지';b.setAttribute('aria-pressed','true');$('status').textContent='저장 음성 재생 준비 중';cached.play(locale,txt,.83);return;}audio(b,txt);return;}
   const same=active===b;stop();if(same)return;
   const n=serial,a=new Audio(base+'/audio/'+c.id+'/'+locale+'-'+kind+'.mp3');
   remoteAudio=a;active=b;a.playbackRate=.82;b.textContent='■ 듣기 중지';b.setAttribute('aria-pressed','true');
@@ -70,7 +72,7 @@ function listen(c,locale,kind,txt){
   const failed=()=>{if(n===serial){stop();$('status').textContent='서버 음성을 재생하지 못했어요.';}};
   a.onerror=failed;a.play().catch(failed);
  },'listen small');
- b.dataset.label=label;b.dataset.remote=remote?'1':'0';b.disabled=!remote&&!voices().length;b.setAttribute('aria-pressed','false');return b;
+ b.dataset.label=label;b.dataset.remote=remote?'1':'0';b.dataset.speech=txt;b.disabled=!remote&&!cached.lookup(locale,txt)&&!voices().length;b.setAttribute('aria-pressed','false');return b;
 }
 function sharedExtras(c){
  const box=make('div');box.append(make('p','AI 생성 · 한글 근사 표기 · 원어민 검수 전','muted'),make('p',c.en),listen(c,'en-GB','phrase',c.en));
@@ -130,4 +132,4 @@ if(personal.length){
 document.querySelector('a[href="#vietnamese-tones"]')?.addEventListener('click',()=>{$('vietnamese-tones').open=true;});
 if(['hmbr.co.kr','www.hmbr.co.kr'].includes(location.hostname))refreshShared();else sharedStatus('공동 회화장 · 공식 사이트에서 연결할 수 있어요.');
 
-synth?.addEventListener('voiceschanged',audioState);window.addEventListener('pagehide',stop);render();if(data.length)audioState();
+synth?.addEventListener('voiceschanged',audioState);window.addEventListener('pagehide',stop);render();if(data.length)audioState();cached.load();

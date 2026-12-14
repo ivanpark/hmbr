@@ -9,7 +9,7 @@ export function createCachedAudio({onStatus=()=>{},onReady=()=>{},fetcher=global
    const r=await fetcher(new URL('manifest.json',root),{cache:'no-cache'});
    if(!r.ok)throw Error('manifest unavailable');
    const doc=await r.json();if(doc.schema!=='barumi-tts-cache/1'||!Array.isArray(doc.entries))throw Error('bad manifest');
-   data=new Map(doc.entries.filter(e=>['en-US','en-GB','en-AU','th-TH'].includes(e.locale)&&typeof e.text==='string'&&/^[a-f0-9]{64}\.mp3$/.test(e.file)&&typeof e.voice==='string'&&e.voice.startsWith(e.locale+'-')).map(e=>[key(e.locale,e.text),e]));
+   data=new Map(doc.entries.filter(e=>['en-US','en-GB','en-AU','th-TH','vi-VN'].includes(e.locale)&&typeof e.text==='string'&&/^[a-f0-9]{64}\.mp3$/.test(e.file)&&typeof e.voice==='string'&&e.voice.startsWith(e.locale+'-')).map(e=>[key(e.locale,e.text),e]));
   }catch{data=new Map();}
   onReady();
  }
