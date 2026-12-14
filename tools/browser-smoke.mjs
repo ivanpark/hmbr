@@ -1,6 +1,6 @@
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
-import {mkdtemp,readFile,rm,stat} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,stat,writeFile,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
@@ -473,6 +473,10 @@ try{
   }
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
 
+  await mkdir('review-evidence',{recursive:true});
+  await evaluate("document.querySelectorAll('.vi-articulation').forEach(d=>d.open=false)");
+  const screenshot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile('review-evidence/vietnamese-guide-390.png',Buffer.from(screenshot.data,'base64'));
   // Actual shipped fonts, not system substitutes. A one-cell advance is a
   // necessary structural condition, not proof of a visually correct syllable.
   const viFontReport=await evaluate(`(async()=>{
@@ -505,7 +509,26 @@ try{
     row.platformFonts=(await cmd('CSS.getPlatformFontsForNode',{nodeId})).fonts;
   }
   console.log('HMBR_VI_FONT_AUDIT '+JSON.stringify(viFontReport));
-  await evaluate("document.querySelectorAll('[id^=VIAudit]').forEach(e=>e.remove())");
+  await writeFile('review-evidence/vietnamese-font-audit.json',JSON.stringify(viFontReport,null,2));
+  await evaluate(`(()=>{
+    document.querySelectorAll('[id^=VIAudit]').forEach(e=>e.remove());
+    const panel=document.createElement('section');panel.id='vi-audit-samples';panel.style.cssText='background:#fff;color:#111;padding:12px;position:absolute;inset:0 auto auto 0;width:100%;z-index:99999';
+    for(const family of ['VIAuditSerif','VIAuditSans']){
+      const title=document.createElement('h2');title.textContent=family;panel.append(title);
+      for(const o of [0x1114,0x115a,0x115e,0x112d,0x1141,0x113e,0x113f]){
+        const line=document.createElement('div');line.style.cssText='display:flex;align-items:center;gap:12px;font-size:28px;line-height:1.3';
+        const label=document.createElement('span');label.textContent=o.toString(16).toUpperCase();label.style.cssText='font:12px monospace;width:38px';line.append(label);
+        for(const [v,c] of [[0x1161,null],[0x1166,0x11ab],[0x116e,0x11bc],[0x1182,0x11bf],[0x1173,0x11c1]]){
+          const s=document.createElement('span');s.style.fontFamily=family;s.textContent=String.fromCodePoint(...[o,v,c].filter(x=>x!==null));line.append(s);
+        }
+        panel.append(line);
+      }
+    }document.body.append(panel);window.scrollTo(0,0);
+  })()`);
+  const sampleShot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile('review-evidence/vietnamese-font-samples.png',Buffer.from(sampleShot.data,'base64'));
+  await evaluate("document.querySelector('#vi-audit-samples').remove()");
+
   await cmd('Page.navigate',{url:origin+'/phuquoc.html'});
   await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));

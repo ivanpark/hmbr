@@ -29,6 +29,12 @@ jobs:
         run: npm run build
       - name: Verify optical rendering in mobile-size Chromium
         run: node tools/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vietnamese-review-evidence
+          path: review-evidence/
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
