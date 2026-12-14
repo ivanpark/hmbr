@@ -484,7 +484,7 @@ try{
   // Actual shipped fonts, not system substitutes. A one-cell advance is a
   // necessary structural condition, not proof of a visually correct syllable.
   const viFontReport=await evaluate(`(async()=>{
-    const onsets=[0x1114,0x115a,0x115e,0x112d,0x1141,0x113e,0x113f],
+    const onsets=[0x1114,0x115a,0x115e,0x112d,0x1141,0xa96c,0x1130],
       vowels=[0x1175,0x1166,0x1162,0x1173,0x1165,0x1161,0x116e,0x1169,0x1182,0x119e],
       codas=[null,0x11c1,0x11c0,0x11bf,0x11b7,0x11ab,0x11bc];
     const out=[];
@@ -521,13 +521,19 @@ try{
     row.platformFonts=(await cmd('CSS.getPlatformFontsForNode',{nodeId})).fonts;
   }
   console.log('HMBR_VI_FONT_AUDIT '+JSON.stringify(viFontReport));
+  for(const font of viFontReport)for(const cp of [0xa96c,0x1130]){
+    const row=font.rows.find(r=>r.onset===cp);
+    assert.ok(row&&row.pass===70&&row.platformFonts.length===1&&row.platformFonts[0].isCustomFont&&row.platformFonts[0].familyName.includes('HMBR'),'Vietnamese retroflex candidate failed production font composition or used fallback: '+cp.toString(16));
+  }
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('.mapping-table-vi tbody tr')).some(r=>r.cells[1].textContent==='ʂ'&&r.querySelector('[data-jamo]')?.dataset.jamo.codePointAt(0)===0xa96c)&&Array.from(document.querySelectorAll('.mapping-table-vi tbody tr')).some(r=>r.cells[1].textContent==='ʐ'&&r.querySelector('[data-jamo]')?.dataset.jamo.codePointAt(0)===0x1130)"));
+
   await writeFile('review-evidence/vietnamese-font-audit.json',JSON.stringify(viFontReport,null,2));
   await evaluate(`(()=>{
     document.querySelectorAll('[id^=VIAudit]').forEach(e=>e.remove());
     const panel=document.createElement('section');panel.id='vi-audit-samples';panel.style.cssText='background:#fff;color:#111;padding:12px;position:absolute;inset:0 auto auto 0;width:100%;z-index:99999';
     for(const family of ['VIAuditSerif','VIAuditSans']){
       const title=document.createElement('h2');title.textContent=family;panel.append(title);
-      for(const o of [0x1114,0x115a,0x115e,0x112d,0x1141,0x113e,0x113f,0x1109,0x110a]){
+      for(const o of [0x1114,0x115a,0x115e,0x112d,0x1141,0xa96c,0x1130,0x1109,0x110a]){
         const line=document.createElement('div');line.style.cssText='display:flex;align-items:center;gap:12px;font-size:22px;line-height:1.2';
         const label=document.createElement('span');label.textContent=o.toString(16).toUpperCase();label.style.cssText='font:12px monospace;width:38px';line.append(label);
         for(const [v,c] of [[0x1161,null],[0x1166,0x11ab],[0x116e,0x11bc],[0x1182,0x11bf],[0x1173,0x11c1]]){
