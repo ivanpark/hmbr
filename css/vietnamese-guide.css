@@ -5,6 +5,8 @@
 .mapping-table-vi th,.mapping-table-vi td{overflow-wrap:anywhere}
 .mapping-table-vi .vi-spelling{font-size:1rem;line-height:1.45}
 .mapping-table-vi .vi-state{display:block;font-size:.8rem;line-height:1.3}
-#vi-guide-tones{grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-vi-guide-tones]{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.vi-guide-grid{grid-template-columns:1fr}}
-@media(max-width:420px){.mapping-table-vi thead th{font-size:.8rem;padding:.35rem .2rem}#vi-guide-tones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.mapping-table-vi thead th{font-size:.8rem;padding:.35rem .2rem}[data-vi-guide-tones]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.vi-guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.vi-guide-grid{grid-template-columns:1fr}}.vi-guide .mapping-note summary{flex-wrap:wrap;gap:.4rem .8rem}.vi-guide .vi-research,.vi-guide .vi-articulation{margin:.7rem 0}.vi-guide .mapping-tone{overflow-wrap:anywhere}.vi-guide .mapping-glyph{font-size:1.5rem}.vi-guide .vi-state{color:#4e5f56}

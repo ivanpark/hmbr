@@ -441,7 +441,7 @@ try{
   await cmd('Page.addScriptToEvaluateOnNewDocument',{source:'('+((fixture)=>{const original=window.fetch.bind(window);let entries=[];window.fetch=async(input,opts={})=>{const url=String(input);if(url.endsWith('/vi/entries')){if(opts.method==='POST'){entries=[fixture];return new Response(JSON.stringify({entry:fixture}),{status:200});}return new Response(JSON.stringify({entries}),{status:200});}return original(input,opts);};}).toString()+')('+JSON.stringify(viFixture)+')'});
   await cmd('Page.navigate',{url:origin+'/phuquoc-travel.html'});
   await wait("document.querySelector('#cards .hangul') && document.querySelector('#pos').textContent==='1 / 30'",'Vietnamese learner card');
-  assert.ok(await evaluate("document.querySelector('#vietnamese-mapping') && document.querySelector('[data-mode=shared]') && document.querySelector('#shared-ko') && !document.querySelector('#personal-form')"));
+  assert.ok(await evaluate("document.querySelector('#vietnamese-mapping .mapping-table') && document.querySelector('[data-mode=shared]') && document.querySelector('#shared-ko') && !document.querySelector('#personal-form')"));
   await evaluate("document.querySelector('#next').click()");
   assert.ok(await evaluate("document.querySelector('#pos').textContent==='2 / 30' && document.querySelector('#cards h2').textContent==='감사합니다'"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
@@ -462,7 +462,7 @@ try{
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=\"1\"]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
   await cmd('Page.navigate',{url:origin+'/vietnamese-mapping-lab.html'});
-  await wait("document.querySelectorAll('.mapping-table').length===4 && document.querySelectorAll('#vi-guide-tones .mapping-tone').length===8 && document.querySelectorAll('.mapping-char').length>30",'Vietnamese pronunciation guide');
+  await wait("document.querySelectorAll('.mapping-table').length===4 && document.querySelectorAll('[data-vi-guide-tones] .mapping-tone').length===8 && document.querySelectorAll('.mapping-char').length>30 && document.querySelectorAll('.mapping-note').length===51",'Vietnamese pronunciation guide');
   for(const width of [320,390,650,1000]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
     assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && [...document.querySelectorAll('.mapping-table thead tr')].every(r=>r.cells.length===3) && !/훈바|태국어|타이/.test(document.body.innerText)"));
