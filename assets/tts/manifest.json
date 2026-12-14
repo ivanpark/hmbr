@@ -5704,6 +5704,854 @@
       "file": "804cab1d3479cbf36cb231a8399d00535368fd2498bafe04809dbf132321fbac.mp3",
       "provider": "google-cloud-standard",
       "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ba",
+      "voice": "vi-VN-Standard-A",
+      "file": "3e81d1bb24da97506b0d78ff61ecd308c90ecf6dc331adffef8b976aec1c36d1.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Bao nhiêu tiền?",
+      "voice": "vi-VN-Standard-A",
+      "file": "74b284ce95371a0140f3259f06f4e361ee311178baf98b29617e9507916226e5.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Bia",
+      "voice": "vi-VN-Standard-A",
+      "file": "9d4d7d21a1c9f795484961ff29ca95e709fe7b9658494ef68e430f5b4dccedad.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Biển",
+      "voice": "vi-VN-Standard-A",
+      "file": "ad6e3bef6387d9dd74199593dff8e63d7236652528505d3fc88638914fbb3d2b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Bạn nói tiếng Anh được không?",
+      "voice": "vi-VN-Standard-A",
+      "file": "4fcfdcc960d95838e4c8c11aaba2b9d8b9b971edda79e3988b7d66aabbc7b6f8.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Bảy",
+      "voice": "vi-VN-Standard-A",
+      "file": "ba33475a05d15c8022f61b3e6ad90e48ee259658a86eb84c86bef546e7556a04.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Bị bệnh",
+      "voice": "vi-VN-Standard-A",
+      "file": "c88ee75032ea9ecb76c3ddaa36e7db2f0182b5b4d8918e45ec31c3a961a0a1bc.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Bốn",
+      "voice": "vi-VN-Standard-A",
+      "file": "b1a0022cc9053e71694e525dd75c5dbb2a40d9cef23d370b9c2d2951ef15c76f.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Bớt chút đi",
+      "voice": "vi-VN-Standard-A",
+      "file": "0a9598005158dfa97a2936209ea674ba24d206bebd1dfcb00149406bf3362c4c.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cay",
+      "voice": "vi-VN-Standard-A",
+      "file": "99ad36b6c60803ef3001476eeb0d9920c2e2cffb213b677edf0f19c4cde73a24.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cay ít thôi",
+      "voice": "vi-VN-Standard-A",
+      "file": "cd4f3283b55a9f4cefeba5f5886d73f029f6eac534a6b39d779dff0d02c94c9b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cho tôi cái này",
+      "voice": "vi-VN-Standard-A",
+      "file": "0dd531873227ccb78ee3837988ee43a3ab7dd1ab0b61c404efdfe8cd6ff0b661.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cho tôi khăn",
+      "voice": "vi-VN-Standard-A",
+      "file": "a767e27de9699cda48dd726bef225f8ccb43c25cd24d1bea3cec3878e9765fcc.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cho tôi nước",
+      "voice": "vi-VN-Standard-A",
+      "file": "07ec54f3a9137294dada09d49f3b3b740ef159f5af1760a6b4e81ff4bd36f5ab.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cho tôi xem thực đơn",
+      "voice": "vi-VN-Standard-A",
+      "file": "f6609722973809b070bd3e9dae7fed13ed53083d000e6421f5c6c5e03e7fc895.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cho tôi đến sân bay",
+      "voice": "vi-VN-Standard-A",
+      "file": "e2b244c33159f53d390b02e8baffdfcd160f008586ce5ba0ae3d1c9c944feeb8.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cho tôi đến đây",
+      "voice": "vi-VN-Standard-A",
+      "file": "33bfe479b4f2e2d322688ea73d41c69623c63f833571a7bf948de0527af8e25a.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Chua",
+      "voice": "vi-VN-Standard-A",
+      "file": "ff4ece4b5dbbe4b380070596e492a4baa1afa743d7805abf69fdcd95890fd640.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Chín",
+      "voice": "vi-VN-Standard-A",
+      "file": "27b44bca1cf90675abb07e6d59f1f89234b8da416ed7d4c626374331384f214b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Chợ",
+      "voice": "vi-VN-Standard-A",
+      "file": "feeb878fe768e21ad0f75dc2289b80e362096a5cefdb69d6158f8fe06003140a.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Chụp hình đẹp giùm nhé!",
+      "voice": "vi-VN-Standard-A",
+      "file": "e8ae52643905ecd18456326fc48678fe82a6bbaf61e68b8c7d3d0102aa07dd0b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cà phê",
+      "voice": "vi-VN-Standard-A",
+      "file": "910b7f2093dbf043d153cfda0458a7d36bb330bdc2477c4b8d3b0d40770428a3.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cơm",
+      "voice": "vi-VN-Standard-A",
+      "file": "ad8a9dfd6de83c76e9ce796a746035b80887507d1e5635f14ab3e4f405830584.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Cảm ơn",
+      "voice": "vi-VN-Standard-A",
+      "file": "e70eaff5d19c085d365460c662cafa94c3c02cadc0e86d1302f5c1cc87f9fb82.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Dạ",
+      "voice": "vi-VN-Standard-A",
+      "file": "399564ebc8f8225d24d3b2ba81a720518645bb6d9616fbace5099f3851c1f991.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Dạ không",
+      "voice": "vi-VN-Standard-A",
+      "file": "cbdd9826c5ef2d3f4658ba67939a0d1f8936ca7fc22846483d6c1e9f6138fc61.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Dạ, được",
+      "voice": "vi-VN-Standard-A",
+      "file": "e347b69e944b4f39c607d107f17997374012b457582fe191ebff4e402b4d83e9.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Dừa",
+      "voice": "vi-VN-Standard-A",
+      "file": "4fb901a4e4a75f48af1d34a77641130484b941fbd68e4e64b0ff0563336f7be0.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Dừng ở đây",
+      "voice": "vi-VN-Standard-A",
+      "file": "1c85e9f4d03a814f81bbeb138ab144c0f52eeece1eb556497232859e225a4ff9.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Giúp tôi với",
+      "voice": "vi-VN-Standard-A",
+      "file": "492891e90f5b3439a0ee8fc2ed0a4bccb3df31a67e28b9c5801ef620435fff1f.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Giúp tôi với!",
+      "voice": "vi-VN-Standard-A",
+      "file": "25c35f45495afa03e3b1a71cb84d1f6cdc74a12b7a5ecfc8d19a562511b1e13b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Gần",
+      "voice": "vi-VN-Standard-A",
+      "file": "871b4dd2d86fe94b7ad88842c1491c754783c41ca69a61c3751432edd581af31.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Hai",
+      "voice": "vi-VN-Standard-A",
+      "file": "012451e588cd0eb5712c9bb6092db0aa3059cc4c7093be680145fa40351d7062.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Hôm nay không ăn kiêng!",
+      "voice": "vi-VN-Standard-A",
+      "file": "c1f06c148eab831535e869dce9d888a80316fe6bdc2faa3fa748e46cc748eab9.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Hải sản",
+      "voice": "vi-VN-Standard-A",
+      "file": "c9f212dd33df888d213df9bb7358a6b3bb15c4d699482e2175b61bf1d4822891.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Hồ bơi",
+      "voice": "vi-VN-Standard-A",
+      "file": "873bcd7d82eb0b2b61e2affc557e88a9c05c1ad88406ca8553cb885419e73d4b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Hồ bơi ở đâu?",
+      "voice": "vi-VN-Standard-A",
+      "file": "d89b18c2e94f2219af150179096209ae14b3a305bf07acb16273c7533afb2337.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Khách sạn",
+      "voice": "vi-VN-Standard-A",
+      "file": "03880166f8fe41c625b68559d68006d141073316c092c2489071c3652ca64d8a.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Khát nước",
+      "voice": "vi-VN-Standard-A",
+      "file": "7e791b2b70e444edf76dc1264f4d7dca4decfb6f29869a1a3e3fd59ab3e6914e.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Không cay",
+      "voice": "vi-VN-Standard-A",
+      "file": "29867a60f40d64bcc9419ba7f57b0c7399343ef75bf92e34b1fc8599cc3523a0.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Không lấy đá",
+      "voice": "vi-VN-Standard-A",
+      "file": "9282c5530c30441a44fe45290eb3a13535b03654606a1fb2701fe6010973e035.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Không sao",
+      "voice": "vi-VN-Standard-A",
+      "file": "fc5fe3d0e630e93db66acecd7cad3b49501771a56e5416824dba2125af6c03eb.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Làm bạn nha!",
+      "voice": "vi-VN-Standard-A",
+      "file": "cddd087b5fa99ef2071bcf02c18ca39b09a0f380a51c47c2919382fdf9c7dd1e.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Lạnh",
+      "voice": "vi-VN-Standard-A",
+      "file": "0b43ab8974181c5bb886066d654d13fe4058eb3ea440fca937302c4f5e510756.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Lạt",
+      "voice": "vi-VN-Standard-A",
+      "file": "8a5b8d1aa613311a429102f5c8de390d95b5447acdfb162a16477420e3665288.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Lớn",
+      "voice": "vi-VN-Standard-A",
+      "file": "6a99bc727adda3c92b14b26659b8e49f2b9cc747c07c1ce170c58dfae66bda5f.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Mát",
+      "voice": "vi-VN-Standard-A",
+      "file": "5a2de189126b3d87096eb19697ada9adbbf08b9b4fc4961f31843e05666fc9ce.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Mười",
+      "voice": "vi-VN-Standard-A",
+      "file": "325b72d63a369db87c778f9670f4ed11c40d84a01cc22893d92b56d2cd2b5f0c.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Mười ngàn",
+      "voice": "vi-VN-Standard-A",
+      "file": "787677269ecb7f35f8cccac76221a6adc9e124fcb12a1ff35ce38c7b11e231b3.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Mất bao lâu?",
+      "voice": "vi-VN-Standard-A",
+      "file": "82fbdf854d9c434d2f8ebc4257af8b94fb9eb63ee8773adfc9f91fb487db41c2.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Mắc",
+      "voice": "vi-VN-Standard-A",
+      "file": "b13cd28020d078f6308ed59456819222114af574e17ce7646b9eb1e51d7dfe56.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Mặn",
+      "voice": "vi-VN-Standard-A",
+      "file": "3b4423533074cbe27df27879ff76a9b6e3c809c31d4107072f17e7f6389460cf.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Mệt",
+      "voice": "vi-VN-Standard-A",
+      "file": "bdf957a5d6f3bed82458594a208c857580a8d4d9896050a6d4e01f31dba078fe.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Một",
+      "voice": "vi-VN-Standard-A",
+      "file": "6b6d96314c8d207d319c92b39418a007464cc7b0dbb61d1eab51cd7b9c213c36.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Một chút",
+      "voice": "vi-VN-Standard-A",
+      "file": "c55c1a34b5d922741516474ebb3627c3583a5835fb287b213678b0ff5bd71254.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Một lần nữa!",
+      "voice": "vi-VN-Standard-A",
+      "file": "93ef0c5729b993116a4b935dd710744b1d04deba2bb0e486b76cb90664ca487d.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Một trăm ngàn",
+      "voice": "vi-VN-Standard-A",
+      "file": "e0716f6d1eb4558d0a2bf7cb8d3cec7582620529e6100b0ae71cee6c5e55ad23.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Một, hai, ba, vô!",
+      "voice": "vi-VN-Standard-A",
+      "file": "5f03705cb6e78eaf02e2e557513097791977c69272df53abe039340c815d74de.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ngon",
+      "voice": "vi-VN-Standard-A",
+      "file": "f4076855d833815f1be3bc9715e9538a865ef0b67e2e5e0820d9a4e94de6f1e4.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ngon quá!",
+      "voice": "vi-VN-Standard-A",
+      "file": "f91a02eb85df7467808213fa046e03b87c95306bab6555ac50711b064f17a69c.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ngàn",
+      "voice": "vi-VN-Standard-A",
+      "file": "b1ed524871ce9f8ec10ad294e9f96c653de4de1bbaaa7e8d99124e031d3cebca.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ngọt",
+      "voice": "vi-VN-Standard-A",
+      "file": "cb94d5ff5451c9ce4a4595d6d7ed8ff36ea33bfdffe5bf81cc234f3580b6652d.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nhiều",
+      "voice": "vi-VN-Standard-A",
+      "file": "feaa58c50a829c0bab64ffbfd7d607d358110c2fd632d7163b743e234b440ee6.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nhà vệ sinh",
+      "voice": "vi-VN-Standard-A",
+      "file": "9bd7cc1661dfa08eefb01c1e160c162e6eaca0c393848412fdff38d95e869fe2.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nhà vệ sinh ở đâu?",
+      "voice": "vi-VN-Standard-A",
+      "file": "8899bb3aa946128363c2eac941225bc78b1c23490e4290fdc2ac66b73945698b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nhỏ",
+      "voice": "vi-VN-Standard-A",
+      "file": "30df3c370f227e8b441886b46d4460572d78c20711016f9e92619b27da85e67b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nói chậm giùm",
+      "voice": "vi-VN-Standard-A",
+      "file": "6c455c0279668b2091912545a66d14ef7566dbfaa798c10ce064ea26f134cc8d.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nói chậm thôi",
+      "voice": "vi-VN-Standard-A",
+      "file": "f696256d7c5cc2f6082c04f4eab67191e89e0d1c829bb280ab603e8fc08be233.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nóng",
+      "voice": "vi-VN-Standard-A",
+      "file": "b7e531d9672f3faf314c33d6fd30f151268f64a00545c89441496166efbc8d18.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Năm",
+      "voice": "vi-VN-Standard-A",
+      "file": "eaf863712cc4c9f1ef07e636ac753d301334a1717ea87b76e49a1e70090070be.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Nước",
+      "voice": "vi-VN-Standard-A",
+      "file": "2dc3d8d08c0b2c2c256b75418122bec7f90d95055c8486111e154f792d63cf54.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Phải",
+      "voice": "vi-VN-Standard-A",
+      "file": "1f53c5d009049eb9901201163303b637c350b2b3e762a325b90cb0911d40cf12.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Phở",
+      "voice": "vi-VN-Standard-A",
+      "file": "c78be0710744c8389d567540a6659be58e2f82195250e781fac32a71f576ea3e.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Rẻ",
+      "voice": "vi-VN-Standard-A",
+      "file": "a4282c0b187b0d209ac3ed537d0ac898a601dfe1f96430750002f3803859a4bb.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Sáu",
+      "voice": "vi-VN-Standard-A",
+      "file": "34a2b4a736cbf8d71efd374debaa3efacdb41eaca1ba455d229fca4dc37f7b69.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Sân bay",
+      "voice": "vi-VN-Standard-A",
+      "file": "fca3b952cd6d6426fcd781b8a972fb918258ade4f313020375ff0674a07d66af.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Thịt gà",
+      "voice": "vi-VN-Standard-A",
+      "file": "a23dd99b8c82c5560406ac02916480dc651558803a835eca9099eece8f874ecd.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Thịt heo",
+      "voice": "vi-VN-Standard-A",
+      "file": "97c5bb34a5c94b3b18e66a562df5db87d5214bb46d042be87ef5994cb7c257ae.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Trái",
+      "voice": "vi-VN-Standard-A",
+      "file": "624dcc5ddfb266f9a360cc15139470d9c6538b9058757c989cdc1a871700773b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Trả bằng thẻ được không?",
+      "voice": "vi-VN-Standard-A",
+      "file": "725f352804b40a66214b54371556870e55d8ffd92cdcf071aedb132c5057dbcc.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tám",
+      "voice": "vi-VN-Standard-A",
+      "file": "12878e68354033da6c959f3421db855c0abdfbe3f8d443f9f4bb20e34e19762a.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tính tiền giùm",
+      "voice": "vi-VN-Standard-A",
+      "file": "ca95833d07bdf8f59638782cb907a232a29c7f721ef6ef895a99145a34c0178a.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tôi không hiểu",
+      "voice": "vi-VN-Standard-A",
+      "file": "29850cec92bb3d40b3b8848250183259f534f3922127c7110e0f6f362c2e5306.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tôi là người Việt Nam!",
+      "voice": "vi-VN-Standard-A",
+      "file": "ca7e2faeaee7e7fa8fb3a8d77c998fdaa7bacda98f9d45ae1d013ebc66524531.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tôi lấy cái này",
+      "voice": "vi-VN-Standard-A",
+      "file": "f234f57e53081e252a062b8d28026ce9d74abf70796e4982c4a670e26e5bf936.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tôi muốn nhận phòng",
+      "voice": "vi-VN-Standard-A",
+      "file": "05a098e1d801f4a418dd7eec0634a74ed0262d5ec7d0a41441eaf4093f3235d6.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tôi nói tiếng Việt giỏi không?",
+      "voice": "vi-VN-Standard-A",
+      "file": "959e7a14250d215b517ab1338fdccd331f4dfd9e52d0a544e84ef659eadf5bf5.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tôi thích Phú Quốc lắm!",
+      "voice": "vi-VN-Standard-A",
+      "file": "4d542b76f4f5d0996ef47b930acda52f20933c347bc0fbaa3809d4d4b3d910eb.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tôm",
+      "voice": "vi-VN-Standard-A",
+      "file": "210295169f4c19a8d59f6be0060f1bc93cd06fe88fe86b71cef517219eabaaef.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tạm biệt",
+      "voice": "vi-VN-Standard-A",
+      "file": "76be6570ca7c2c8d887040807312550a80390c5d77a5df6b45148ef4400c47ec.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tốt",
+      "voice": "vi-VN-Standard-A",
+      "file": "ed6ae9192b6fa756cabb91737fe986072bc153b882cf1544c4c1cc654f180723.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tụi tôi đẹp mà, bớt chút đi!",
+      "voice": "vi-VN-Standard-A",
+      "file": "d74fb2d8ea67f4dd25a08cda3dc78e86b967cf44b69dcee3ed3875110065ab0a.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Tụi tôi đều hai mươi tuổi!",
+      "voice": "vi-VN-Standard-A",
+      "file": "7261d8227cce836f18fe2f3f7315e69b4f1515809fac0876265162826f05b669.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Xa",
+      "voice": "vi-VN-Standard-A",
+      "file": "d31e9206214ee4dc7131d6de898e7183515288984be065f22d461ae523293cd9.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Xin chào",
+      "voice": "vi-VN-Standard-A",
+      "file": "e54ea4e33ecf4ebc85b3597b66117f0a83563df0b1eb727111927e910827a3fd.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Xin lỗi",
+      "voice": "vi-VN-Standard-A",
+      "file": "683ac130850f52526a3b6618058bf4b06ebd58d97058bf374e20df087018b641.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Đi thẳng",
+      "voice": "vi-VN-Standard-A",
+      "file": "689122361429f4dcad550f254f21ee33a45e6180df4b971743417622519936d1.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Đá",
+      "voice": "vi-VN-Standard-A",
+      "file": "4c6de2124f821ed7d7f98dd52e5bbbffe07cd01fb7111ed448216fa7ea1b692b.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Đói",
+      "voice": "vi-VN-Standard-A",
+      "file": "2334018878bd44512132d11a4b8065a51a9578d091ceee3dd81b93ea972c0277.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Đắng",
+      "voice": "vi-VN-Standard-A",
+      "file": "28f7f8bd50e18d089c82e25d0bbf594769ff5eb4ece477b60f53666bd6f37595.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Đắt quá!",
+      "voice": "vi-VN-Standard-A",
+      "file": "920c53fefa313d26213332cf9bb49e7fbf4db544476a200cde68fd243e5e71f0.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Đẹp",
+      "voice": "vi-VN-Standard-A",
+      "file": "5519e5009a2112f4536980af0c1d3ad43d12412ed8a00bb16debc756062255f1.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Đừng làm cay",
+      "voice": "vi-VN-Standard-A",
+      "file": "b3ad958aaf8835a049b228b6acedd3503c5fb0766953ff1fd63a1eecabc7f875.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ở đâu",
+      "voice": "vi-VN-Standard-A",
+      "file": "b9a302190ceaa110f18e338dc93ba523b59d0e5d8fdec879224e8e87fb4f645d.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ở đây",
+      "voice": "vi-VN-Standard-A",
+      "file": "ef0339540b98baa8135e7a83d267a51f7b725e7d784a3a836ee8ec231cc615a7.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
+    },
+    {
+      "locale": "vi-VN",
+      "text": "Ở đó",
+      "voice": "vi-VN-Standard-A",
+      "file": "ea93e1dbd570a2629210188c10c66ce10684a6e9eb3cd6a1b3f597edef5a4daa.mp3",
+      "provider": "google-cloud-standard",
+      "validation": "synthetic_not_acoustically_reviewed"
     }
   ]
 }
