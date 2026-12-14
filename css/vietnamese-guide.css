@@ -10,3 +10,11 @@
 @media(max-width:420px){.mapping-table-vi thead th{font-size:.8rem;padding:.35rem .2rem}[data-vi-guide-tones]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .vi-guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.vi-guide-grid{grid-template-columns:1fr}}.vi-guide .mapping-note summary{flex-wrap:wrap;gap:.4rem .8rem}.vi-guide .vi-research,.vi-guide .vi-articulation{margin:.7rem 0}.vi-guide .mapping-tone{overflow-wrap:anywhere}.vi-guide .mapping-glyph{font-size:1.5rem}.vi-guide .vi-state{color:#4e5f56}
+
+.vi-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0 1rem}
+.vi-example{min-width:0;text-align:center;border:1px solid #cbd6d2;border-radius:9px;padding:.45rem .2rem;background:#fffefa}
+.vi-example strong,.vi-example small{display:block;overflow-wrap:anywhere}
+.vi-example-runs{font-size:2rem!important;white-space:nowrap}
+.vi-run-nucleus{font-size:.5em}.vi-run-onset,.vi-run-coda{font-size:.75em}
+.vi-guide-grid h2{font-size:1.08rem;line-height:1.4}
+@media(max-width:360px){.vi-examples{grid-template-columns:1fr}}

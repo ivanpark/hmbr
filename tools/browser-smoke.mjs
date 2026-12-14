@@ -461,8 +461,12 @@ try{
   await wait("document.querySelector('#sharedCount').textContent==='1' && document.querySelector('.travel-accordion-trigger')",'Vietnamese shared mock generation and retrieval');
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=\"1\"]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
+  await evaluate("document.querySelector('#vietnamese-mapping').open=true");
+  await wait("document.querySelectorAll('#vietnamese-mapping .vi-example').length===3",'Embedded Vietnamese guide examples');
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('#vietnamese-mapping .mapping-note').length===51"));
+  await evaluate("document.querySelector('#vietnamese-mapping').open=false");
   await cmd('Page.navigate',{url:origin+'/vietnamese-mapping-lab.html'});
-  await wait("document.querySelectorAll('.mapping-table').length===4 && document.querySelectorAll('[data-vi-guide-tones] .mapping-tone').length===8 && document.querySelectorAll('.mapping-char').length>30 && document.querySelectorAll('.mapping-note').length===51",'Vietnamese pronunciation guide');
+  await wait("document.querySelectorAll('.mapping-table').length===4 && document.querySelectorAll('[data-vi-guide-tones] .mapping-tone').length===8 && document.querySelectorAll('.mapping-char').length>30 && document.querySelectorAll('.mapping-note').length===51 && document.querySelectorAll('.vi-example').length===3",'Vietnamese pronunciation guide');
   for(const width of [320,390,650,1000]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:width<700});
     assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && [...document.querySelectorAll('.mapping-table thead tr')].every(r=>r.cells.length===3) && !/훈바|태국어|타이/.test(document.body.innerText)"));
