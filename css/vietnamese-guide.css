@@ -26,4 +26,6 @@
 .vi-guide-page button,.vi-guide-page input,.vi-guide-page textarea{font-family:inherit}
 .vi-guide-page .mapping-table-vi thead th{font-family:system-ui,-apple-system,GuideKoreanUI,sans-serif}
 .vi-guide-page .mapping-note summary:before,.vi-guide-page .vi-example small{font-family:inherit}
-.vi-guide-page .vn-sound,.vi-guide-page .vn-sound-label,.vi-guide-page .travel-simple.vn-travel .vn-sound{font-family:system-ui,-apple-system,GuideKoreanUI,sans-serif}
+.vi-guide-page .vn-sound,.vi-guide-page .vn-sound-label,.vi-guide-page.travel-simple.vn-travel .vn-sound{font-family:system-ui,-apple-system,GuideKoreanUI,sans-serif}
+
+.vi-guide-page .hmbr-reading-size,.vi-guide-page .hmbr-reading-size button{font-family:inherit}

@@ -510,7 +510,10 @@ try{
   const {root:viAuditRoot}=await cmd('DOM.getDocument');
   const {nodeId:viTitleNode}=await cmd('DOM.querySelector',{nodeId:viAuditRoot.nodeId,selector:'h1'});
   const viTitleFonts=(await cmd('CSS.getPlatformFontsForNode',{nodeId:viTitleNode})).fonts;
-  console.log('HMBR_VI_UI_FONTS '+JSON.stringify(viTitleFonts));
+  const {nodeId:viSizeNode}=await cmd('DOM.querySelector',{nodeId:viAuditRoot.nodeId,selector:'.hmbr-reading-size'});
+  const viSizeFonts=(await cmd('CSS.getPlatformFontsForNode',{nodeId:viSizeNode})).fonts;
+  console.log('HMBR_VI_UI_FONTS '+JSON.stringify({title:viTitleFonts,controls:viSizeFonts}));
+  assert.ok(viSizeFonts.some(f=>f.isCustomFont&&f.familyName.includes('HMBR'))||viSizeFonts.some(f=>/CJK|Gothic|Hangul|Korean/i.test(f.familyName)),'Korean reading-size controls font missing');
   assert.ok(viTitleFonts.some(f=>f.isCustomFont&&f.familyName.includes('HMBR'))||viTitleFonts.some(f=>/CJK|Gothic|Hangul|Korean/i.test(f.familyName)),'Korean UI glyph font missing');
 
   for(const f of viFontReport)for(const row of f.rows){
