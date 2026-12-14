@@ -460,7 +460,7 @@ try{
   await evaluate("document.querySelector('#shared-ko').value='안녕하세요 테스트';document.querySelector('#shared-form').requestSubmit()");
   await wait("document.querySelector('#sharedCount').textContent==='1' && document.querySelector('.travel-accordion-trigger')",'Vietnamese shared mock generation and retrieval');
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
-  assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=1]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
+  assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=\"1\"]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
   await cmd('Page.navigate',{url:origin+'/vietnamese-mapping-lab.html'});
   await wait("document.querySelectorAll('.mapping-table').length===4 && document.body.textContent.includes('저자 판정 전')",'Vietnamese experimental mapping review');
   await cmd('Page.navigate',{url:origin+'/phuquoc.html'});
