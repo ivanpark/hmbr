@@ -1,11 +1,63 @@
 import {createCachedAudio} from './audio/cached.js?v=2';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
-import {TONES,syllables,toneOf} from './vietnamese-tone-v01.js';
+import {TONES} from './vietnamese-tone-v01.js';
+import {vietnameseLine} from './vietnamese-display.js';
 const $=id=>document.getElementById(id),research=document.body.classList.contains('research');
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(text,fn,cls)=>{const b=make('button',text,cls);b.type='button';b.onclick=fn;return b;};
 const NS='http://www.w3.org/2000/svg';
-function tone(word,key=toneOf(word)){const b=make('span',null,'tone');b.append(make('span',word));if(!key||!TONES[key]){b.append(make('small','확인 중'));return b;}const t=TONES[key],s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 60 40');s.setAttribute('role','img');s.setAttribute('aria-label',t.name);const line=document.createElementNS(NS,'path');line.setAttribute('d','M3 21 H57');line.setAttribute('class','base');s.append(line);const p=document.createElementNS(NS,'path');p.setAttribute('d',t.path);s.append(p);b.append(s);return b;}
+function toneCurve(key) {
+ const t=TONES[key],svg=document.createElementNS(NS,'svg');
+ svg.setAttribute('viewBox','0 0 60 40');
+ svg.setAttribute('role','img');
+ svg.setAttribute('aria-label',t.name);
+ const base=document.createElementNS(NS,'path');
+ base.setAttribute('d','M3 21 H57');
+ base.setAttribute('class','base');
+ const path=document.createElementNS(NS,'path');
+ path.setAttribute('d',t.path);
+ svg.append(base,path);
+ return svg;
+}
+function tone(word,key) {
+ const b=make('span',null,'tone');
+ b.append(make('span',word),toneCurve(key));
+ return b;
+}
+
+// Shared by both views and all three turns. Never align an AI Hangul string
+// with a separate list of tone curves. One source word owns the entire cell.
+function pronunciation(vi) {
+ const line=vietnameseLine(vi);
+ const group=make('div',null,'vi-reading');
+ const row=make('div',null,'tone-row hangul');
+ for(const part of line){
+  const cell=make('div',null,'tone-cell');
+  cell.dataset.word=part.word;
+  if(part.unresolved){
+   const original=make('span',part.word,'vi-unresolved');
+   original.lang='vi';
+   cell.append(original);
+  }else{
+   const curve=toneCurve(part.tone);
+   curve.classList.add('lexical-curve');
+   const sound=make('span',null,'vn-sound');
+   for(const run of part.runs) sound.append(make('span',run.text,'vi-run-'+run.role));
+   cell.dataset.tone=part.tone;
+   cell.append(curve,sound);
+  }
+  row.append(cell);
+ }
+ group.append(row);
+ if(!line.length || line.some(part=>part.unresolved)){
+  const message=line.some(part=>!part.unresolved)
+    ? '밑줄 친 부분은 표기 미확인 · 원문으로 표시' : '훈민바름 표기 미확인';
+  group.append(make('p',message,'vn-sound-label'));
+ }else{
+  group.append(make('p','훈민바름 · 남부 발음 시안','vn-sound-label'));
+ }
+ return group;
+}
 for(const [word,key] of [['ma','ngang'],['mà','huyen'],['má','sac'],['mả','hoi'],['mã','nga'],['mạ','nang'],['mát','checkedSac'],['mạt','checkedNang']]){const b=make('div',null,'tone-example');b.append(tone(word,key),make('span',TONES[key].name));$('tones').append(b);}
 let data=[];try{const res=await fetch(new URL('../data/phuquoc-lesson-v01.json?v=20261214-basics',import.meta.url));if(!res.ok)throw Error('data');data=(await res.json()).cards;}catch{$('status').textContent='회화 자료를 불러오지 못했어요. 새로고침해 주세요.';}
 const synth=window.speechSynthesis,key='hmbr.phuquoc.personal.v1';let personal=[];try{personal=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(personal))personal=[];personal=personal.filter(x=>x&&typeof x.ko==='string'&&typeof x.vi==='string');}catch{}
@@ -17,23 +69,37 @@ function stop(){serial++;cached.stop();synth?.cancel();if(remoteAudio){remoteAud
 function audio(b,txt){const same=active===b;stop();if(same)return;const v=voices()[0];if(!v||!window.SpeechSynthesisUtterance){$('status').textContent='이 기기에 베트남어 음성이 없어요. 베트남어 원문을 보여 주세요.';return;}const n=serial,u=new SpeechSynthesisUtterance(txt);u.voice=v;u.lang=v.lang;u.rate=.82;b.textContent='■ 듣기 중지';b.setAttribute('aria-pressed','true');active=b;$('status').textContent='기기 음성 재생 중 · 남부 발음 보장 안 됨';u.onend=()=>{if(n===serial){stop();$('status').textContent='재생 완료';}};u.onerror=()=>{if(n===serial){stop();$('status').textContent='음성을 재생하지 못했어요.';}};synth.speak(u);}
 function audioState(){for(const b of document.querySelectorAll('.listen'))b.disabled=b.dataset.remote!=='1'&&!cached.lookup('vi-VN',b.dataset.speech||'')&&!voices().length;if(!active)$('status').textContent=cached.hasLocale('vi-VN')?'Google 저장 음성 사용 가능 · 지역 발음 미확인':voices().length?'베트남어 기기 음성 사용 가능 · 지역 발음 미확인':'베트남어 음성 준비 전 · 원문을 보여 주세요.';}
 const cached=createCachedAudio({onReady:audioState,onStatus:s=>{if(s==='playing')$('status').textContent='Google 저장 음성 재생 중';if(['ended','error','unavailable'].includes(s)){stop();$('status').textContent=s==='ended'?'재생 완료':'저장 음성을 재생하지 못했어요.';}}});
-function filtered(){const q=$('find').value.trim().toLowerCase();return (mode==='shared'?shared:data.filter(c=>c.mode===mode)).filter(c=>[c.ko,c.vi,c.hangul,c.topic,c.en].some(x=>String(x||'').toLowerCase().includes(q)));}
-function researchCard(c){const a=make('article',null,'card');a.append(make('p',c.topic||'회화','muted'),make('h2',c.ko));if(c.hangul)a.append(make('p',c.hangul,'hangul'),make('p','한글로 읽기 · 근사 표기','muted'));else a.append(make('p','한글 소리표기 미등록','muted'));const v=make('p',c.vi,'vi');v.lang='vi';a.append(v);a.append(listen(c,'vi-VN','phrase',c.vi));const d=make('details');if(research)d.open=true;d.append(make('summary','소리 높낮이 보기'));const row=make('div',null,'tone-row');for(const w of syllables(c.vi))row.append(tone(w));d.append(row,make('p','남부 성조 모식도 · 실제 녹음의 측정값이 아니에요.','muted'));a.append(d);if(validShared(c))a.append(sharedExtras(c));return a;}
+function filtered(){
+ const q=$('find').value.trim().normalize('NFC').toLowerCase();
+ const cards=mode==='shared'?shared:data.filter(c=>c.mode===mode);
+ if(!q)return cards;
+ return cards.filter(c=>{
+  const reading=vietnameseLine(c.vi).map(p=>p.runs.map(r=>r.text).join('')).join(' ');
+  return [c.ko,c.vi,reading,c.topic,c.en].some(x=>String(x||'').normalize('NFC').toLowerCase().includes(q));
+ });
+}
+function researchCard(c){
+ const a=make('article',null,'card');
+ const v=make('p',c.vi,'vi');v.lang='vi';
+ a.append(make('p',c.topic||'회화','muted'),make('h2',c.ko),v,pronunciation(c.vi),listen(c,'vi-VN','phrase',c.vi));
+ const d=make('details');d.open=true;
+ d.append(make('summary','소리 높낮이 보기'));
+ const row=make('div',null,'tone-row');
+ for(const part of vietnameseLine(c.vi)){
+  row.append(part.unresolved?make('span',part.word,'vi-unresolved'):tone(part.word,part.tone));
+ }
+ d.append(row,make('p','남부 성조 모식도 · 실제 녹음의 측정값이 아니에요.','muted'));
+ a.append(d);
+ if(validShared(c))a.append(sharedExtras(c));
+ return a;
+}
 let openCard=null;
 function learnerCard(c,inAccordion=false){
  const a=make('article',null,'card '+(mode==='cheeky'?'fun':'focus'));
  if(c.topic)a.append(make('span',c.topic,'meta'));
  if(!inAccordion)a.append(make('h2',c.ko));
  const body=make('div',null,'solution'),v=make('p',c.vi,'vn-original');v.lang='vi';body.append(v);
- const words=syllables(c.vi),parts=(c.hangul||'').trim().split(/\s+/).filter(Boolean);
- const row=make('div',null,'tone-row hangul');
- if(parts.length===words.length&&parts.length){
-  words.forEach((w,i)=>{const cell=make('div',null,'tone-cell'),curve=tone(w).querySelector('svg');if(curve){curve.classList.add('lexical-curve');cell.append(curve);}cell.append(make('span',parts[i],'vn-sound'));row.append(cell);});
-  body.append(row,make('p','한글 소리표기 · 근사 표기','vn-sound-label'));
- }else{
-  if(c.hangul)body.append(make('p',c.hangul,'vn-sound'));
-  body.append(make('p',c.hangul?'음절별 높낮이 연결 확인 중':'한글 소리표기 미등록','vn-sound-label'));
- }
+ body.append(pronunciation(c.vi));
  body.append(listen(c,'vi-VN','phrase',c.vi));
  if(validShared(c))body.append(sharedExtras(c));
  a.append(body);return a;
@@ -58,7 +124,7 @@ function render(){
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;index=0;openCard=null;$('find').value='';render();if(mode==='shared')refreshShared();};
 $('find').oninput=()=>{index=0;render();};$('prev').onclick=()=>{index--;render();};$('next').onclick=()=>{index++;render();};$('view').onclick=()=>{deck=!deck;render();};$('pick').onclick=()=>{const list=filtered();if(list.length){index=Math.floor(Math.random()*list.length);deck=true;render();}};
 
-function validShared(c){return c&&/^V-[a-f0-9]{32}$/.test(c.id)&&['ko','vi','hangul','en','response_vi','response_ko','response_hangul','follow_vi','follow_ko','follow_hangul'].every(k=>typeof c[k]==='string'&&c[k].length);}
+function validShared(c){return c&&/^V-[a-f0-9]{32}$/.test(c.id)&&['ko','vi','en','response_vi','response_ko','follow_vi','follow_ko'].every(k=>typeof c[k]==='string'&&c[k].length);}
 function sharedStatus(msg){$('shared-status').textContent=msg;$('shared-submit').disabled=!sharedReady||posting;}
 function listen(c,locale,kind,txt){
  const remote=validShared(c),label=locale==='en-GB'?'▶ 영어 듣기':'▶ 베트남어 듣기';
@@ -75,14 +141,13 @@ function listen(c,locale,kind,txt){
  b.dataset.label=label;b.dataset.remote=remote?'1':'0';b.dataset.speech=txt;b.disabled=!remote&&!cached.lookup(locale,txt)&&!voices().length;b.setAttribute('aria-pressed','false');return b;
 }
 function sharedExtras(c){
- const box=make('div');box.append(make('p','AI 생성 · 한글 근사 표기 · 원어민 검수 전','muted'),make('p',c.en),listen(c,'en-GB','phrase',c.en));
+ const box=make('div');box.append(make('p','AI 생성 · 원어민 검수 전','muted'),make('p',c.en),listen(c,'en-GB','phrase',c.en));
  const d=make('details');d.append(make('summary','대답 듣고 한마디 더'));
  d.addEventListener('toggle',()=>{if(!d.open&&active&&d.contains(active))stop();});
  for(const [kind,who] of [['response','현지인'],['follow','나']]){
-  d.append(make('p',who+' · '+c[kind+'_ko']),make('p',c[kind+'_vi'],'vn-original'));
-  const row=make('div',null,'tone-row hangul'),parts=c[kind+'_hangul'].split(/\s+/);
-  syllables(c[kind+'_vi']).forEach((w,i)=>{const cell=make('div',null,'tone-cell'),svg=tone(w).querySelector('svg');if(svg){svg.classList.add('lexical-curve');cell.append(svg);}cell.append(make('span',parts[i]||'','vn-sound'));row.append(cell);});
-  d.append(row,listen(c,'vi-VN',kind,c[kind+'_vi']));
+  const vi=c[kind+'_vi'],original=make('p',vi,'vn-original');
+  original.lang='vi';
+  d.append(make('p',who+' · '+c[kind+'_ko']),original,pronunciation(vi),listen(c,'vi-VN',kind,vi));
  }
  box.append(d);
  box.append(button('수정',()=>{const ko=window.prompt('한국어 표현을 수정하세요.',c.ko);if(ko?.trim()&&ko.trim()!==c.ko)mutate(c,'edit',ko.trim());}),button('삭제',()=>{if(window.confirm('모두의 회화장에서 이 표현을 삭제할까요?'))mutate(c,'delete');}));
@@ -113,7 +178,7 @@ async function mutate(c,action,ko){
 $('shared-form').onsubmit=async e=>{
  e.preventDefault();if(posting||!sharedReady)return;
  const ko=$('shared-ko').value.trim();if(!ko)return;
- posting=true;sharedStatus('번역과 한글 소리표기·음성을 생성하고 있어요…');
+ posting=true;sharedStatus('번역과 음성을 생성하고 있어요…');
  try{
   const res=await fetch(base+'/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ko}),signal:AbortSignal.timeout(180000)});
   const out=await res.json();if(!res.ok||!validShared(out.entry))throw Error(out.error||'생성 결과 형식 오류');
@@ -126,7 +191,7 @@ $('shared-form').onsubmit=async e=>{
 $('shared-refresh').onclick=refreshShared;
 if(personal.length){
  $('legacy-personal').hidden=false;
- for(const c of personal){const d=make('p',c.ko+' · '+c.vi+(c.hangul?' · '+c.hangul:''));$('legacy-list').append(d);}
+ for(const c of personal)$('legacy-list').append(make('p',c.ko+' · '+c.vi),pronunciation(c.vi));
  $('legacy-export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(personal,null,2)],{type:'application/json'})),a=make('a');a.href=url;a.download='phuquoc-personal.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 }
 document.querySelector('a[href="#vietnamese-tones"]')?.addEventListener('click',()=>{$('vietnamese-tones').open=true;});

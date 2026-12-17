@@ -437,7 +437,14 @@ try{
   await wait("document.querySelectorAll('#letter-grid button').length===44 && document.querySelector('#progress').textContent.includes('1 / 44')",'Progress migration is not repeated');
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1');localStorage.removeItem('hmbr.thai-script.lab.known.v1');localStorage.removeItem('hmbr.thai-script.known.v1');localStorage.removeItem('hmbr.thai-script.promoted.v012')");
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
-  const viFixture={id:'V-'+'1'.repeat(32),ko:'안녕하세요 테스트',vi:'Xin chào',hangul:'씬 짜오',en:'Hello',response_vi:'Chào chị',response_ko:'안녕하세요',response_hangul:'짜오 찌',follow_vi:'Cảm ơn',follow_ko:'감사합니다',follow_hangul:'깜 언',topic:'우리의 회화장'};
+  // A legacy server response can carry wrong approximations, or omit them.
+  // Test the DOM after a new shared entry has been posted and fetched again.
+  const viFixture={
+    id:'V-'+'1'.repeat(32),ko:'몇 분 남았어요?',vi:'Dạ còn mấy phút nữa vậy chị?',
+    hangul:'자 꼰 머이 풋 늑 버이 치',en:'How many minutes are left?',
+    response_vi:'Năm phút nữa.',response_ko:'오 분 더요.',response_hangul:'오류',
+    follow_vi:'Cảm ơn chị nhé.',follow_ko:'고마워요.',topic:'우리의 회화장'
+  };
   await cmd('Page.addScriptToEvaluateOnNewDocument',{source:'('+((fixture)=>{const original=window.fetch.bind(window);let entries=[];window.fetch=async(input,opts={})=>{const url=String(input);if(url.endsWith('/vi/entries')){if(opts.method==='POST'){entries=[fixture];return new Response(JSON.stringify({entry:fixture}),{status:200});}return new Response(JSON.stringify({entries}),{status:200});}return original(input,opts);};}).toString()+')('+JSON.stringify(viFixture)+')'});
   await cmd('Page.navigate',{url:origin+'/phuquoc-travel.html'});
   await wait("document.querySelector('#cards .hangul') && document.querySelector('#pos').textContent==='1 / 30'",'Vietnamese learner card');
@@ -457,10 +464,39 @@ try{
   assert.ok(await evaluate("document.querySelector('.travel-accordion-trigger').getAttribute('aria-expanded')==='true' && document.querySelector('#cards .vn-sound')"));
   await evaluate("document.querySelector('[data-mode=shared]').click()");
   await wait("!document.querySelector('#shared-submit').disabled",'Vietnamese shared mock connection');
-  await evaluate("document.querySelector('#shared-ko').value='안녕하세요 테스트';document.querySelector('#shared-form').requestSubmit()");
+  await evaluate("document.querySelector('#shared-ko').value='몇 분 남았어요?';document.querySelector('#shared-form').requestSubmit()");
   await wait("document.querySelector('#sharedCount').textContent==='1' && document.querySelector('.travel-accordion-trigger')",'Vietnamese shared mock generation and retrieval');
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=\"1\"]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
+  await evaluate("document.querySelector('#cards details').open=true");
+  await evaluate("document.fonts.load('32px GuideHMBR','ᅋᅮᆿᄋᆞ').then(()=>document.fonts.ready)");
+  const readings=await evaluate(`[...document.querySelectorAll('#cards .vi-reading')].map(group =>
+    [...group.querySelectorAll('.tone-cell')].map(cell=>{
+      const sound=cell.querySelector('.vn-sound'),curve=cell.querySelector('.lexical-curve');
+      const box=sound.getBoundingClientRect(),pitch=curve.getBoundingClientRect();
+      return {word:cell.dataset.word,tone:cell.dataset.tone,text:sound.textContent,
+        path:curve.lastElementChild.getAttribute('d'),font:getComputedStyle(sound).fontFamily,
+        aligned:Math.abs(box.left+box.width/2-pitch.left-pitch.width/2)<1 && pitch.bottom<=box.top+1};
+    }))`);
+  assert.deepEqual(readings.map(row=>row.length),[7,3,4]);
+  assert.deepEqual(readings[0].map(x=>x.tone),['nang','huyen','sac','checkedSac','nga','nang','nang']);
+  assert.notEqual(readings[0][2].path,readings[0][3].path);
+  assert.equal(readings[0][3].text,'ᅋᅮᆿ');
+  assert.equal(readings[0][4].text,'느ᄋᆞ');
+  assert.equal(readings[1][1].text,readings[0][3].text);
+  assert.equal(readings[1][2].text,readings[0][4].text);
+  assert.equal(readings[2][3].text,'ᄔᅢ');
+  assert.ok(readings.flat().every(c=>c.aligned && c.font.includes('GuideHMBR')));
+  assert.ok(await evaluate("!document.querySelector('#cards').textContent.includes('근사 표기') && document.querySelectorAll('#cards [data-remote=\"1\"]:not(:disabled)').length===4"));
+  for(const width of [320,390,670]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:true});
+    assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && [...document.querySelectorAll('#cards .vi-reading')].every(e=>e.scrollWidth<=e.clientWidth+1)"),'Shared HMBR at 150%, '+width);
+  }
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await evaluate("document.querySelector('#cards article').scrollIntoView({block:'start'})");
+  await mkdir('review-evidence',{recursive:true});
+  const viTravelShot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile('review-evidence/vietnamese-shared-390.png',Buffer.from(viTravelShot.data,'base64'));
   await evaluate("document.querySelector('#vietnamese-mapping').open=true");
   await wait("document.querySelectorAll('#vietnamese-mapping .vi-example').length===3",'Embedded Vietnamese guide examples');
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('#vietnamese-mapping .mapping-note').length===51"));
@@ -474,7 +510,7 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
 
   await mkdir('review-evidence',{recursive:true});
-  await evaluate("document.fonts.load('24px GuideKoreanUI','훈민바름').then(()=>document.fonts.ready)");
+  await evaluate("Promise.all([document.fonts.load('24px GuideKoreanUI','훈민바름'),document.fonts.load('600 16px GuideKoreanUI','글자 크기 기본 크게 더 크게')]).then(()=>document.fonts.ready)");
   assert.ok(await evaluate("document.fonts.check('24px GuideKoreanUI','훈민바름')"));
   await evaluate("document.querySelectorAll('.vi-articulation').forEach(d=>d.open=false)");
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1');document.querySelector('.hmbr-reading-size [data-size=\\\"100\\\"]')?.click()");
@@ -510,10 +546,15 @@ try{
   const {root:viAuditRoot}=await cmd('DOM.getDocument');
   const {nodeId:viTitleNode}=await cmd('DOM.querySelector',{nodeId:viAuditRoot.nodeId,selector:'h1'});
   const viTitleFonts=(await cmd('CSS.getPlatformFontsForNode',{nodeId:viTitleNode})).fonts;
-  const {nodeId:viSizeNode}=await cmd('DOM.querySelector',{nodeId:viAuditRoot.nodeId,selector:'.hmbr-reading-size'});
-  const viSizeFonts=(await cmd('CSS.getPlatformFontsForNode',{nodeId:viSizeNode})).fonts;
+  const {nodeIds:viControls}=await cmd('DOM.querySelectorAll',{nodeId:viAuditRoot.nodeId,selector:'.hmbr-reading-size > *'});
+  assert.equal(viControls.length,4);
+  const viSizeFonts=[];
+  for(const nodeId of viControls){
+    const {fonts}=await cmd('CSS.getPlatformFontsForNode',{nodeId});
+    viSizeFonts.push(fonts);
+  }
   console.log('HMBR_VI_UI_FONTS '+JSON.stringify({title:viTitleFonts,controls:viSizeFonts}));
-  assert.ok(viSizeFonts.some(f=>f.isCustomFont&&f.familyName.includes('HMBR'))||viSizeFonts.some(f=>/CJK|Gothic|Hangul|Korean/i.test(f.familyName)),'Korean reading-size controls font missing');
+  assert.ok(viSizeFonts.every(fonts=>fonts.some(f=>f.isCustomFont&&f.familyName.includes('HMBR')&&f.glyphCount>0)),'Korean reading-size controls font missing');
   assert.ok(viTitleFonts.some(f=>f.isCustomFont&&f.familyName.includes('HMBR'))||viTitleFonts.some(f=>/CJK|Gothic|Hangul|Korean/i.test(f.familyName)),'Korean UI glyph font missing');
 
   for(const f of viFontReport)for(const row of f.rows){
@@ -549,6 +590,7 @@ try{
 
   await cmd('Page.navigate',{url:origin+'/phuquoc.html'});
   await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
+  assert.ok(await evaluate("document.querySelectorAll('#cards .vi-reading').length===30 && !document.querySelector('#cards .vi-unresolved') && document.querySelector('#cards .vn-sound').textContent==='신'"));
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
   assert.deepEqual(errors,[]);

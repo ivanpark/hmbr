@@ -26,6 +26,59 @@
 .vi-guide-page button,.vi-guide-page input,.vi-guide-page textarea{font-family:inherit}
 .vi-guide-page .mapping-table-vi thead th{font-family:system-ui,-apple-system,GuideKoreanUI,sans-serif}
 .vi-guide-page .mapping-note summary:before,.vi-guide-page .vi-example small{font-family:inherit}
-.vi-guide-page .vn-sound,.vi-guide-page .vn-sound-label,.vi-guide-page.travel-simple.vn-travel .vn-sound{font-family:system-ui,-apple-system,GuideKoreanUI,sans-serif}
+/* Keep controls legible even when the system UI font has no Korean. */
+.vi-guide-page .hmbr-reading-size,
+.vi-guide-page .hmbr-reading-size button {
+  font-family:GuideKoreanUI,system-ui,-apple-system,sans-serif;
+}
 
-.vi-guide-page .hmbr-reading-size,.vi-guide-page .hmbr-reading-size button{font-family:inherit}
+/* One flex item owns one Vietnamese syllable, including its entire tone. */
+.vi-guide-page .vi-reading .tone-row {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:.4rem .32rem;
+  margin:.4rem 0 .2rem;
+}
+.vi-guide-page .vi-reading .tone-cell {
+  display:inline-flex;
+  flex-flow:column nowrap;
+  flex:0 0 auto;
+  align-items:center;
+  max-width:100%;
+}
+.vi-guide-page .vi-reading .lexical-curve {
+  flex:none;
+  width:2.6rem;
+  max-width:100%;
+  height:1.35rem;
+  stroke-linecap:round;
+}
+.vi-guide-page .vi-reading .lexical-curve .base {
+  stroke:currentColor;
+  stroke-width:1;
+  opacity:.28;
+}
+.vi-guide-page .vi-reading .tone-cell .vn-sound {
+  display:inline-flex;
+  align-items:baseline;
+  gap:.025em;
+  font:400 1.85rem/1.35 GuideHMBR,serif;
+  font-synthesis:none;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  letter-spacing:normal;
+}
+.vi-guide-page .vi-reading .vn-sound > span { flex:none }
+.vi-guide-page .vi-reading .vn-sound-label {
+  font:400 .8rem/1.5 system-ui,-apple-system,GuideKoreanUI,sans-serif;
+  color:var(--muted,#475b51);
+  margin:.2rem 0;
+}
+.vi-guide-page .vi-unresolved {
+  font:500 1rem/1.6 system-ui,sans-serif;
+  overflow-wrap:anywhere;
+  text-decoration:underline dotted;
+  text-underline-offset:.2em;
+}
+.vi-guide-page .vn-original { overflow-wrap:anywhere }

@@ -1,4 +1,5 @@
-import {isolatedJamoDisplay,linearDisplayRuns} from './display.js';
+import {isolatedJamoDisplay} from './display.js';
+import {vietnameseSyllable} from './vietnamese-display.js';
 import {TONES} from './vietnamese-tone-v01.js';
 for(const node of document.querySelectorAll('[data-jamo]')){
  node.replaceChildren(...Array.from(node.dataset.jamo,ch=>{
@@ -12,15 +13,12 @@ for(const root of document.querySelectorAll('[data-vi-guide-tones]'))for(const [
 }
 
 for(const root of document.querySelectorAll('[data-vi-examples]')){
- for(const [word,ipa,meaning,onset,nucleus,coda] of [
-  ['ma','maː','귀신',['ᄆ'],['ᅡ','ᅡ'],[]],
-  ['mẹ','mɛ','어머니',['ᄆ'],['ᅢ'],[]],
-  ['mũ','mu','모자',['ᄆ'],['ᅮ'],[]]
- ]){
+ for(const [word,meaning] of [['ma','귀신'],['mẹ','어머니'],['mũ','모자']]){
+  const {segments:ipa,runs}=vietnameseSyllable(word);
   const card=document.createElement('div');card.className='vi-example';
   const original=document.createElement('strong');original.lang='vi';original.textContent=word;
   const sounds=document.createElement('div');sounds.className='mapping-glyph vi-example-runs';
-  for(const r of linearDisplayRuns({onset,nucleus,coda})){const s=document.createElement('span');s.className='vi-run-'+r.role;s.textContent=r.text;sounds.append(s);}
+  for(const r of runs){const s=document.createElement('span');s.className='vi-run-'+r.role;s.textContent=r.text;sounds.append(s);}
   const description=document.createElement('small');description.textContent='/'+ipa+'/ · '+meaning;card.append(original,sounds,description);root.append(card);
  }
 }
