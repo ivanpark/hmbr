@@ -1,4 +1,5 @@
 import {replyPanel,cancelReply} from './vi-reply.js?v=1';
+import {speechAPI} from './vi-reply-mic.js?v=1';
 import {createCachedAudio} from './audio/cached.js?v=2';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {TONES} from './vietnamese-tone-v01.js';
@@ -165,7 +166,11 @@ function sharedExtras(c){
 function dialogue(c){
  const d=make('details',null,'vi-dialogue');d.append(make('summary','대답 듣고 한마디 더'));
  const live=research?null:replyPanel({stopAudio:stop,entrySwitch,pronunciation});
- if(live)d.append(live);
+ if(live){
+   d.firstElementChild.append(make('span','업데이트','vi-update'));
+   d.append(live);
+   d.open=true;
+ }
  d.addEventListener('toggle',()=>{
    if(!d.open){live?.clearReply();if(active&&d.contains(active))stop();}
    else live?.refreshReply();
@@ -225,14 +230,54 @@ if(['hmbr.co.kr','www.hmbr.co.kr'].includes(location.hostname))refreshShared();e
 
 synth?.addEventListener('voiceschanged',audioState);window.addEventListener('pagehide',stop);render();if(data.length)audioState();cached.load();
 
-// A shareable shortcut to the question 'How much?'. Opening never starts the mic.
-function openReply(){
- if(research || location.hash!=='#reply')return;
- const i=data.filter(c=>c.mode==='essential').findIndex(c=>c.id==='V007');
- if(i<0)return;
- mode='essential';deck=true;index=i;openCard=null;$('find').value='';render();
- const d=$('cards').querySelector('.vi-dialogue');
- if(d){d.open=true;requestAnimationFrame(()=>d.scrollIntoView({block:'start'}));}
+// The announcement only opens the controls. Listening always needs a separate tap.
+if(!research && data.length){
+ const jump=$('vi-reply-jump'),welcome=$('vi-reply-welcome');
+ const seenKey='hmbr.vi.reply-welcome.v1';
+ function acknowledged(save=false){
+   for(const store of ['localStorage','sessionStorage']){
+     try{
+       if(save)window[store].setItem(seenKey,'1');
+       if(window[store].getItem(seenKey)==='1')return true;
+     }catch{ /* Browsers can restrict storage. The lesson must still work. */ }
+   }
+   return false;
+ }
+ function showReply(shortcut=false){
+   if(welcome?.open)welcome.close();
+   acknowledged(true);
+   // On the ordinary page keep the current search and selected conversation.
+   if(!shortcut && !$('cards').querySelector('.vi-dialogue')){
+     $('cards').querySelector('.travel-accordion-trigger')?.click();
+   }
+   if(shortcut || !$('cards').querySelector('.vi-dialogue')){
+     mode='essential';deck=true;openCard=null;$('find').value='';
+     index=Math.max(0,filtered().findIndex(c=>c.id==='V007'));
+     render();
+   }
+   const panel=$('cards').querySelector('.vi-dialogue');
+   if(!panel)return;
+   panel.open=true;
+   requestAnimationFrame(()=>{
+     panel.querySelector('summary').focus({preventScroll:true});
+     panel.scrollIntoView({block:'start'});
+   });
+ }
+ if(jump){
+   jump.hidden=false;
+   jump.onclick=()=>showReply();
+ }
+ window.addEventListener('hashchange',()=>{if(location.hash==='#reply')showReply(true);});
+ if(location.hash==='#reply')showReply(true);
+ else if(!location.hash && welcome?.showModal && !acknowledged()){
+   if(!speechAPI()){
+     $('vi-welcome-how').textContent='여기서는 베트남어를 직접 입력해 주세요. 음성으로 들으려면 Safari나 Chrome에서 열어 보세요.';
+     // Let Chromium lay out the visible textarea before the modal makes the page inert.
+     $('cards').querySelector('.reply-field textarea')?.getBoundingClientRect();
+   }
+   $('vi-welcome-start').onclick=()=>showReply();
+   $('vi-welcome-close').onclick=()=>welcome.close();
+   welcome.addEventListener('close',()=>acknowledged(true));
+   welcome.showModal();
+ }
 }
-window.addEventListener('hashchange',openReply);
-openReply();

@@ -567,8 +567,26 @@ try{
     await verifyVietEntries(count,show);
     assert.equal(await evaluate('document.documentElement.dataset.reading'),show?'modern':'hmbr');
   }
+  const noMic=await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`
+    for(const key of ['SpeechRecognition','webkitSpeechRecognition'])
+      Object.defineProperty(window,key,{configurable:true,value:undefined});
+  `});
   await cmd('Page.navigate',{url:origin+'/phuquoc-travel.html'});
   await wait("document.querySelector('#cards .hangul') && document.querySelector('#pos').textContent==='1 / 30'",'Vietnamese learner card');
+  await wait("document.querySelector('#vi-reply-welcome')?.open",'First-visit Vietnamese reply notice');
+  assert.ok(await evaluate("document.querySelector('.vi-dialogue[open] > summary .vi-update')?.textContent==='업데이트' && !document.querySelector('.reply-mic[data-live]')"));
+  await evaluate("document.querySelector('#vi-welcome-start').click()");
+  await wait("!document.querySelector('#vi-reply-welcome').open && document.activeElement===document.querySelector('.vi-dialogue>summary')",'Notice leads to current reply panel');
+  assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 30' && !document.querySelector('.reply-mic[data-live]')"));
+  assert.ok(await evaluate("document.querySelector('#vi-welcome-how').textContent.includes('직접 입력') && !document.querySelector('.reply-field').hidden"));
+  await evaluate("document.querySelector('.reply-field textarea').focus()");
+  await cmd('Input.insertText',{text:'Còn năm phút nữa.'});
+  await evaluate("document.querySelector('.reply-go').click()");
+  await wait("document.querySelector('.reply-ko').textContent==='5분 남았어요.'",'Real text input after closing the modal');
+  await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:noMic.identifier});
+  await cmd('Page.reload',{ignoreCache:true});
+  await wait("document.querySelector('#cards .hangul') && document.querySelector('#vi-reply-jump')?.hidden===false && document.querySelector('#pos').textContent==='1 / 30'",'Revisit Vietnamese learner page');
+  assert.ok(await evaluate("!document.querySelector('#vi-reply-welcome').open && document.querySelector('.vi-dialogue').open"));
   assert.ok(await evaluate("document.querySelector('#vietnamese-mapping .mapping-table') && document.querySelector('[data-mode=shared]') && document.querySelector('#shared-ko') && !document.querySelector('#personal-form')"));
   await verifyVietEntries(1);
   await toggleVietEntry(0,1,true);
@@ -594,7 +612,7 @@ try{
   await wait("document.querySelector('#sharedCount').textContent==='1' && document.querySelector('.travel-accordion-trigger')",'Vietnamese shared mock generation and retrieval');
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('#cards .vn-sound') && document.querySelector('#cards [data-remote=\"1\"]:not(:disabled)') && document.querySelector('#cards').textContent.includes('대답 듣고 한마디 더')"));
-  await evaluate("document.querySelector('#cards details').open=true");
+  assert.ok(await evaluate("document.querySelector('#cards .vi-dialogue[open] > summary .vi-update')?.textContent==='업데이트'"));
   await evaluate("document.fonts.load('32px GuideHMBR','ᅋᅮᆿᄋᆞ').then(()=>document.fonts.ready)");
   const readings=await evaluate(`[...document.querySelectorAll('#cards .vi-reading')].map(group =>
     [...group.querySelectorAll('.tone-cell')].map(cell=>{
@@ -668,6 +686,8 @@ try{
   assert.equal(await evaluate("document.querySelectorAll('.reply-sounds .modern-glyph').length"),4);
   await evaluate("document.querySelector('.reply-sounds .reading-toggle').click();document.querySelector('.vi-dialogue').open=false");
   await wait("!document.querySelector('.reply-vi').textContent && !document.querySelector('.reply-field textarea').value && !document.querySelector('.reply-sounds .vi-reading')",'Clear private reply');
+  await evaluate("document.querySelector('#vi-reply-jump').click()");
+  await wait("document.querySelector('.vi-dialogue').open && document.querySelector('.travel-accordion-trigger[aria-expanded=true] .travel-accordion-label')?.textContent==='몇 분 남았어요?' && micSessions.length===1",'Reopen selected shared reply without recording');
   await evaluate("location.hash='reply'");
   await wait("document.querySelector('#cards h2')?.textContent==='얼마예요?' && document.querySelector('.vi-dialogue').open",'Reply shortcut');
   assert.equal(await evaluate("micSessions.length"),1);
