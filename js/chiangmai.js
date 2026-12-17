@@ -1,3 +1,4 @@
+import {lookupText,nameIndex,resolveReadings} from './chiangmai-readings.js?v=1';
 import {lookup} from './dict.js?v=20261212-rp-coverage';
 import {thaiSyllables} from './thai-display.js?v=4';
 import {modernTravel} from './modern-hangul.js';
@@ -151,28 +152,43 @@ try{
 }catch{/* Unreadable legacy data is not altered. */}
 
 
-const rpCache=new Map();
-function rpWords(english){
- if(!rpCache.has(english)){
-  const pending=lookup(english,'rp').then(found=>found.items.map(item=>{
-   if(item.status!=='found')return {text:item.spelling,blocks:null};
-   try{
-    const r=convertWord(item.entry.ipa,{accent:'rp',spelling:item.spelling,provenance:item.entry.provenance});
-    if(r.availability.visual_display!=='available')return {text:item.spelling,blocks:null};
-    return {text:item.spelling,blocks:proportionalDisplayBlocks(r.display.blocks)};
-   }catch{return {text:item.spelling,blocks:null};}
-  })).catch(err=>{rpCache.delete(english);throw err;});
-  rpCache.set(english,pending);
+// Cache only RP lookup results. A translation or an editorial IPA correction
+// can differ across cards with the same English line.
+const rpCache=new Map(),names=nameIndex(DATA);
+async function rpWords(card){
+ const key=lookupText(card.en);
+ if(!rpCache.has(key)){
+  const pending=lookup(key,'rp').then(found=>found.items)
+   .catch(err=>{rpCache.delete(key);throw err;});
+  rpCache.set(key,pending);
  }
- return rpCache.get(english);
+ return resolveReadings(card,await rpCache.get(key),names);
 }
-function englishRp(english){
+const readingSources={thai:'태국어식 발음',ga:'영어식 근사 발음',estimate:'추정 발음',letters:'철자 읽기',unresolved:'발음 미확인'};
+function englishRp(card){
  const wrap=elt('div',null,'english-hmbr');wrap.dataset.accent='rp';
  const row=elt('div',null,'english-hmbr-row');row.append(elt('span','발음 불러오는 중…','tone-help'));wrap.append(row);
- rpWords(english).then(words=>{
+ rpWords(card).then(words=>{
   row.replaceChildren();
-  for(const w of words){const word=elt('span',null,'english-hmbr-word');if(w.blocks){word.append(...englishGlyphs(w.blocks));}else{const p=elt('span',w.text, 'hmbr-unresolved');p.title='RP 발음 미결';word.append(p);}row.append(word);}
-  if(words.some(w=>!w.blocks))wrap.append(elt('p','일부 영어 발음 미확인 · 원 철자 표시','tone-help'));wrap.dataset.ready='true';
+  const notes=new Map();
+  for(const w of words){
+   const word=elt('span',null,'english-hmbr-word');
+   word.dataset.readingSource=w.source;
+   if(w.parts){
+    for(const part of w.parts)word.append(readingSlot(glyphRuns(part.runs),modernTravel(part)));
+   }else if(w.blocks)word.append(...englishGlyphs(w.blocks));
+   else word.append(elt('span',w.text,'hmbr-unresolved'));
+   if(w.source!=='rp'){
+    if(!notes.has(w.source))notes.set(w.source,new Set());
+    notes.get(w.source).add(w.text);
+    word.title=w.text+' · '+readingSources[w.source];
+   }
+   row.append(word);
+  }
+  for(const [kind,terms] of notes){
+   wrap.append(elt('p',[...terms].join(' ')+' · '+readingSources[kind],'tone-help'));
+  }
+  wrap.dataset.ready='true';
  }).catch(()=>{row.replaceChildren(elt('span','영국식 발음 표기 준비 중','tone-help'));wrap.dataset.ready='error';});
  return wrap;
 }
@@ -226,7 +242,7 @@ function simpleCard(x,inAccordion=false){
  const th=elt('p',x.th,'thai');th.lang='th';body.append(th);
  if(!north){body.append(tonePreview(legacy?null:x.ipa));if(x.th)body.append(entrySwitch(),cardAudio(x,'▶ 태국어 듣기',x.th,'th'));}
  else body.append(elt('p','북부 태국어 · 발음 준비 중','tone-help'),entrySwitch());
- if(x.en){const en=elt('p',x.en,'travel-english');en.lang='en-GB';body.append(en,englishRp(x.en),cardAudio(x,'▶ 영어 듣기',x.en,'en'));}
+ if(x.en){const en=elt('p',x.en,'travel-english');en.lang='en-GB';body.append(en,englishRp(x),cardAudio(x,'▶ 영어 듣기',x.en,'en'));}
  if(!isV&&(x.response_th||x.follow_th)){
   const d=elt('details');d.append(elt('summary','대답 듣고 한마디 더'));
   d.addEventListener('toggle',()=>{if(!d.open&&activeListen&&d.contains(activeListen))stopPlayback();});

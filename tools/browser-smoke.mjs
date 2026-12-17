@@ -292,6 +292,23 @@ try{
   await evaluate("document.querySelector('#cards details').open=true");
   await thaiControls(3,false);
   await thaiControls(3,true,1);
+  const suthep=await evaluate(`(()=>{
+    const line=document.querySelector('#entry-E01 .english-hmbr');
+    const name=line.querySelector('[data-reading-source=thai]');
+    return {
+      text:line.previousElementSibling.textContent,
+      top:[...name.querySelectorAll('.reading-main')].map(x=>x.textContent),
+      lower:[...name.querySelectorAll('.modern-glyph')].map(x=>x.textContent).join(''),
+      label:line.querySelector('.tone-help')?.textContent,
+      missing:line.querySelectorAll('.hmbr-unresolved,.reading-unresolved').length
+    };
+  })()`);
+  assert.equal(suthep.text,'Are you going to Doi Suthep?');
+  assert.equal(suthep.lower,'도이수텝');
+  assert.equal(suthep.label,'Doi Suthep · 태국어식 발음');
+  assert.equal(suthep.missing,0);
+  assert.deepEqual(suthep.top,await evaluate("[...document.querySelectorAll('#entry-E01 .solution > .thai-hmbr .reading-main')].slice(1,4).map(n=>n.textContent)"));
+  console.log('PASS: Doi Suthep uses its Thai syllables in the learner English line; RP neighbours and source label preserved');
   assert.ok(await stacked('#cards') && await stacked('#cards .dialogue-pronunciation') && await stacked('#cards .english-hmbr'));
   assert.equal(await evaluate("[...document.querySelectorAll('#cards .solution > .thai-hmbr .modern-glyph')].map(x=>x.textContent).join(' ')"),'빠이 도이 수 텝 마이 카');
   assert.deepEqual(await contours(),originalThai);
