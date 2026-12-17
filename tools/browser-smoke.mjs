@@ -450,7 +450,7 @@ try{
   assert.ok(await evaluate("document.querySelector('#sound-help-title').textContent==='소리내기' && document.querySelector('#overview-title').textContent.includes('처음 읽는') && document.querySelector('#letter-detail').textContent.includes('첫소리')"));
   await chooseReading('modern');
   assert.ok(await evaluate("document.querySelectorAll('#letter-grid .letter-hmbr').length===44 && document.querySelector('#letter-grid .letter-hmbr .modern-glyph').textContent==='ㄲ' && !!document.querySelector('#letter-grid .letter-hmbr .reading-main') && document.querySelectorAll('#vowel-grid .modern-glyph').length===18"));
-  assert.ok(await stacked('#letter-grid') && await stacked('#vowel-grid'));
+  assert.ok(await stacked('#letter-grid') && await stacked('#vowel-grid') && await stacked('#writing-hmbr'));
   await evaluate("document.querySelector('[data-tw=hmbr] .modern-glyph').click()");
   assert.ok(await evaluate("document.querySelector('#sound-help').open && document.querySelector('#sound-help-body').textContent.includes('성문폐쇄음')"));
   await evaluate("document.querySelector('#sound-help-close').click()");
