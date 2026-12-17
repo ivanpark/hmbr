@@ -3,7 +3,7 @@ import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {TONES} from './vietnamese-tone-v01.js';
 import {vietnameseLine} from './vietnamese-display.js?v=2';
 import {modernTravel} from './modern-hangul.js';
-import {readingSlot,readingLabel} from './reading-mode.js?v=2';
+import {readingSlot,readingLabel,readingButton} from './reading-mode.js?v=3';
 const $=id=>document.getElementById(id),research=document.body.classList.contains('research');
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(text,fn,cls)=>{const b=make('button',text,cls);b.type='button';b.onclick=fn;return b;};
@@ -82,10 +82,21 @@ function filtered(){
   return [c.ko,c.vi,reading,modern,modern.replaceAll(' ',''),c.topic,c.en].some(x=>String(x||'').normalize('NFC').toLowerCase().includes(q));
  });
 }
+// Keep each control next to its Vietnamese recording, including dialogue turns.
+// The wrapper leaves the audio button as the primary action in the learner card.
+function entrySwitch(){
+ const bar=make('div');
+ bar.dataset.readingSwitch='entry';
+ bar.append(readingButton());
+ return bar;
+}
+function vietnameseTurn(c,kind,vi){
+ return [pronunciation(vi),entrySwitch(),listen(c,'vi-VN',kind,vi)];
+}
 function researchCard(c){
  const a=make('article',null,'card');
  const v=make('p',c.vi,'vi');v.lang='vi';
- a.append(make('p',c.topic||'회화','muted'),make('h2',c.ko),v,pronunciation(c.vi),listen(c,'vi-VN','phrase',c.vi));
+ a.append(make('p',c.topic||'회화','muted'),make('h2',c.ko),v,...vietnameseTurn(c,'phrase',c.vi));
  const d=make('details');d.open=true;
  d.append(make('summary','소리 높낮이 보기'));
  const row=make('div',null,'tone-row');
@@ -103,8 +114,7 @@ function learnerCard(c,inAccordion=false){
  if(c.topic)a.append(make('span',c.topic,'meta'));
  if(!inAccordion)a.append(make('h2',c.ko));
  const body=make('div',null,'solution'),v=make('p',c.vi,'vn-original');v.lang='vi';body.append(v);
- body.append(pronunciation(c.vi));
- body.append(listen(c,'vi-VN','phrase',c.vi));
+ body.append(...vietnameseTurn(c,'phrase',c.vi));
  if(validShared(c))body.append(sharedExtras(c));
  a.append(body);return a;
 }
@@ -151,7 +161,7 @@ function sharedExtras(c){
  for(const [kind,who] of [['response','현지인'],['follow','나']]){
   const vi=c[kind+'_vi'],original=make('p',vi,'vn-original');
   original.lang='vi';
-  d.append(make('p',who+' · '+c[kind+'_ko']),original,pronunciation(vi),listen(c,'vi-VN',kind,vi));
+  d.append(make('p',who+' · '+c[kind+'_ko']),original,...vietnameseTurn(c,kind,vi));
  }
  box.append(d);
  box.append(button('수정',()=>{const ko=window.prompt('한국어 표현을 수정하세요.',c.ko);if(ko?.trim()&&ko.trim()!==c.ko)mutate(c,'edit',ko.trim());}),button('삭제',()=>{if(window.confirm('모두의 회화장에서 이 표현을 삭제할까요?'))mutate(c,'delete');}));
@@ -195,7 +205,7 @@ $('shared-form').onsubmit=async e=>{
 $('shared-refresh').onclick=refreshShared;
 if(personal.length){
  $('legacy-personal').hidden=false;
- for(const c of personal)$('legacy-list').append(make('p',c.ko+' · '+c.vi),pronunciation(c.vi));
+ for(const c of personal)$('legacy-list').append(make('p',c.ko+' · '+c.vi),pronunciation(c.vi),entrySwitch());
  $('legacy-export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(personal,null,2)],{type:'application/json'})),a=make('a');a.href=url;a.download='phuquoc-personal.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 }
 document.querySelector('a[href="#vietnamese-tones"]')?.addEventListener('click',()=>{$('vietnamese-tones').open=true;});

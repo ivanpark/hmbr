@@ -16,6 +16,7 @@
   font:600 1rem/1.4 system-ui,ReadingKorean,sans-serif;
 }
 [data-reading-switch]:empty {display:none}
+[data-reading-switch="entry"] {margin:.55rem 0 .1rem;max-width:none}
 [data-reading-switch] button.reading-toggle {
   display:inline-flex;
   align-items:center;

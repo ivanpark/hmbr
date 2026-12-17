@@ -63,18 +63,20 @@ export function englishSlot(host, blocks, index) {
   const b=blocks[index];
   return readingSlot(host,modernEnglish(b,blocks[index+1]),b.runs.find(r=>r.role==='core')?.scale);
 }
-for (const bar of document.querySelectorAll('[data-reading-switch]')) {
+export function readingButton() {
   const button=document.createElement('button');
   button.type='button';
   button.dataset.readingMode='modern';
   button.className='reading-toggle';
   button.textContent='현용한글 보기';
   button.addEventListener('click',()=>change(mode==='modern' ? 'hmbr' : 'modern',true));
-  onReading(button,show=>button.setAttribute('aria-pressed',String(show)));
+  return onReading(button,show=>button.setAttribute('aria-pressed',String(show)));
+}
+for (const bar of document.querySelectorAll('[data-reading-switch]')) {
   const caption=document.createElement('span');
   caption.className='reading-caption';
   caption.textContent='훈민바름 아래에 근사 표기';
-  bar.append(button,caption);
+  bar.append(readingButton(),caption);
 }
 for (const node of document.querySelectorAll('[data-modern-label]')) {
   readingLabel(node,node.textContent,node.dataset.modernLabel);

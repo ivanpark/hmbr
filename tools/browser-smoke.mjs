@@ -503,10 +503,37 @@ try{
     follow_vi:'Cảm ơn chị nhé.',follow_ko:'고마워요.',topic:'우리의 회화장'
   };
   await cmd('Page.addScriptToEvaluateOnNewDocument',{source:'('+((fixture)=>{const original=window.fetch.bind(window);let entries=[];window.fetch=async(input,opts={})=>{const url=String(input);if(url.endsWith('/vi/entries')){if(opts.method==='POST'){entries=[fixture];return new Response(JSON.stringify({entry:fixture}),{status:200});}return new Response(JSON.stringify({entries}),{status:200});}return original(input,opts);};}).toString()+')('+JSON.stringify(viFixture)+')'});
+  // The same preference can be changed at each Vietnamese recording.
+  async function verifyVietEntries(count,show=false){
+    const ok=await evaluate(`(()=>{
+      const play=[...document.querySelectorAll('#cards .listen')].filter(b=>b.dataset.label.includes('베트남어'));
+      const switches=document.querySelectorAll('#cards [data-reading-mode=modern]');
+      if(play.length!==${count} || switches.length!==play.length || document.querySelector('[data-reading-switch]:not([data-reading-switch=entry])'))return false;
+      return play.every(audio=>{
+        const bar=audio.previousElementSibling;
+        const toggle=bar?.querySelector('button.reading-toggle');
+        if (!bar?.matches('[data-reading-switch=entry]') || !bar.previousElementSibling?.matches('.vi-reading') ||
+            !toggle || toggle.getAttribute('aria-pressed')!=='${show}' || toggle.textContent!=='현용한글 보기')return false;
+        const reading=bar.previousElementSibling.getBoundingClientRect(),button=toggle.getBoundingClientRect(),sound=audio.getBoundingClientRect();
+        return button.height>=43.9 && reading.bottom<=button.top+.5 && button.bottom<=sound.top+.5 &&
+               button.left>=-1 && button.right<=innerWidth+1;
+      });
+    })()`);
+    assert.ok(ok,'One reading control directly above each of '+count+' Vietnamese play buttons, show='+show);
+  }
+  async function toggleVietEntry(index,count,show){
+    await evaluate(`document.querySelectorAll('#cards [data-reading-mode=modern]')[${index}].click()`);
+    await verifyVietEntries(count,show);
+    assert.equal(await evaluate('document.documentElement.dataset.reading'),show?'modern':'hmbr');
+  }
   await cmd('Page.navigate',{url:origin+'/phuquoc-travel.html'});
   await wait("document.querySelector('#cards .hangul') && document.querySelector('#pos').textContent==='1 / 30'",'Vietnamese learner card');
   assert.ok(await evaluate("document.querySelector('#vietnamese-mapping .mapping-table') && document.querySelector('[data-mode=shared]') && document.querySelector('#shared-ko') && !document.querySelector('#personal-form')"));
+  await verifyVietEntries(1);
+  await toggleVietEntry(0,1,true);
   await evaluate("document.querySelector('#next').click()");
+  await verifyVietEntries(1,true);
+  await toggleVietEntry(0,1,false);
   assert.ok(await evaluate("document.querySelector('#pos').textContent==='2 / 30' && document.querySelector('#cards h2').textContent==='감사합니다'"));
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.ok(await evaluate("document.querySelector('#pos').textContent==='1 / 10' && document.querySelector('#cards .hangul') && document.querySelector('#tones').children.length===8"));
@@ -519,6 +546,7 @@ try{
   assert.ok(await evaluate("document.querySelectorAll('.travel-accordion-trigger').length===77 && !document.querySelector('#cards .vn-sound') && document.querySelector('#deck-controls').hidden"));
   await evaluate("document.querySelector('.travel-accordion-trigger').click()");
   assert.ok(await evaluate("document.querySelector('.travel-accordion-trigger').getAttribute('aria-expanded')==='true' && document.querySelector('#cards .vn-sound')"));
+  await verifyVietEntries(1);
   await evaluate("document.querySelector('[data-mode=shared]').click()");
   await wait("!document.querySelector('#shared-submit').disabled",'Vietnamese shared mock connection');
   await evaluate("document.querySelector('#shared-ko').value='몇 분 남았어요?';document.querySelector('#shared-form').requestSubmit()");
@@ -552,15 +580,17 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await evaluate("document.querySelector('#cards article').scrollIntoView({block:'start'})");
   await mkdir('review-evidence',{recursive:true});
+  await verifyVietEntries(3);
   const originalVi=await contours();
   const beforeVi=await evaluate("document.querySelector('#cards').innerHTML");
-  await chooseReading('modern');
+  await toggleVietEntry(1,3,true);
   assert.ok(await stacked('#cards'));
   assert.deepEqual(await contours(),originalVi);
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.querySelectorAll('#cards .modern-glyph').length===14"));
   assert.equal(await evaluate("[...document.querySelector('#cards .vi-reading').querySelectorAll('.modern-glyph')].map(g=>g.textContent).join(' ')"),'야 꽁 머이 푹 느어 여이 찌');
   for(const width of [320,390,670]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:true});
+    await verifyVietEntries(3,true);
     assert.ok(await stacked('#cards'),'HMBR above modern Hangul at '+width);
     assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1 &&
       [...document.querySelectorAll('#cards .tone-cell')].every(cell=>{
@@ -569,7 +599,7 @@ try{
       })`),'Modern Vietnamese alignment at '+width);
   }
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
-  await chooseReading('hmbr');
+  await toggleVietEntry(2,3,false);
   assert.equal(await evaluate("document.querySelector('#cards').innerHTML"),beforeVi);
   await evaluate("document.querySelector('#cards article').scrollIntoView({block:'start'})");
   const viTravelShot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
@@ -669,12 +699,15 @@ try{
   await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
   assert.ok(await evaluate("document.querySelectorAll('#cards .vi-reading').length===30 && !document.querySelector('#cards .vi-unresolved') && document.querySelector('#cards .vn-sound').textContent==='신'"));
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));
-  await chooseReading('modern');
+  await verifyVietEntries(30);
+  await toggleVietEntry(29,30,true);
   assert.ok(await stacked('#cards'));
   await evaluate("document.querySelector('[data-mode=vocab]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards .card').length"),77);
   assert.ok(await stacked('#cards'));
-  await chooseReading('hmbr');
+  await verifyVietEntries(77,true);
+  await toggleVietEntry(76,77,false);
+  console.log('PASS: Vietnamese per-entry controls immediately above playback, including responses, follow-ups, lists and deck navigation');
   console.log('PASS: Modern Hangul below HMBR, shared tone pairing, connected English, audio state and saved preference across seven pages');
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
   assert.deepEqual(errors,[]);
