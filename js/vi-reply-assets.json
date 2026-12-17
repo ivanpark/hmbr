@@ -1,0 +1,42 @@
+{
+  "bergamot-translator.wasm": [
+    "main-workspace/translations-wasm/05082c31-aee8-4249-9e01-c1865afd7520.wasm",
+    4960506,
+    "a3a89d9ad0a4ed8f27bf3e403701b23f5709816f6376438503f2fa5b0182c2dc"
+  ],
+  "model.vien.intgemm.alphas.bin": [
+    "main-workspace/translations-models/ac5d5553-78cd-4b5a-846a-a51c07f148e3.bin",
+    17141051,
+    "de4bf2b9ffb4d910e32720ec3a43655fb6f4062ce5219332f824fc1bdca7a5f4"
+  ],
+  "lex.50.50.vien.s2t.bin": [
+    "main-workspace/translations-models/32d8a39d-acdd-4511-926e-b106875ae125.bin",
+    3910184,
+    "3a071ed3d982f6eb6ee116b84067bf70041e4229e43ea65ecb6d7c2796e8851b"
+  ],
+  "vocab.vien.spm": [
+    "main-workspace/translations-models/e182522d-4844-453c-81ba-7360522f7c1d.spm",
+    757250,
+    "cb152765d1e71ea3cf96fdb339c764b7201be7b9ab32e20cfebcf16a20fc0939"
+  ],
+  "model.enko.intgemm.alphas.bin": [
+    "main-workspace/translations-models/29e88605-8576-4a8e-be94-a5ebb4a738f7.bin",
+    43849787,
+    "ffe5ef2ce3f2e944055e35310bab186f6a70d533a0ee4394adf716a0e383afbb"
+  ],
+  "lex.50.50.enko.s2t.bin": [
+    "main-workspace/translations-models/85738400-bea4-4284-ba4c-e47e465f5331.bin",
+    6449612,
+    "96efba97d4bb93ab362e5569bea0f115184d2f68d63b67305ee663c18e32fbeb"
+  ],
+  "trgvocab.enko.spm": [
+    "main-workspace/translations-models/bef3bc40-bc91-4739-981d-c82a9d22fd31.spm",
+    815353,
+    "2ece21b28dd7022d36127d17423a74dabf544787dfc1cf614f7b565f93a4a1d3"
+  ],
+  "srcvocab.enko.spm": [
+    "main-workspace/translations-models/3d9dfbda-cd4f-445e-a69b-19e21e071385.spm",
+    791280,
+    "8d4e3141868efd410eb86c2b60d41aa6bc6b46e4c4b2c0b85e3792493c69d802"
+  ]
+}

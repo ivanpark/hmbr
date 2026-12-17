@@ -1,3 +1,4 @@
+import {replyPanel,cancelReply} from './vi-reply.js?v=1';
 import {createCachedAudio} from './audio/cached.js?v=2';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {TONES} from './vietnamese-tone-v01.js';
@@ -67,7 +68,7 @@ let shared=[],sharedReady=false,posting=false,remoteAudio=null,sharedRequest=0;
 const base=sharedEndpoint+'/vi';
 let mode='essential',index=0,deck=!research&&matchMedia('(max-width: 719px)').matches,active=null,serial=0;
 function voices(){return (synth?.getVoices()||[]).filter(v=>/^vi(?:[-_]|$)/i.test(v.lang));}
-function stop(){serial++;cached.stop();synth?.cancel();if(remoteAudio){remoteAudio.pause();remoteAudio=null;}if(active){active.textContent=active.dataset.label||'▶ 베트남어 듣기';active.setAttribute('aria-pressed','false');active=null;}}
+function stop(){cancelReply();serial++;cached.stop();synth?.cancel();if(remoteAudio){remoteAudio.pause();remoteAudio=null;}if(active){active.textContent=active.dataset.label||'▶ 베트남어 듣기';active.setAttribute('aria-pressed','false');active=null;}}
 function audio(b,txt){const same=active===b;stop();if(same)return;const v=voices()[0];if(!v||!window.SpeechSynthesisUtterance){$('status').textContent='이 기기에 베트남어 음성이 없어요. 베트남어 원문을 보여 주세요.';return;}const n=serial,u=new SpeechSynthesisUtterance(txt);u.voice=v;u.lang=v.lang;u.rate=.82;b.textContent='■ 듣기 중지';b.setAttribute('aria-pressed','true');active=b;$('status').textContent='기기 음성 재생 중 · 남부 발음 보장 안 됨';u.onend=()=>{if(n===serial){stop();$('status').textContent='재생 완료';}};u.onerror=()=>{if(n===serial){stop();$('status').textContent='음성을 재생하지 못했어요.';}};synth.speak(u);}
 function audioState(){for(const b of document.querySelectorAll('.listen'))b.disabled=b.dataset.remote!=='1'&&!cached.lookup('vi-VN',b.dataset.speech||'')&&!voices().length;if(!active)$('status').textContent=cached.hasLocale('vi-VN')?'Google 저장 음성 사용 가능 · 지역 발음 미확인':voices().length?'베트남어 기기 음성 사용 가능 · 지역 발음 미확인':'베트남어 음성 준비 전 · 원문을 보여 주세요.';}
 const cached=createCachedAudio({onReady:audioState,onStatus:s=>{if(s==='playing')$('status').textContent='Google 저장 음성 재생 중';if(['ended','error','unavailable'].includes(s)){stop();$('status').textContent=s==='ended'?'재생 완료':'저장 음성을 재생하지 못했어요.';}}});
@@ -116,6 +117,7 @@ function learnerCard(c,inAccordion=false){
  const body=make('div',null,'solution'),v=make('p',c.vi,'vn-original');v.lang='vi';body.append(v);
  body.append(...vietnameseTurn(c,'phrase',c.vi));
  if(validShared(c))body.append(sharedExtras(c));
+ else body.append(dialogue(c));
  a.append(body);return a;
 }
 function accordion(c,i){
@@ -156,16 +158,26 @@ function listen(c,locale,kind,txt){
 }
 function sharedExtras(c){
  const box=make('div');box.append(make('p','AI 생성 · 원어민 검수 전','muted'),make('p',c.en),listen(c,'en-GB','phrase',c.en));
- const d=make('details');d.append(make('summary','대답 듣고 한마디 더'));
- d.addEventListener('toggle',()=>{if(!d.open&&active&&d.contains(active))stop();});
+ box.append(dialogue(c));
+ box.append(button('수정',()=>{const ko=window.prompt('한국어 표현을 수정하세요.',c.ko);if(ko?.trim()&&ko.trim()!==c.ko)mutate(c,'edit',ko.trim());}),button('삭제',()=>{if(window.confirm('모두의 회화장에서 이 표현을 삭제할까요?'))mutate(c,'delete');}));
+ return box;
+}
+function dialogue(c){
+ const d=make('details',null,'vi-dialogue');d.append(make('summary','대답 듣고 한마디 더'));
+ const live=research?null:replyPanel({stopAudio:stop,entrySwitch,pronunciation});
+ if(live)d.append(live);
+ d.addEventListener('toggle',()=>{
+   if(!d.open){live?.clearReply();if(active&&d.contains(active))stop();}
+   else live?.refreshReply();
+ });
+ if(!validShared(c))return d;
+ d.append(make('p','연습용 예시 · AI 생성','vi-sample-label'));
  for(const [kind,who] of [['response','현지인'],['follow','나']]){
   const vi=c[kind+'_vi'],original=make('p',vi,'vn-original');
   original.lang='vi';
   d.append(make('p',who+' · '+c[kind+'_ko']),original,...vietnameseTurn(c,kind,vi));
  }
- box.append(d);
- box.append(button('수정',()=>{const ko=window.prompt('한국어 표현을 수정하세요.',c.ko);if(ko?.trim()&&ko.trim()!==c.ko)mutate(c,'edit',ko.trim());}),button('삭제',()=>{if(window.confirm('모두의 회화장에서 이 표현을 삭제할까요?'))mutate(c,'delete');}));
- return box;
+ return d;
 }
 async function refreshShared(){
  const n=++sharedRequest;
@@ -212,3 +224,15 @@ document.querySelector('a[href="#vietnamese-tones"]')?.addEventListener('click',
 if(['hmbr.co.kr','www.hmbr.co.kr'].includes(location.hostname))refreshShared();else sharedStatus('공동 회화장 · 공식 사이트에서 연결할 수 있어요.');
 
 synth?.addEventListener('voiceschanged',audioState);window.addEventListener('pagehide',stop);render();if(data.length)audioState();cached.load();
+
+// A shareable shortcut to the question 'How much?'. Opening never starts the mic.
+function openReply(){
+ if(research || location.hash!=='#reply')return;
+ const i=data.filter(c=>c.mode==='essential').findIndex(c=>c.id==='V007');
+ if(i<0)return;
+ mode='essential';deck=true;index=i;openCard=null;$('find').value='';render();
+ const d=$('cards').querySelector('.vi-dialogue');
+ if(d){d.open=true;requestAnimationFrame(()=>d.scrollIntoView({block:'start'}));}
+}
+window.addEventListener('hashchange',openReply);
+openReply();

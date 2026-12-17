@@ -645,6 +645,34 @@ try{
   await evaluate("document.querySelector('#cards article').scrollIntoView({block:'start'})");
   const viTravelShot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
   await writeFile('review-evidence/vietnamese-shared-390.png',Buffer.from(viTravelShot.data,'base64'));
+  // Exercise recognition in the actual travel cards without recording anyone.
+  await evaluate(`(()=>{
+    window.micSessions=[];
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class{
+      start(){micSessions.push(this);this.onstart();}
+      stop(){this.stopped=true;}
+      abort(){this.aborted=true;}
+    }});
+    document.querySelector('.vi-reply').refreshReply();
+    document.querySelector('.reply-mic').click();
+  })()`);
+  assert.ok(await evaluate("micSessions.length===1 && micSessions[0].lang==='vi-VN' && !micSessions[0].continuous && !micSessions[0].interimResults"));
+  await evaluate("micSessions[0].onresult({results:[{isFinal:false,0:{transcript:'Còn'}}]})");
+  assert.ok(await evaluate("document.querySelector('.reply-result').hidden && document.querySelector('.reply-mic').hasAttribute('data-live')"));
+  await evaluate("micSessions[0].onresult({results:[{isFinal:true,0:{transcript:'Còn năm phút nữa.'}}]})");
+  await wait("document.querySelector('.reply-ko').textContent==='5분 남았어요.'",'Final Vietnamese reply');
+  assert.ok(await evaluate("micSessions[0].aborted && document.querySelector('.reply-vi').textContent==='Còn năm phút nữa.' && document.querySelector('#sharedCount').textContent==='1'"));
+  await evaluate("document.querySelector('.reply-sounds').open=true");
+  await wait("document.querySelectorAll('.reply-sounds .lexical-curve').length===4",'On-demand Vietnamese tones');
+  await evaluate("document.querySelector('.reply-sounds .reading-toggle').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.reply-sounds .modern-glyph').length"),4);
+  await evaluate("document.querySelector('.reply-sounds .reading-toggle').click();document.querySelector('.vi-dialogue').open=false");
+  await wait("!document.querySelector('.reply-vi').textContent && !document.querySelector('.reply-field textarea').value && !document.querySelector('.reply-sounds .vi-reading')",'Clear private reply');
+  await evaluate("location.hash='reply'");
+  await wait("document.querySelector('#cards h2')?.textContent==='얼마예요?' && document.querySelector('.vi-dialogue').open",'Reply shortcut');
+  assert.equal(await evaluate("micSessions.length"),1);
+  await evaluate("document.querySelector('.reply-mic').click();document.querySelector('#next').click()");
+  assert.ok(await evaluate("micSessions[1].aborted && !document.querySelector('.reply-ko').textContent"));
   await evaluate("document.querySelector('#vietnamese-mapping').open=true");
   await wait("document.querySelectorAll('#vietnamese-mapping .vi-example').length===3",'Embedded Vietnamese guide examples');
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelectorAll('#vietnamese-mapping .mapping-note').length===51"));

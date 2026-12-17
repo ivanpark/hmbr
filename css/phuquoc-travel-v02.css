@@ -15,3 +15,28 @@
 .travel-simple.vn-travel #cards .listen{display:inline-block;margin:.45rem 0;min-height:48px}
 .travel-simple.vn-travel #status:empty{display:none}
 .travel-simple.vn-travel [hidden]{display:none!important}
+
+/* A real reply stays separate from the AI practice exchange. */
+.vn-travel .vi-dialogue{scroll-margin-top:6.5rem}
+.vn-travel .vi-reply{margin:.45rem 0 .9rem;padding:.8rem;border:1px solid #91ae9a;border-radius:12px;background:#f3f7f0;overflow-wrap:anywhere;color:var(--ink)}
+.vi-reply .reply-note,.vi-reply .reply-status{font-size:.86rem;line-height:1.48;margin:.35rem 0;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.vi-reply .reply-note:first-child{margin-top:0}
+.vi-reply .reply-note:last-child{margin-bottom:0}
+.vi-reply .reply-status:not(:empty){font-size:1rem;font-weight:670;color:#4c4520;margin-top:.65rem}
+.vi-reply .reply-status:empty{display:none}
+.vi-reply button{min-height:46px;max-width:100%;min-width:0;line-height:1.4;font-weight:620;word-break:keep-all;overflow-wrap:anywhere}
+.vi-reply .reply-mic,.vi-reply .reply-go{display:flex;gap:.55rem;justify-content:center;align-items:center;width:100%;background:var(--forest);border-color:var(--forest);color:white;padding:.7rem .6rem;font-size:1.05rem}
+.vi-reply .reply-mic:before{content:'';width:1.1em;height:1.2em;flex:none;background:center/contain no-repeat url('../assets/vi-reply-mic.svg')}
+.vi-reply .reply-mic[data-live]{background:#92331f;border-color:#92331f}
+.vi-reply .reply-mic[data-live]:before{background:white;width:.72em;height:.72em;border-radius:2px}
+.vi-reply .reply-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.vi-reply .reply-actions button{flex:1 1 auto;font-size:.89rem;padding:.35rem .6rem}
+.vi-reply .reply-field textarea{font:inherit;width:100%;display:block;resize:vertical;margin:.5rem 0;background:white;color:var(--ink);border:1px solid #718a78;border-radius:8px;padding:.6rem}
+.vi-reply .reply-result{border-block:1px solid var(--line);margin:.7rem 0 .25rem;padding:.6rem 0}
+.vi-reply .reply-ko{font-size:1.35rem;color:var(--forest);line-height:1.4}
+.vi-reply .reply-vi{font-size:1.1rem;line-height:1.45;user-select:text;-webkit-user-select:text}
+.vi-reply .reply-clear{font-size:.89rem}
+.vi-reply .reply-sounds{margin:0 0 .4rem;padding:0;border:0}
+.vi-reply .reply-sounds summary{font-size:.9rem}
+.vi-dialogue .vi-sample-label{margin:1rem 0 .4rem;border-top:1px solid var(--line);padding:.7rem 0 0;font-size:.87rem;color:var(--muted);font-weight:700}
+@media print{.vi-reply{display:none}}

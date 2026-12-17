@@ -33,5 +33,10 @@ for(const [page,module] of [['thai-script.html','thai-script-v013.js'],['thai-sc
  lab=lab.replace(overviewTag,()=>'<style id="thai-lab-overview-css">'+labOverview+'</style>').replace(labModuleTag,()=>'<script type="module" id="thai-lab-module">'+labJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(labJS)+";").replace("style-src 'self';","style-src 'self' "+hash(labOverview)+";");
  await writeFile(labPath,lab);
 }
+// Keep local, offline builds usable. Pages ships a verified optional pack.
+if(process.env.GITHUB_ACTIONS==='true' || process.env.HMBR_VI_MODELS==='1'){
+  const {packageReplyModels}=await import('./package-vi-reply.mjs');
+  await packageReplyModels(dist);
+}
 await writeFile(dist+'.nojekyll','');
 console.log('Static site ready: dist/');

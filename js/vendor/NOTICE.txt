@@ -1,0 +1,18 @@
+Mozilla Firefox Translations / Bergamot
+Mozilla Public License 2.0, see MPL-2.0.txt or https://mozilla.org/MPL/2.0/
+
+bergamot-translator.js is an unmodified copy of Firefox's generated loader.
+https://github.com/mozilla-firefox/firefox/blob/main/toolkit/components/translations/bergamot-translator/bergamot-translator.js
+SHA-256 faff1ef6285b0d26f01787776fd49299dfb756ecb9688aa990c250e66797b47d
+
+The optional language files and runtime are distributed unchanged under MPL-2.0.
+Source of the model files (see the Mozilla README for licensing):
+https://github.com/mozilla/translations/blob/main/README.md
+For each original binary, append its manifest path to the following base URL.
+https://firefox-settings-attachments.cdn.mozilla.net/
+Bergamot v0.6.0, Firefox release 141, translations-wasm record 3.0.
+Source and build instructions https://github.com/mozilla/translations/tree/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference
+Models vi-en 1.0 and en-ko 2.1. See https://github.com/mozilla/translations
+Asset registry https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records
+Runtime registry https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-wasm/records
+Pinned filenames, locations, sizes and SHA-256 hashes are in ../vi-reply-assets.json.
