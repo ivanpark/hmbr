@@ -1,5 +1,5 @@
 import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=priority-I';
-import { englishSlot } from './reading-mode.js';
+import { englishSlot } from './reading-mode.js?v=2';
 import { composeConnectedDisplay } from './connected-composition.js?v=priority-I';
 
 const el = (tag,text,cls) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};

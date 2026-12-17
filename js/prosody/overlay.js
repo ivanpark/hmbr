@@ -16,7 +16,8 @@ export function prosodyController(){
   const bounds=stage.getBoundingClientRect();
   if(bounds.width<=0||bounds.height<=0)return;
   // Measure ink rather than guessing text width. Group vertical overlaps into rows.
-  const rects=Array.from(target.querySelectorAll('svg.ink-glyph, .modern-glyph'),g=>g.getBoundingClientRect())
+  // The optional lower reading represents the same speech, not another pitch row.
+  const rects=Array.from(target.querySelectorAll('svg.ink-glyph'),g=>g.getBoundingClientRect())
    .filter(r=>r.width>0&&r.height>0).sort((a,b)=>a.top-b.top||a.left-b.left);
   const rows=[];
   for(const r of rects){

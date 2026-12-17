@@ -1,5 +1,5 @@
-import { englishSlot } from './reading-mode.js';
-import { connectedController } from './connected-ui.js?v=reading-1';
+import { englishSlot } from './reading-mode.js?v=2';
+import { connectedController } from './connected-ui.js?v=reading-2';
 import { convertPhrase } from './engine.js?v=aus-trial';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';

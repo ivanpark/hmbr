@@ -1,5 +1,4 @@
-// One reading at a time. Do not re-run a conversion, rebuild a card,
-// interrupt audio or reset a learner's selections when switching.
+// Optional modern Hangul under the original HMBR. Restore the setting across pages.
 import {modernEnglish} from './modern-hangul.js';
 const key='hmbr.reading-mode.v1';
 const bindings=new WeakMap();
@@ -29,20 +28,25 @@ export function readingLabel(node, hmbr, modern) {
   return onReading(node,isModern=>{ node.textContent=isModern ? modern : hmbr; });
 }
 export function readingSlot(host, text, scale=1, help=null) {
-  // Hold original optical nodes off the page, including their listeners.
+  // One source syllable owns the two lines. Keep the original glyphs, audio
+  // bindings, sizing and help buttons; restore the exact original DOM on close.
+  host.dataset.readingPair='';
   const original=[...host.childNodes];
-  let modern;
+  let top,modern;
   return onReading(host,active=>{
     if (!active) {
-      if (modern) host.replaceChildren(...original);
+      if (top) host.replaceChildren(...original);
       return;
     }
     if (!modern) {
+      top=document.createElement('span');
+      top.className='reading-main';
+      top.lang='ko';
       modern=document.createElement(help && text ? 'button' : 'span');
       modern.className=text ? 'modern-glyph' : 'reading-unresolved';
       modern.lang='ko';
       modern.textContent=text || '표기 미확인';
-      modern.style.fontSize=scale+'em';
+      modern.style.fontSize=(scale*.86)+'em';
       if (help && text) {
         modern.type='button';
         modern.classList.add('sound-help-trigger');
@@ -51,7 +55,8 @@ export function readingSlot(host, text, scale=1, help=null) {
         modern.addEventListener('click',()=>help(modern));
       }
     }
-    host.replaceChildren(modern);
+    top.append(...original);
+    host.replaceChildren(top,modern);
   });
 }
 export function englishSlot(host, blocks, index) {
@@ -59,23 +64,17 @@ export function englishSlot(host, blocks, index) {
   return readingSlot(host,modernEnglish(b,blocks[index+1]),b.runs.find(r=>r.role==='core')?.scale);
 }
 for (const bar of document.querySelectorAll('[data-reading-switch]')) {
-  const group=document.createElement('div');
-  group.className='reading-options';
-  group.setAttribute('role','group');
-  group.setAttribute('aria-label','발음 표기');
-  for (const [value,title] of [['hmbr','훈민바름'],['modern','현용한글']]) {
-    const button=document.createElement('button');
-    button.type='button';
-    button.dataset.readingMode=value;
-    button.textContent=title;
-    button.addEventListener('click',()=>change(value,true));
-    onReading(button,()=>button.setAttribute('aria-pressed',String(value===mode)));
-    group.append(button);
-  }
-  const label=document.createElement('span');
-  label.className='reading-caption';
-  readingLabel(label,'발음 표기','근사 표기');
-  bar.append(label,group);
+  const button=document.createElement('button');
+  button.type='button';
+  button.dataset.readingMode='modern';
+  button.className='reading-toggle';
+  button.textContent='현용한글 보기';
+  button.addEventListener('click',()=>change(mode==='modern' ? 'hmbr' : 'modern',true));
+  onReading(button,show=>button.setAttribute('aria-pressed',String(show)));
+  const caption=document.createElement('span');
+  caption.className='reading-caption';
+  caption.textContent='훈민바름 아래에 근사 표기';
+  bar.append(button,caption);
 }
 for (const node of document.querySelectorAll('[data-modern-label]')) {
   readingLabel(node,node.textContent,node.dataset.modernLabel);

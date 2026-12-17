@@ -1,7 +1,7 @@
 import {lookup} from './dict.js?v=20261212-rp-coverage';
 import {thaiSyllables} from './thai-display.js?v=4';
 import {modernTravel} from './modern-hangul.js';
-import {readingSlot,readingLabel,englishSlot} from './reading-mode.js';
+import {readingSlot,readingLabel,englishSlot} from './reading-mode.js?v=2';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
@@ -106,7 +106,7 @@ function englishGlyphs(blocks){
 function tonePreview(ipa){
  const wrap=elt('div',null,'tone-preview thai-hmbr');
  if(!ipa){wrap.append(elt('p',simple?'발음 표기 준비 중 · 듣기로 연습하세요.':'태국어 발음 · IPA 자료 미수록 또는 교정 대기','tone-help'));return wrap;}
- if(!simple)wrap.append(readingLabel(elt('p',null,'hmbr-heading'),'훈민바름 태국어 시범 표기','현용한글 · 태국어 근사 표기'));
+ if(!simple)wrap.append(readingLabel(elt('p',null,'hmbr-heading'),'훈민바름 태국어 시범 표기','훈민바름 태국어 시범 표기 · 아래 줄은 현용한글'));
  const row=elt('div',null,'tone-row'),ns='http://www.w3.org/2000/svg';let missingTone=false,missingGlyph=false;
  for(const syllable of thaiSyllables(ipa)){
   const {ipa:token,tone:cat,runs,unresolved}=syllable,cell=elt('div',null,'tone-cell'),svg=document.createElementNS(ns,'svg');
@@ -122,7 +122,7 @@ function tonePreview(ipa){
 }
 function englishHmbr(ipa){
  const wrap=elt('div',null,'english-hmbr');
- wrap.append(readingLabel(elt('p',null,'hmbr-heading'),'훈민바름 영어 · GA 기준','현용한글 · GA 기준 근사 표기'));
+ wrap.append(readingLabel(elt('p',null,'hmbr-heading'),'훈민바름 영어 · GA 기준','훈민바름 영어 · GA 기준 · 아래 줄은 현용한글'));
  if(!ipa){wrap.append(elt('p','IPA 교정 대기','tone-help'));return wrap;}
  const row=elt('div',null,'english-hmbr-row');
  const input=ipa.trim().replace(/^[/]|[/]$/g,'').split(/[\s|]+/u).filter(Boolean);

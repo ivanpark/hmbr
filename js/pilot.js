@@ -4,10 +4,10 @@ import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=au
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
-import { englishSlot } from './reading-mode.js';
-import { connectedController } from './connected-ui.js?v=reading-1';
+import { englishSlot } from './reading-mode.js?v=2';
+import { connectedController } from './connected-ui.js?v=reading-2';
 import { pilotAudio } from './audio/pilot-audio.js?v=20261212-cached-audio';
-import { prosodyController } from './prosody/overlay.js?v=reading-1';
+import { prosodyController } from './prosody/overlay.js?v=reading-2';
 const connected=connectedController();
 const prosody=prosodyController();
 const audio=pilotAudio();
