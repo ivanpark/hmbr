@@ -228,11 +228,30 @@ try{
   assert.ok(await evaluate("document.querySelector('#btn-copy').disabled && document.querySelector('#connected-panel').hidden"));
   await chooseReading('modern');
   assert.ok(await stacked('#word-results') && await evaluate("document.querySelector('#btn-copy').disabled"));
+  async function thaiControls(expected,show,click=-1) {
+    const report=await evaluate(`(()=>{
+      const switches=[...document.querySelectorAll('#cards [data-reading-switch=entry]')];
+      const buttons=switches.map(bar=>bar.querySelector('.reading-toggle'));
+      if(${click}>=0) buttons[${click}].click();
+      return {
+        count:buttons.length,total:document.querySelectorAll('[data-reading-switch]').length,
+        synced:buttons.every(b=>b.getAttribute('aria-pressed')==='${show}'),
+        placed:switches.every((bar,i)=>{
+          const audio=bar.nextElementSibling;
+          if(!audio?.matches('[data-speech-lang=th],.listen'))return false;
+          const r=buttons[i].getBoundingClientRect(),p=audio.getBoundingClientRect();
+          return !r.height || (r.height>=43.9 && r.bottom<=p.top+.5 && r.left>=-1 && r.right<=innerWidth+1);
+        })
+      };
+    })()`);
+    assert.deepEqual(report,{count:expected,total:expected,synced:true,placed:true},'Thai controls by each audio action');
+  }
   await cmd('Page.navigate',{url:origin+'/chiangmai.html'});
   await wait("document.querySelectorAll('#cards article').length===30",'Chiang Mai essential expressions');
   assert.ok(await evaluate("document.querySelector('[data-reading-mode=modern][aria-pressed=true]')"),'Saved preference across languages');
   assert.ok(await stacked('#cards .thai-hmbr') && await stacked('#cards .english-hmbr'));
-  await chooseReading('hmbr');
+  await thaiControls(60,true);
+  await thaiControls(60,false,0);
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
   assert.equal(await evaluate("document.querySelectorAll('#cards .solution > .thai-hmbr').length"),15);
@@ -271,12 +290,13 @@ try{
   assert.ok(await evaluate("document.querySelector('[data-speech-lang=th]').textContent==='■ 중지' && testUtterances.length===1"));
   const originalThai=await contours();
   await evaluate("document.querySelector('#cards details').open=true");
-  await chooseReading('modern');
+  await thaiControls(3,false);
+  await thaiControls(3,true,1);
   assert.ok(await stacked('#cards') && await stacked('#cards .dialogue-pronunciation') && await stacked('#cards .english-hmbr'));
   assert.equal(await evaluate("[...document.querySelectorAll('#cards .solution > .thai-hmbr .modern-glyph')].map(x=>x.textContent).join(' ')"),'빠이 도이 수 텝 마이 카');
   assert.deepEqual(await contours(),originalThai);
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.querySelector('[data-speech-lang=th]').textContent==='■ 중지' && testUtterances.length===1"));
-  await chooseReading('hmbr');
+  await thaiControls(3,false,2);
   assert.ok(await evaluate("document.querySelector('#cards details').open && !document.querySelector('#cards .modern-glyph')"));
   await evaluate("document.querySelector('#cards details').open=false");
   await evaluate("document.querySelector('[data-speech-lang=th]').click()");
@@ -288,6 +308,7 @@ try{
   await evaluate("document.querySelector('[data-speech-lang=en]').click();testUtterances.at(-1).onerror()");
   assert.ok(await evaluate("document.querySelector('[data-speech-lang=en]').getAttribute('aria-pressed')==='false'"));
   await evaluate("document.querySelector('[data-speech-lang=th]').click()");
+  await thaiControls(3,false);
   const firstMobileCard=await evaluate("document.querySelector('#cards article').id");
   await evaluate("document.querySelector('#deck-next').click()");
   assert.ok(await evaluate("document.querySelectorAll('#cards article').length===1 && document.querySelector('#deck-position').textContent==='2 / 30' && !document.querySelector('#deck-prev').disabled"));
@@ -316,6 +337,7 @@ try{
   assert.ok(await evaluate("document.querySelector('#deck-controls').hidden && [...document.querySelectorAll('#cards .travel-accordion-trigger')].every(b=>b.getAttribute('aria-expanded')==='false' && b.querySelector('.travel-accordion-label').textContent.trim())"));
   await evaluate("document.querySelector('#cards .travel-accordion-trigger').click()");
   await wait("document.querySelector('#cards article .english-hmbr[data-ready=true] .travel-glyph')",'Expanded first row retains RP lookup');
+  await thaiControls(3,false);
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),1);
   await evaluate("document.querySelectorAll('#cards .travel-accordion-trigger')[1].click()");
   assert.ok(await evaluate("document.querySelectorAll('#cards article').length===1 && document.querySelectorAll('#cards .travel-accordion-trigger')[0].getAttribute('aria-expanded')==='false' && document.querySelectorAll('#cards .travel-accordion-trigger')[1].getAttribute('aria-expanded')==='true'"));
@@ -362,6 +384,8 @@ try{
   assert.ok(await evaluate("document.documentElement.dataset.hmbrText==='150' && getComputedStyle(document.documentElement).fontSize==='24px' && document.querySelector('.hmbr-reading-size [data-size=\"150\"]').getAttribute('aria-pressed')==='true'"));
   assert.ok(await evaluate("parseFloat(getComputedStyle(document.querySelector('#cards .travel-glyph')).fontSize)")>=normalThaiSize*1.49);
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+  await thaiControls(3,false);
+  console.log('PASS: Thai reading controls above main and dialogue audio at 100% and 150%');
   for(const page of ['chiangmai.html','chiangmai-travel.html']){
     await cmd('Page.navigate',{url:origin+'/'+page});
     await wait("document.querySelector('.hmbr-reading-size [data-size=\"150\"][aria-pressed=true]') && getComputedStyle(document.documentElement).fontSize==='24px'",'Reading-size preference on '+page);

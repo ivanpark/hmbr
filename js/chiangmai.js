@@ -1,7 +1,7 @@
 import {lookup} from './dict.js?v=20261212-rp-coverage';
 import {thaiSyllables} from './thai-display.js?v=4';
 import {modernTravel} from './modern-hangul.js';
-import {readingSlot,readingLabel,englishSlot} from './reading-mode.js?v=2';
+import {readingSlot,readingLabel,englishSlot,readingButton} from './reading-mode.js?v=3';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
@@ -203,6 +203,12 @@ function manageButtons(x){
  if(needsThaiGeneration(x))row.append(btn('훈민바름 생성',()=>perform('upgrade')));
  row.append(status);return row;
 }
+function entrySwitch(){
+ const bar=elt('div');
+ bar.dataset.readingSwitch='entry';
+ bar.append(readingButton());
+ return bar;
+}
 function dialoguePronunciation(x,key){
  const ipa=x[key+'_ipa'];
  const block=elt('div',null,'dialogue-pronunciation');
@@ -218,14 +224,14 @@ function simpleCard(x,inAccordion=false){
  const legacy=tab==='shared'&&x.content_version<2;
  const north=/คำเมือง|Northern Thai|북부 태국어/i.test(String(x.variety??''));
  const th=elt('p',x.th,'thai');th.lang='th';body.append(th);
- if(!north){body.append(tonePreview(legacy?null:x.ipa));if(x.th)body.append(cardAudio(x,'▶ 태국어 듣기',x.th,'th'));}
- else body.append(elt('p','북부 태국어 · 발음 준비 중','tone-help'));
+ if(!north){body.append(tonePreview(legacy?null:x.ipa));if(x.th)body.append(entrySwitch(),cardAudio(x,'▶ 태국어 듣기',x.th,'th'));}
+ else body.append(elt('p','북부 태국어 · 발음 준비 중','tone-help'),entrySwitch());
  if(x.en){const en=elt('p',x.en,'travel-english');en.lang='en-GB';body.append(en,englishRp(x.en),cardAudio(x,'▶ 영어 듣기',x.en,'en'));}
  if(!isV&&(x.response_th||x.follow_th)){
   const d=elt('details');d.append(elt('summary','대답 듣고 한마디 더'));
   d.addEventListener('toggle',()=>{if(!d.open&&activeListen&&d.contains(activeListen))stopPlayback();});
-  if(x.response_th){d.append(elt('p',x.response_ko,'dialog-ko'),text('현지인',x.response_th,'th'),dialoguePronunciation(x,'response'),cardAudio(x,'▶ 대답 듣기',x.response_th,'th','response'));}
-  if(x.follow_th){d.append(elt('p',x.follow_ko,'dialog-ko'),text(legacy?'후속 표현':'나',x.follow_th,'th'),dialoguePronunciation(x,'follow'),cardAudio(x,'▶ 한마디 더 듣기',x.follow_th,'th','follow'));}
+  if(x.response_th){d.append(elt('p',x.response_ko,'dialog-ko'),text('현지인',x.response_th,'th'),dialoguePronunciation(x,'response'),entrySwitch(),cardAudio(x,'▶ 대답 듣기',x.response_th,'th','response'));}
+  if(x.follow_th){d.append(elt('p',x.follow_ko,'dialog-ko'),text(legacy?'후속 표현':'나',x.follow_th,'th'),dialoguePronunciation(x,'follow'),entrySwitch(),cardAudio(x,'▶ 한마디 더 듣기',x.follow_th,'th','follow'));}
   body.append(d);
  }
  p.append(body);if(tab==='shared')p.append(manageButtons(x));return p;
@@ -245,9 +251,9 @@ function card(x){
  const legacy=tab==='shared'&&x.content_version<2;const h=elt('p',x.th,'thai');h.lang='th';body.append(h,elt('p',legacy||!x.ipa?'태국어 IPA · 교정 대기':fmt(x.ipa),'ipa'));
  if(!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))body.append(tonePreview(legacy?null:x.ipa));else body.append(elt('p','북부 태국어 · 표준 태국어 성조/전사 미적용','tone-help'));
  body.append(text('English',x.en,'en'),elt('p',legacy||!x.ga?'영어 IPA · 교정 대기':fmt(x.ga),'ipa'),englishHmbr(legacy?null:x.ga));if(legacy)body.append(elt('p','초기 생성 자료 · IPA와 설명 재검토 필요','notice'));
- const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(cardAudio(x,'태국어 합성음',x.th,'th'));if(x.en)play.append(cardAudio(x,'영어 합성음',x.en,'en'));body.append(play);
+ const play=elt('div',null,'listen');if(x.th&&!String(x.variety??'').match(/คำเมือง|Northern Thai|북부 태국어/i))play.append(cardAudio(x,'태국어 합성음',x.th,'th'));if(x.en)play.append(cardAudio(x,'영어 합성음',x.en,'en'));body.append(entrySwitch(),play);
  const d=elt('details');d.append(elt('summary',isV?'쓰임':'돌아오는 말 · 한마디 더'));
- if(!isV){const t=elt('div',null,'turns');t.append(text(tab==='shared'?'현지인 대답':'대답 예',x.response_th,'th'),text('뜻',x.response_ko),dialoguePronunciation(x,'response'),text(tab==='shared'?(x.content_version>=2?'내가 한마디 더':'초기 후속 표현 · 화자 검토 필요'):'한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko),dialoguePronunciation(x,'follow'));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(cardAudio(x,'대답 듣기',x.response_th,'th','response'));if(x.follow_th)dialogAudio.append(cardAudio(x,'한마디 더 듣기',x.follow_th,'th','follow'));t.append(dialogAudio);d.append(t);
+ if(!isV){const t=elt('div',null,'turns');t.append(text(tab==='shared'?'현지인 대답':'대답 예',x.response_th,'th'),text('뜻',x.response_ko),dialoguePronunciation(x,'response'),text(tab==='shared'?(x.content_version>=2?'내가 한마디 더':'초기 후속 표현 · 화자 검토 필요'):'한마디 더',x.follow_th,'th'),text('뜻',x.follow_ko),dialoguePronunciation(x,'follow'));const dialogAudio=elt('div',null,'listen');if(x.response_th)dialogAudio.append(cardAudio(x,'대답 듣기',x.response_th,'th','response'));if(x.follow_th)dialogAudio.append(cardAudio(x,'한마디 더 듣기',x.follow_th,'th','follow'));if(dialogAudio.childElementCount)t.append(entrySwitch(),dialogAudio);d.append(t);
  if(x.register)d.append(text('말투',x.register));if(x.connected)d.append(text('이어 말하기',x.connected));}
  if(x.context||x.note)d.append(text('현지 맥락',x.context??x.note));if(x.variety)d.append(text('언어권',x.variety));if(x.sources?.length){const refs=elt('details');refs.append(elt('summary','연구 자료'),links(x.sources));body.append(refs);}body.append(d);p.append(body);if(tab==='shared')p.append(manageButtons(x));
  return p;
