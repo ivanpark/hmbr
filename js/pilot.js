@@ -4,9 +4,10 @@ import { convertLexicalLookup, lexicalSlots } from './lexical-conversion.js?v=au
 import { pilotPhrase } from './pilot-lexicon.js?v=20261211-coda';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js';
-import { connectedController } from './connected-ui.js?v=priority-I';
+import { englishSlot } from './reading-mode.js';
+import { connectedController } from './connected-ui.js?v=reading-1';
 import { pilotAudio } from './audio/pilot-audio.js?v=20261212-cached-audio';
-import { prosodyController } from './prosody/overlay.js?v=20261212';
+import { prosodyController } from './prosody/overlay.js?v=reading-1';
 const connected=connectedController();
 const prosody=prosodyController();
 const audio=pilotAudio();
@@ -71,13 +72,14 @@ async function convert(event, pilotId=null) {
       card.append(element('p','/'+r.source.ipa.replace(/^[/]|[/]$/g,'')+'/','ipa'));
       if(renderRun&&r.availability?.visual_display==='available'){
         const surface=element('div',undefined,'hmbr');
-        surface.setAttribute('aria-label',r.source.ipa+' 훈민바름 시각화');
-        for(const block of proportionalDisplayBlocks(r.display.blocks)){
+        surface.setAttribute('aria-label',r.source.ipa+' 발음 표기');
+        const blocks=proportionalDisplayBlocks(r.display.blocks);
+        for(const [i,block] of blocks.entries()){
           const b=element('span',undefined,'block');
           b.append(element('span','〔','bracket'));
           for(const run of block.runs)b.append(renderRun(run));
           b.append(element('span','〕','bracket'));
-          surface.append(b);
+          surface.append(englishSlot(b,blocks,i));
         }
         card.append(surface);
       } else card.append(element('p','해당 IPA의 시각적 변환은 완결되지 않았습니다.','problem'));

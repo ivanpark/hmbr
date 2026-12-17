@@ -1,4 +1,5 @@
-import { connectedController } from './connected-ui.js?v=priority-I';
+import { englishSlot } from './reading-mode.js';
+import { connectedController } from './connected-ui.js?v=reading-1';
 import { convertPhrase } from './engine.js?v=aus-trial';
 import { proportionalDisplayBlocks } from './display.js?v=20261211-coda';
 import { prepareOpticalRenderer } from './optical.js?v=20260917-vowel-carrier';
@@ -56,7 +57,8 @@ function render(result, renderRun, speech = false, audioText = '') {
     if (r.availability?.visual_display === 'available' || r.serialization.status === 'available') {
       const display = el('div', undefined, 'hmbr');
       display.setAttribute('aria-label', `${r.source.spelling || r.source.ipa}, ${r.canonicalModel.blocks.length}개 음절블록`);
-      for (const b of proportionalDisplayBlocks(r.display.blocks)) {
+      const blocks=proportionalDisplayBlocks(r.display.blocks);
+      for (const [i,b] of blocks.entries()) {
         const block = el('span', undefined, 'block');
         block.title = `/${b.ipa}/ · ${{primary:'제1강세',secondary:'제2강세',none:'무강세',unknown:'강세 미지정'}[b.stress]}`;
         block.append(el('span', '〔', 'bracket'));
@@ -66,7 +68,7 @@ function render(result, renderRun, speech = false, audioText = '') {
         for (const run of b.runs) {
           block.append(renderRun(run));
         }
-        block.append(el('span', '〕', 'bracket')); display.append(block);
+        block.append(el('span', '〕', 'bracket')); display.append(englishSlot(block,blocks,i));
       }
       article.append(display);
     } else {

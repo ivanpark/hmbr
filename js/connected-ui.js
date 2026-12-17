@@ -1,4 +1,5 @@
 import { createConnectedModel, evaluateConnected, recommendedConnections } from './connected.js?v=priority-I';
+import { englishSlot } from './reading-mode.js';
 import { composeConnectedDisplay } from './connected-composition.js?v=priority-I';
 
 const el = (tag,text,cls) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -46,9 +47,10 @@ export function connectedController() {
       const part=el('span',undefined,'connected-render-word');part.title=model.words[i].label;
       if(r && (r.availability?.visual_display==='available' || r.serialization.status==='available') && renderRun){
         const display=el('span',undefined,'hmbr');
-        for(const b of composition.words[i].blocks){
+        const blocks=composition.words[i].blocks;
+        for(const [j,b] of blocks.entries()){
           const block=el('span',undefined,'block');block.append(el('span','〔','bracket'));
-          b.runs.forEach(run=>block.append(renderRun(run)));block.append(el('span','〕','bracket'));display.append(block);
+          b.runs.forEach(run=>block.append(renderRun(run)));block.append(el('span','〕','bracket'));display.append(englishSlot(block,blocks,j));
         }
         part.append(display);
       }else part.append(el('span',model.words[i].gap?model.words[i].label+' · 발음 미결':'자형 미결','artic-unresolved'));

@@ -85,7 +85,7 @@ export function vietnameseSyllable(word) {
     coda:finals[coda] ? [finals[coda]] : [],
   });
   if (coda === 'j' || coda === 'w') runs.push({text:onsets[coda],role:'coda',scale:SCALE.coda});
-  return {word,tone,runs,unresolved:false,segments:onset.join('')+nucleus+coda};
+  return {word,tone,runs,unresolved:false,phones:sounds,segments:onset.join('')+nucleus+coda};
 }
 
 export function vietnameseLine(text) {

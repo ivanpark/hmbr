@@ -1,5 +1,7 @@
 import {soundParts,easyInstruction} from './thai-sound-help.js';
-import {THAI_ONSETS,THAI_CODAS,THAI_INDEPENDENT_CODAS,thaiSyllables} from './thai-display.js';
+import {THAI_ONSETS,THAI_CODAS,THAI_INDEPENDENT_CODAS,thaiSyllables} from './thai-display.js?v=4';
+import {modernTravel,thaiLetter} from './modern-hangul.js';
+import {readingSlot,readingLabel,onReading} from './reading-mode.js';
 const $=id=>document.getElementById(id);
 const el=(tag,value,cls)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;};
 const th=(tag,value,cls)=>{const n=el(tag,value,cls);n.lang='th';return n;};
@@ -76,9 +78,10 @@ function openSoundHelp(parts,trigger){
  stopAudio();helpTrigger=trigger;helpBody.replaceChildren();
  for(const {p,role,symbol} of parts){
   const block=el('section',null,'sound-help-part'),heading=el('h3');
-  const mark=el('span',symbol,'sound-help-symbol');heading.append(mark,el('span',role+' · 소리값 /'+p+'/'));
+  if(!trigger.classList.contains('modern-glyph'))heading.append(el('span',symbol,'sound-help-symbol'));
+  heading.append(el('span',role+' · 소리값 /'+p+'/'));
   block.append(heading,el('p',easyInstruction(p,role)));
-  if(p==='ʔ')block.append(el('p','이 글자는 현재 태국어용 훈민바름 시범 표기입니다.','notice'));
+  if(p==='ʔ'&&!trigger.classList.contains('modern-glyph'))block.append(el('p','이 글자는 현재 태국어용 훈민바름 시범 표기입니다.','notice'));
   helpBody.append(block);
  }
  if(!helpDialog.open)helpDialog.showModal();
@@ -86,15 +89,24 @@ function openSoundHelp(parts,trigger){
 helpDialog.addEventListener('close',()=>{helpTrigger?.focus({preventScroll:true});helpTrigger=null;});
 $('sound-help-close').addEventListener('click',()=>helpDialog.close());
 function glyph(runs,help=false){const b=el('span',null,'travel-glyph');for(const r of runs){const parts=help?soundParts(r):[];const x=el(parts.length?'button':'span',r.text,'travel-run role-'+r.role);x.style.fontSize=r.scale+'em';if(parts.length){x.type='button';x.classList.add('sound-help-trigger');x.setAttribute('aria-label',r.text+' 소리내기');x.setAttribute('aria-haspopup','dialog');x.addEventListener('click',()=>openSoundHelp(parts,x));}b.append(x);}return b;}
-function showSound(host,ipa){const row=el('div',null,'tone-row');for(const s of thaiSyllables(ipa)){const c=el('div',null,'tone-cell');if(!s.unresolved)c.append(glyph(s.runs,true));row.append(c);}host.append(el('p','/'+ipa+'/','ipa'),row);}
+function schoolReading(runs,text,help=true){
+ const node=glyph(runs,help);
+ const parts=help ? runs.flatMap(soundParts) : [];
+ return readingSlot(node,text,1,parts.length?trigger=>openSoundHelp(parts,trigger):null);
+}
+function schoolLetter(phone,final=false){
+ const text=final ? THAI_CODAS[phone]||THAI_INDEPENDENT_CODAS[phone] : THAI_ONSETS[phone];
+ return schoolReading([{text,role:final?'coda':'onset',scale:1}],thaiLetter(phone,final));
+}
+function showSound(host,ipa){const row=el('div',null,'tone-row');for(const s of thaiSyllables(ipa)){const c=el('div',null,'tone-cell');if(!s.unresolved)c.append(schoolReading(s.runs,modernTravel(s)));row.append(c);}host.append(el('p','/'+ipa+'/','ipa'),row);}
 function toneCurve(t){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('script-tone');svg.setAttribute('viewBox','0 0 50 34');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(ns,'path');p.setAttribute('d',curves[t]);svg.append(p);return svg;}
 let activeAudio=null,audioSerial=0;
 function stopAudio(){audioSerial++;if(activeAudio){activeAudio.textContent=activeAudio.dataset.label;activeAudio.setAttribute('aria-pressed','false');activeAudio=null;}window.speechSynthesis?.cancel();}
 function speak(button,text){const was=activeAudio===button;stopAudio();if(was)return;const synth=window.speechSynthesis;const voice=synth?.getVoices().find(v=>/^th(?:[-_]|$)/i.test(v.lang));if(!text||!voice||!window.SpeechSynthesisUtterance){$('script-audio-status').textContent='이 기기에서는 태국어를 읽어 주는 음성을 사용할 수 없어요. 기기 음성 설정을 확인하세요.';return;}const serial=audioSerial;button.dataset.label=button.textContent;button.textContent='■ 중지';button.setAttribute('aria-pressed','true');activeAudio=button;const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';u.voice=voice;u.rate=.8;const end=()=>{if(serial===audioSerial)stopAudio();};u.onend=end;u.onerror=()=>{if(serial===audioSerial){end();$('script-audio-status').textContent='음성 재생 실패';}};try{synth.speak(u);$('script-audio-status').textContent='기기가 읽어 주는 태국어 음성';}catch{end();}}
-function renderLetters(){const grid=$('letter-grid'),filter=$('class-filter').value;grid.replaceChildren();for(const l of letters.filter(l=>filter==='all'||l.group===filter)){const b=el('button');b.type='button';b.dataset.class=l.group;b.dataset.onset=l.onset;b.setAttribute('aria-pressed',String(l===selected));b.setAttribute('aria-label',l.char+' '+l.word+' '+classes[l.group]+' · 첫소리 '+THAI_ONSETS[l.onset]+(known.has(l.char)?' · 익힘 완료':''));const letter=th('span',l.char,'letter-original');const hmbr=el('span',THAI_ONSETS[l.onset],'letter-hmbr');hmbr.lang='ko';hmbr.title='훈민바름 첫소리';b.append(letter,hmbr,el('small',classes[l.group]+(known.has(l.char)?' ✓':'')));b.addEventListener('click',()=>{stopAudio();selected=l;renderLetters();showLetter();clearTrace();});grid.append(b);} $('progress').textContent='익힌 문자 '+known.size+' / 44';}
-function showLetter(){const l=selected,d=$('letter-detail');d.replaceChildren(th('p',l.char+' '+l.word,'script-big'),el('p',classes[l.group]+' · '+l.ko));const initial=el('p','첫소리 /'+l.onset+'/  →  ');initial.append(glyph([{text:THAI_ONSETS[l.onset],role:'onset',scale:1}],true));d.append(initial);const final=el('p',l.final?'끝소리 /'+l.final+'/  →  ':'보통 끝소리로 쓰이지 않아요');if(l.final)final.append(glyph([{text:THAI_CODAS[l.final]||THAI_INDEPENDENT_CODAS[l.final],role:'coda',scale:1}],true));d.append(final);if('ฃฅ'.includes(l.char))d.append(el('p','오늘날에는 보통 쓰지 않는 글자예요.','notice'));if(l.char==='ฑ')d.append(el('p','일부 낱말에서는 /d/로 읽습니다.','notice'));if(l.char==='อ')d.append(el('p','모음을 붙이는 자리로 쓰이거나 모음 글자의 일부가 되기도 해요.','notice'));if(l.char==='ห')d.append(el('p','다른 자음과 함께 쓰일 때 소리는 내지 않고 뒤 자음의 성조 등급을 바꾸기도 해요.','notice'));$('letter-known').setAttribute('aria-pressed',String(known.has(l.char)));$('letter-known').textContent=known.has(l.char)?'익힘 완료 ✓':'익혔어요';$('trace-guide').textContent=l.char;for(const label of document.querySelectorAll('.writing-char'))label.textContent=l.char;$('writing-hmbr').textContent=THAI_ONSETS[l.onset];renderStrokeGuide();}
+function renderLetters(){const grid=$('letter-grid'),filter=$('class-filter').value;grid.replaceChildren();for(const l of letters.filter(l=>filter==='all'||l.group===filter)){const b=el('button');b.type='button';b.dataset.class=l.group;b.dataset.onset=l.onset;b.setAttribute('aria-pressed',String(l===selected));onReading(b,modern=>b.setAttribute('aria-label',l.char+' '+l.word+' '+classes[l.group]+' · 첫소리 '+(modern?thaiLetter(l.onset):THAI_ONSETS[l.onset])+(known.has(l.char)?' · 익힘 완료':'')));const letter=th('span',l.char,'letter-original');const hmbr=el('span',THAI_ONSETS[l.onset],'letter-hmbr');hmbr.lang='ko';hmbr.title='첫소리';readingLabel(hmbr,THAI_ONSETS[l.onset],thaiLetter(l.onset));b.append(letter,hmbr,el('small',classes[l.group]+(known.has(l.char)?' ✓':'')));b.addEventListener('click',()=>{stopAudio();selected=l;renderLetters();showLetter();clearTrace();});grid.append(b);} $('progress').textContent='익힌 문자 '+known.size+' / 44';}
+function showLetter(){const l=selected,d=$('letter-detail');d.replaceChildren(th('p',l.char+' '+l.word,'script-big'),el('p',classes[l.group]+' · '+l.ko));const initial=el('p','첫소리 /'+l.onset+'/  →  ');initial.append(schoolLetter(l.onset));d.append(initial);const final=el('p',l.final?'끝소리 /'+l.final+'/  →  ':'보통 끝소리로 쓰이지 않아요');if(l.final)final.append(schoolLetter(l.final,true));d.append(final);if('ฃฅ'.includes(l.char))d.append(el('p','오늘날에는 보통 쓰지 않는 글자예요.','notice'));if(l.char==='ฑ')d.append(el('p','일부 낱말에서는 /d/로 읽습니다.','notice'));if(l.char==='อ')d.append(el('p','모음을 붙이는 자리로 쓰이거나 모음 글자의 일부가 되기도 해요.','notice'));if(l.char==='ห')d.append(el('p','다른 자음과 함께 쓰일 때 소리는 내지 않고 뒤 자음의 성조 등급을 바꾸기도 해요.','notice'));$('letter-known').setAttribute('aria-pressed',String(known.has(l.char)));$('letter-known').textContent=known.has(l.char)?'익힘 완료 ✓':'익혔어요';$('trace-guide').textContent=l.char;for(const label of document.querySelectorAll('.writing-char'))label.textContent=l.char;readingLabel($('writing-hmbr'),THAI_ONSETS[l.onset],thaiLetter(l.onset));renderStrokeGuide();}
 let combinedWord='';
-function soundGlyph(ipa){const x=thaiSyllables(ipa);if(x.length!==1||x[0].unresolved)return el('span','훈민바름 표기 확인 중');return glyph(x[0].runs,true);}
+function soundGlyph(ipa){const x=thaiSyllables(ipa);if(x.length!==1||x[0].unresolved)return el('span','발음 표기 확인 중');return schoolReading(x[0].runs,modernTravel(x[0]));}
 function attachLabPad(pad,guide,clearButton,hideButton){
  const ctx=pad.getContext('2d');let pen=null;
  function clear(){ctx.clearRect(0,0,pad.width,pad.height);pen=null;}
@@ -106,7 +118,7 @@ function attachLabPad(pad,guide,clearButton,hideButton){
  hideButton.addEventListener('click',()=>{guide.hidden=!guide.hidden;hideButton.setAttribute('aria-pressed',String(guide.hidden));hideButton.textContent=guide.hidden?'본보기 보기':'본보기 가리기';});
  return clear;
 }
-function renderVowels(){const grid=$('vowel-grid');grid.replaceChildren();vowels.forEach((v,i)=>{const b=el('button');b.type='button';b.setAttribute('aria-pressed',String(i===vowelIndex));const sound=thaiSyllables(v[2]+'˧')[0];const hmbr=glyph(sound.runs);hmbr.classList.add('vowel-hmbr');hmbr.lang='ko';hmbr.title='훈민바름 모음 (ㅇ은 모음 자리)';b.append(th('span',v[0],'vowel-original'),hmbr,el('small',v[4]?'긴 모음':'짧은 모음'));b.addEventListener('click',()=>{stopAudio();vowelIndex=i;renderVowels();});grid.append(b);});renderCombination();}
+function renderVowels(){const grid=$('vowel-grid');grid.replaceChildren();vowels.forEach((v,i)=>{const b=el('button');b.type='button';b.setAttribute('aria-pressed',String(i===vowelIndex));const sound=thaiSyllables(v[2]+'˧')[0];const hmbr=schoolReading(sound.runs,modernTravel(sound),false);hmbr.classList.add('vowel-hmbr');hmbr.lang='ko';hmbr.title='모음 (ㅇ은 모음 자리)';b.append(th('span',v[0],'vowel-original'),hmbr,el('small',v[4]?'긴 모음':'짧은 모음'));b.addEventListener('click',()=>{stopAudio();vowelIndex=i;renderVowels();});grid.append(b);});renderCombination();}
 function renderCombination(){
  const v=vowels[vowelIndex],l=letters.find(x=>x.char===$('combo-consonant').value)||letters[0];
  combinedWord=v[1].replace('ก',l.char);
@@ -115,7 +127,7 @@ function renderCombination(){
  const d=$('vowel-detail');d.replaceChildren();
  const equation=el('div',null,'lab-equation');
  function term(original,hmbr){const col=el('div',null,'lab-term');col.append(th('span',original,'lab-thai'),hmbr);return col;}
- equation.append(term(l.char,glyph([{text:THAI_ONSETS[l.onset],role:'onset',scale:1}],true)),el('span','+','lab-operator'),term(v[0],soundGlyph(v[2]+'˧')),el('span','=','lab-operator'),term(combinedWord,soundGlyph(ipa)));
+ equation.append(term(l.char,schoolLetter(l.onset)),el('span','+','lab-operator'),term(v[0],soundGlyph(v[2]+'˧')),el('span','=','lab-operator'),term(combinedWord,soundGlyph(ipa)));
  d.append(equation,el('p',classes[l.group]+' · '+v[3]+' · '+(v[4]?'긴 모음':'짧은 모음')),el('p','/'+ipa+'/','ipa'));
  const t=el('div',null,'lab-tone');t.append(toneCurve(tone),el('span',toneNames[tone]+' 성조'));d.append(t);
  $('combo-guide').textContent=combinedWord;$('combo-hmbr').replaceChildren(soundGlyph(ipa));clearCombo();
@@ -245,7 +257,7 @@ async function initCurated(){
    q('codepoints').textContent=e.codepoints.join(' ');
    q('parts').replaceChildren(...[...e.parts].sort((a,b)=>order.indexOf(a.position)-order.indexOf(b.position)).map(p=>{const li=el('li');li.append(th('b',p.displayText||p.text),el('span',positions[p.position]||p.position));return li;}));
    const sounds=thaiSyllables(e.ipa);const hmbr=q('hmbr');hmbr.replaceChildren();
-   for(const x of sounds){if(x.unresolved){hmbr.append(el('span','훈민바름 표기 확인 중'));continue;}hmbr.append(glyph(x.runs,true));const tone=x.tone||'mid';const t=el('div',null,'lab-tone');t.append(toneCurve(tone),el('span',toneNames[tone]+' 성조'));hmbr.append(t);}
+   for(const x of sounds){if(x.unresolved){hmbr.append(el('span','발음 표기 확인 중'));continue;}hmbr.append(schoolReading(x.runs,modernTravel(x)));const tone=x.tone||'mid';const t=el('div',null,'lab-tone');t.append(toneCurve(tone),el('span',toneNames[tone]+' 성조'));hmbr.append(t);}
    q('ipa').textContent=e.ipa;
    q('sources').replaceChildren(...lesson.sources.map(src=>{const a=el('a',src.title);a.href=src.url;const li=el('li');li.append(a);return li;}));clear();
   }

@@ -1,7 +1,9 @@
 import {createCachedAudio} from './audio/cached.js?v=2';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
 import {TONES} from './vietnamese-tone-v01.js';
-import {vietnameseLine} from './vietnamese-display.js';
+import {vietnameseLine} from './vietnamese-display.js?v=2';
+import {modernTravel} from './modern-hangul.js';
+import {readingSlot,readingLabel} from './reading-mode.js';
 const $=id=>document.getElementById(id),research=document.body.classList.contains('research');
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(text,fn,cls)=>{const b=make('button',text,cls);b.type='button';b.onclick=fn;return b;};
@@ -44,17 +46,17 @@ function pronunciation(vi) {
    const sound=make('span',null,'vn-sound');
    for(const run of part.runs) sound.append(make('span',run.text,'vi-run-'+run.role));
    cell.dataset.tone=part.tone;
-   cell.append(curve,sound);
+   cell.append(curve,readingSlot(sound,modernTravel(part)));
   }
   row.append(cell);
  }
  group.append(row);
  if(!line.length || line.some(part=>part.unresolved)){
   const message=line.some(part=>!part.unresolved)
-    ? '밑줄 친 부분은 표기 미확인 · 원문으로 표시' : '훈민바름 표기 미확인';
+    ? '밑줄 친 부분은 표기 미확인 · 원문으로 표시' : '발음 표기 미확인';
   group.append(make('p',message,'vn-sound-label'));
  }else{
-  group.append(make('p','훈민바름 · 남부 발음 시안','vn-sound-label'));
+  group.append(readingLabel(make('p',null,'vn-sound-label'),'훈민바름 · 남부 발음 시안','현용한글 · 남부 발음 근사 표기'));
  }
  return group;
 }
@@ -74,8 +76,10 @@ function filtered(){
  const cards=mode==='shared'?shared:data.filter(c=>c.mode===mode);
  if(!q)return cards;
  return cards.filter(c=>{
-  const reading=vietnameseLine(c.vi).map(p=>p.runs.map(r=>r.text).join('')).join(' ');
-  return [c.ko,c.vi,reading,c.topic,c.en].some(x=>String(x||'').normalize('NFC').toLowerCase().includes(q));
+  const parts=vietnameseLine(c.vi);
+  const reading=parts.map(p=>p.runs.map(r=>r.text).join('')).join(' ');
+  const modern=parts.map(p=>modernTravel(p)||p.word).join(' ');
+  return [c.ko,c.vi,reading,modern,modern.replaceAll(' ',''),c.topic,c.en].some(x=>String(x||'').normalize('NFC').toLowerCase().includes(q));
  });
 }
 function researchCard(c){

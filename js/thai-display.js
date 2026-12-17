@@ -40,6 +40,6 @@ export function thaiSyllables(source){
   if(tail&&!Object.hasOwn(coda,tail)&&!['j','w','ʔ'].includes(tail))return unresolved();
   const runs=linearDisplayRuns({onset:heads.length?heads.map(x=>onset[x]):['ᄋ'],nucleus:ns,coda:Object.hasOwn(coda,tail)?[coda[tail]]:[]});
   if(Object.hasOwn(independentCoda,tail))runs.push({text:independentCoda[tail],role:'coda',scale:SCALE.coda});
-  return {ipa,tone,runs,unresolved:false};
+  return {ipa,tone,runs,unresolved:false,phones:{onset:heads,nucleus,coda:tail}};
  });
 }

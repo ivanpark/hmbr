@@ -26,7 +26,8 @@ const overviewTag='<link rel="stylesheet" href="css/thai-script-overview-v011.cs
 for(const [page,module] of [['thai-script.html','thai-script-v013.js'],['thai-script-lab.html','thai-script-lab-v010.js']]){
  const labPath=dist+page;
  let lab=await readFile(labPath,'utf8');
- const labJS=(await readFile(root+'js/'+module,'utf8')).replace("from './thai-display.js'","from './js/thai-display.js'").replace("from './thai-sound-help.js'","from './js/thai-sound-help.js'");
+ const labJS=(await readFile(root+'js/'+module,'utf8'))
+   .replace(/from '\.\/(thai-display|thai-sound-help|modern-hangul|reading-mode)\.js(\?v=\d+)?'/g, "from './js/$1.js$2'");
  const labModuleTag='<script type="module" src="js/'+module+'"></script>';
  if(!lab.includes(overviewTag)||!lab.includes(labModuleTag)||/<\/style/i.test(labOverview)||/<\/script/i.test(labJS))throw new Error('Thai school bundle mismatch: '+page);
  lab=lab.replace(overviewTag,()=>'<style id="thai-lab-overview-css">'+labOverview+'</style>').replace(labModuleTag,()=>'<script type="module" id="thai-lab-module">'+labJS+'</script>').replace("script-src 'self';","script-src 'self' "+hash(labJS)+";").replace("style-src 'self';","style-src 'self' "+hash(labOverview)+";");

@@ -1,5 +1,7 @@
 import {lookup} from './dict.js?v=20261212-rp-coverage';
-import {thaiSyllables} from './thai-display.js?v=3';
+import {thaiSyllables} from './thai-display.js?v=4';
+import {modernTravel} from './modern-hangul.js';
+import {readingSlot,readingLabel,englishSlot} from './reading-mode.js';
 import {convertWord} from './engine.js?v=20261211-coda';
 import {proportionalDisplayBlocks} from './display.js?v=20261211-coda';
 import {sharedEndpoint} from './shared-config.js?v=20261212-live';
@@ -98,10 +100,13 @@ function glyphRuns(runs){
  for(const run of runs){const p=elt('span',run.text,'travel-run role-'+run.role);p.style.fontSize=run.scale+'em';if(run.role==='unassigned')p.title='훈민바름 자소 미배당 · 원 IPA';block.append(p);}
  return block;
 }
+function englishGlyphs(blocks){
+ return blocks.map((b,i)=>englishSlot(glyphRuns(b.runs),blocks,i));
+}
 function tonePreview(ipa){
  const wrap=elt('div',null,'tone-preview thai-hmbr');
- if(!ipa){wrap.append(elt('p',simple?'발음 표기 준비 중 · 듣기로 연습하세요.':'태국어 훈민바름 · IPA 자료 미수록 또는 교정 대기','tone-help'));return wrap;}
- if(!simple)wrap.append(elt('p','훈민바름 태국어 시범 표기','hmbr-heading'));
+ if(!ipa){wrap.append(elt('p',simple?'발음 표기 준비 중 · 듣기로 연습하세요.':'태국어 발음 · IPA 자료 미수록 또는 교정 대기','tone-help'));return wrap;}
+ if(!simple)wrap.append(readingLabel(elt('p',null,'hmbr-heading'),'훈민바름 태국어 시범 표기','현용한글 · 태국어 근사 표기'));
  const row=elt('div',null,'tone-row'),ns='http://www.w3.org/2000/svg';let missingTone=false,missingGlyph=false;
  for(const syllable of thaiSyllables(ipa)){
   const {ipa:token,tone:cat,runs,unresolved}=syllable,cell=elt('div',null,'tone-cell'),svg=document.createElementNS(ns,'svg');
@@ -111,13 +116,13 @@ function tonePreview(ipa){
   if(cat){const p=document.createElementNS(ns,'path');p.setAttribute('d',tones[cat][1]);svg.append(p);}
   else{missingTone=true;if(!simple){const q=document.createElementNS(ns,'text');q.setAttribute('x','25');q.setAttribute('y','15');q.setAttribute('text-anchor','middle');q.setAttribute('class','unknown');q.textContent='?';svg.append(q);}}
   const toneLabel=elt('small',cat?tones[cat][0]:'성조 미결','lexical-label');toneLabel.hidden=!$('showTones').checked;
-  if(unresolved||runs.some(r=>r.role==='unassigned'))missingGlyph=true;cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):glyphRuns(runs));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
+  if(unresolved||runs.some(r=>r.role==='unassigned'))missingGlyph=true;cell.append(svg,unresolved?elt('span','미결','hmbr-unresolved'):readingSlot(glyphRuns(runs),modernTravel(syllable)));if(!simple)cell.append(elt('b',token),toneLabel);else cell.setAttribute('aria-label',cat?tones[cat][0]+' 성조':'성조 미결');row.append(cell);
  }
  wrap.append(row);if(simple&&missingTone)wrap.append(elt('p','일부 성조 미확인 · 듣기로 연습하세요.','tone-help'));if(simple&&missingGlyph){const d=elt('details',null,'tone-help');d.append(elt('summary','시범 표기 · 일부 소리 미배당'),elt('p',fmt(ipa),'ipa-source'));wrap.append(d);}if(!simple)wrap.append(elt('p','연구용 자소 대응 · 미배당 자음은 IPA 유지 · 성조는 표지 기반 도식이며 실측 음높이가 아닙니다.','tone-help'));return wrap;
 }
 function englishHmbr(ipa){
  const wrap=elt('div',null,'english-hmbr');
- wrap.append(elt('p','훈민바름 영어 · GA 기준','hmbr-heading'));
+ wrap.append(readingLabel(elt('p',null,'hmbr-heading'),'훈민바름 영어 · GA 기준','현용한글 · GA 기준 근사 표기'));
  if(!ipa){wrap.append(elt('p','IPA 교정 대기','tone-help'));return wrap;}
  const row=elt('div',null,'english-hmbr-row');
  const input=ipa.trim().replace(/^[/]|[/]$/g,'').split(/[\s|]+/u).filter(Boolean);
@@ -126,7 +131,7 @@ function englishHmbr(ipa){
   try{
    const r=convertWord(token,{accent:'ga'});
    if(r.availability.visual_display!=='available')throw Error('unresolved');
-   for(const block of proportionalDisplayBlocks(r.display.blocks))word.append(glyphRuns(block.runs));
+   word.append(...englishGlyphs(proportionalDisplayBlocks(r.display.blocks)));
   }catch{word.append(elt('span',token,'hmbr-unresolved'));word.title='훈민바름 대응 미결 · 원 IPA 유지';}
   row.append(word);
  }
@@ -150,12 +155,12 @@ const rpCache=new Map();
 function rpWords(english){
  if(!rpCache.has(english)){
   const pending=lookup(english,'rp').then(found=>found.items.map(item=>{
-   if(item.status!=='found')return {text:item.spelling,runs:null};
+   if(item.status!=='found')return {text:item.spelling,blocks:null};
    try{
     const r=convertWord(item.entry.ipa,{accent:'rp',spelling:item.spelling,provenance:item.entry.provenance});
-    if(r.availability.visual_display!=='available')return {text:item.spelling,runs:null};
-    return {text:item.spelling,runs:proportionalDisplayBlocks(r.display.blocks).map(b=>b.runs)};
-   }catch{return {text:item.spelling,runs:null};}
+    if(r.availability.visual_display!=='available')return {text:item.spelling,blocks:null};
+    return {text:item.spelling,blocks:proportionalDisplayBlocks(r.display.blocks)};
+   }catch{return {text:item.spelling,blocks:null};}
   })).catch(err=>{rpCache.delete(english);throw err;});
   rpCache.set(english,pending);
  }
@@ -166,8 +171,8 @@ function englishRp(english){
  const row=elt('div',null,'english-hmbr-row');row.append(elt('span','발음 불러오는 중…','tone-help'));wrap.append(row);
  rpWords(english).then(words=>{
   row.replaceChildren();
-  for(const w of words){const word=elt('span',null,'english-hmbr-word');if(w.runs){for(const r of w.runs)word.append(glyphRuns(r));}else{const p=elt('span',w.text, 'hmbr-unresolved');p.title='RP 발음 미결';word.append(p);}row.append(word);}
-  if(words.some(w=>!w.runs))wrap.append(elt('p','일부 영어 발음 미확인 · 원 철자 표시','tone-help'));wrap.dataset.ready='true';
+  for(const w of words){const word=elt('span',null,'english-hmbr-word');if(w.blocks){word.append(...englishGlyphs(w.blocks));}else{const p=elt('span',w.text, 'hmbr-unresolved');p.title='RP 발음 미결';word.append(p);}row.append(word);}
+  if(words.some(w=>!w.blocks))wrap.append(elt('p','일부 영어 발음 미확인 · 원 철자 표시','tone-help'));wrap.dataset.ready='true';
  }).catch(()=>{row.replaceChildren(elt('span','영국식 발음 표기 준비 중','tone-help'));wrap.dataset.ready='error';});
  return wrap;
 }
@@ -180,11 +185,11 @@ function manageButtons(x){
   if(sharedPosting||!sharedBase)return;
   sharedPosting=true;$('shared-submit').disabled=true;
   for(const b of row.querySelectorAll('button'))b.disabled=true;
-  status.textContent=action==='delete'?'삭제 중…':action==='upgrade'?'훈민바름 표기를 생성하고 있어요…':'회화를 갱신하고 있어요…';
+  status.textContent=action==='delete'?'삭제 중…':action==='upgrade'?'발음 표기를 생성하고 있어요…':'회화를 갱신하고 있어요…';
   try{
    const res=await fetch(sharedBase+'/entries/'+x.id+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ko===undefined?{}:{ko}),signal:AbortSignal.timeout(180000)});
    const data=await res.json();if(!res.ok)throw Error(data.error||'변경 실패');
-   stopPlayback();single=null;if(data.entry?.id){deckId=data.entry.id;accordionId=data.entry.id;}else accordionId=null;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':action==='upgrade'?'훈민바름 표기를 갱신했어요.':'회화를 수정했어요.');
+   stopPlayback();single=null;if(data.entry?.id){deckId=data.entry.id;accordionId=data.entry.id;}else accordionId=null;await refreshShared();sharedStatus(action==='delete'?'삭제했어요.':action==='upgrade'?'발음 표기를 갱신했어요.':'회화를 수정했어요.');
   }catch(e){status.textContent=e.message;sharedStatus(e.message);}
   finally{sharedPosting=false;$('shared-submit').disabled=false;for(const b of row.querySelectorAll('button'))b.disabled=false;}
  };
@@ -247,7 +252,11 @@ function card(x){
  if(x.context||x.note)d.append(text('현지 맥락',x.context??x.note));if(x.variety)d.append(text('언어권',x.variety));if(x.sources?.length){const refs=elt('details');refs.append(elt('summary','연구 자료'),links(x.sources));body.append(refs);}body.append(d);p.append(body);if(tab==='shared')p.append(manageButtons(x));
  return p;
 }
-function filtered(){const q=$('find').value.trim().normalize('NFC').toLocaleLowerCase();return DATA[tab].filter(x=>!q||Object.values(x).filter(v=>typeof v==='string').join(' ').normalize('NFC').toLocaleLowerCase().includes(q));}
+function filtered(){const q=$('find').value.trim().normalize('NFC').toLocaleLowerCase();return DATA[tab].filter(x=>{
+ if (!q||Object.values(x).filter(v=>typeof v==='string').join(' ').normalize('NFC').toLocaleLowerCase().includes(q))return true;
+ if (!/[가-힣]/.test(q)||/คำเมือง|Northern Thai|북부 태국어/i.test(x.variety||''))return false;
+ return ['ipa','response_ipa','follow_ipa'].some(k=>thaiSyllables(x[k]).map(modernTravel).join('').includes(q.replace(/\s+/g,'')));
+});}
 // Compact traveler list: create detailed cards only for the selected row.
 function accordionRow(item){
  const row=elt('div',null,'travel-accordion-row');

@@ -42,6 +42,19 @@ try{
   const cmd=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
   const evaluate=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
   const wait=async(expression,label)=>{for(let i=0;i<120;i++){try{if(await evaluate(expression))return;}catch(e){if(!/context|navigat|target/i.test(String(e)))throw e;}await sleep(100)}throw Error(label+'; page: '+await evaluate('document.body?.innerText?.slice(0,1200)')+'; exceptions: '+errors.join('; '))};
+  async function chooseReading(mode) {
+    await evaluate("document.querySelector('[data-reading-mode="+mode+"]').click()");
+    assert.equal(await evaluate("document.querySelectorAll('[data-reading-mode][aria-pressed=true]').length"),1);
+    assert.equal(await evaluate("document.querySelector('[data-reading-mode][aria-pressed=true]').dataset.readingMode"),mode);
+    assert.equal(await evaluate("document.documentElement.dataset.reading"),mode);
+  }
+  const contours=()=>evaluate("[...document.querySelectorAll('#cards .lexical-curve')].map(c=>c.outerHTML)");
+  const onlyModern=selector=>evaluate(`(()=>{
+    const scope=document.querySelector('${selector}');
+    const runs=scope.querySelectorAll('.modern-glyph');
+    return runs.length>0 && [...runs].every(x=>/^[가-힣]+$/u.test(x.textContent)) &&
+      !scope.querySelector('svg.ink-glyph,.travel-run,.vi-run-core,.reading-unresolved');
+  })()`);
   await cmd('Runtime.enable');await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await cmd('Page.navigate',{url:origin+'/index.html'});
@@ -109,6 +122,17 @@ try{
   await wait("document.querySelector('#connected-ipa').textContent.includes('kən‿aɪ')",'Recommended forms restored');
   assert.ok(await evaluate("!document.querySelector('#audio-panel').hidden && document.querySelector('#connected-audio-host #audio-play') && document.querySelectorAll('#results .audio-word').length===5"));
   await wait("!document.querySelector('#prosody-overlay').hasAttribute('hidden') && document.querySelector('#prosody-overlay path') && document.querySelector('#prosody-label').textContent.includes('상승')",'Yes/no pedagogical overlay');
+  const beforeSwitch=await evaluate("document.querySelector('#connected-hmbr').innerHTML");
+  await chooseReading('modern');
+  assert.ok(await onlyModern('#results') && await onlyModern('#connected-hmbr'));
+  assert.equal(await evaluate("document.querySelector('#connected-hmbr .connected-render-group').textContent"),'커나이');
+  await evaluate("document.querySelector('#cs-weak-0').click()");
+  await wait("document.querySelector('#connected-hmbr .connected-render-group').textContent==='캐나이' && document.querySelector('#prosody-overlay path')",'Modern connected speech and intonation');
+  await chooseReading('hmbr');
+  assert.ok(await evaluate("!document.querySelector('#cs-weak-0').checked && document.querySelector('#cs-link-0').checked && !document.querySelector('.modern-glyph')"));
+  await evaluate("document.querySelector('#cs-weak-0').click()");
+  assert.equal(await evaluate("document.querySelector('#connected-hmbr').innerHTML"),beforeSwitch);
+  await wait("!!document.querySelector('#prosody-overlay path')",'HMBR intonation restored');
   const originalGlyphs=await evaluate("document.querySelector('#connected-hmbr').innerHTML");
   const firstContour=await evaluate("document.querySelector('#prosody-overlay path').getAttribute('d')");
   await evaluate("document.querySelector('#prosody-pattern').value='fallrise';document.querySelector('#prosody-pattern').dispatchEvent(new Event('input'))");
@@ -154,6 +178,11 @@ try{
   await wait("!!document.querySelector('[data-example=\"catch\"]') && !!document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('boost') && !document.querySelector('#btn-convert').disabled",'Reference application initial conversion and event handlers');
   assert.ok(await evaluate("(()=>{const a=document.querySelector('[name=accent][value=aus]');return a && !a.disabled && !a.checked && a.closest('label').textContent.includes('실험판')})()"));
   await wait("!document.querySelector('#audio-panel').hidden && document.querySelector('#word-results .audio-word')",'Lab word audio');
+  await chooseReading('modern');
+  assert.ok(await onlyModern('#word-results'));
+  assert.equal(await evaluate("document.querySelector('#word-results .hmbr').textContent"),'부스트');
+  assert.ok(await evaluate("!document.querySelector('#btn-copy').disabled && document.querySelector('#btn-copy').textContent.includes('훈민바름')"));
+  await chooseReading('hmbr');
   assert.equal(await evaluate("document.title"),'소리풀기 · 훈민바름');
   await evaluate("document.querySelector('[data-example=\"pick it up\"]').click()");
   await wait("!document.querySelector('#connected-panel').hidden && document.querySelector('#connected-hmbr svg.ink-glyph') && document.querySelector('#connected-audio-host #audio-panel:not([hidden])')",'Lab phrase connected and audio');
@@ -191,8 +220,13 @@ try{
   await evaluate("document.querySelector('[name=mode][value=ipa]').click();document.querySelector('#in-ipa').value='/hɑe/';document.querySelector('[name=accent][value=aus]').click()");
   await wait("document.querySelector('#word-results svg.ink-glyph') && document.querySelector('#word-results').textContent.includes('hɑe')",'AUS lab IPA');
   assert.ok(await evaluate("document.querySelector('#btn-copy').disabled && document.querySelector('#connected-panel').hidden"));
+  await chooseReading('modern');
+  assert.ok(await onlyModern('#word-results') && await evaluate("document.querySelector('#btn-copy').disabled"));
   await cmd('Page.navigate',{url:origin+'/chiangmai.html'});
   await wait("document.querySelectorAll('#cards article').length===30",'Chiang Mai essential expressions');
+  assert.ok(await evaluate("document.querySelector('[data-reading-mode=modern][aria-pressed=true]')"),'Saved preference across languages');
+  assert.ok(await onlyModern('#cards .thai-hmbr') && await onlyModern('#cards .english-hmbr'));
+  await chooseReading('hmbr');
   await evaluate("document.querySelector('[data-mode=cheeky]').click()");
   assert.equal(await evaluate("document.querySelectorAll('#cards article').length"),15);
   assert.equal(await evaluate("document.querySelectorAll('#cards .solution > .thai-hmbr').length"),15);
@@ -229,6 +263,16 @@ try{
   await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'test-th',name:'Thai',lang:'th-TH'},{voiceURI:'test-en',name:'English',lang:'en-GB'}]});window.testUtterances=[];window.testCancels=0;Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text}}});Object.defineProperty(speechSynthesis,'speak',{configurable:true,value:u=>{testUtterances.push(u);u.onstart?.()}});Object.defineProperty(speechSynthesis,'cancel',{configurable:true,value:()=>{testCancels++}});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");
   await evaluate("document.querySelector('[data-speech-lang=th]').click()");
   assert.ok(await evaluate("document.querySelector('[data-speech-lang=th]').textContent==='■ 중지' && testUtterances.length===1"));
+  const originalThai=await contours();
+  await evaluate("document.querySelector('#cards details').open=true");
+  await chooseReading('modern');
+  assert.ok(await onlyModern('#cards') && await onlyModern('#cards .dialogue-pronunciation') && await onlyModern('#cards .english-hmbr'));
+  assert.equal(await evaluate("[...document.querySelectorAll('#cards .solution > .thai-hmbr .modern-glyph')].map(x=>x.textContent).join(' ')"),'빠이 도이 수 텝 마이 카');
+  assert.deepEqual(await contours(),originalThai);
+  assert.ok(await evaluate("document.querySelector('#cards details').open && document.querySelector('[data-speech-lang=th]').textContent==='■ 중지' && testUtterances.length===1"));
+  await chooseReading('hmbr');
+  assert.ok(await evaluate("document.querySelector('#cards details').open && !document.querySelector('#cards .modern-glyph')"));
+  await evaluate("document.querySelector('#cards details').open=false");
   await evaluate("document.querySelector('[data-speech-lang=th]').click()");
   assert.ok(await evaluate("document.querySelector('[data-speech-lang=th]').textContent==='▶ 태국어 듣기' && testUtterances.length===1 && testCancels>=2"));
   await evaluate("document.querySelector('[data-speech-lang=th]').click();document.querySelector('[data-speech-lang=en]').click();testUtterances[1].onend()");
@@ -398,6 +442,12 @@ try{
   assert.ok(await evaluate("JSON.parse(localStorage.getItem('hmbr.thai-script.known.v1')).join('')==='ข' && JSON.parse(localStorage.getItem('hmbr.thai-script.lab.known.v1')).length===2"));
 
   assert.ok(await evaluate("document.querySelector('#sound-help-title').textContent==='소리내기' && document.querySelector('#overview-title').textContent.includes('처음 읽는') && document.querySelector('#letter-detail').textContent.includes('첫소리')"));
+  await chooseReading('modern');
+  assert.ok(await evaluate("document.querySelectorAll('#letter-grid .letter-hmbr').length===44 && document.querySelector('#letter-grid .letter-hmbr').textContent==='ㄲ' && document.querySelectorAll('#vowel-grid .modern-glyph').length===18"));
+  await evaluate("document.querySelector('[data-tw=hmbr] .modern-glyph').click()");
+  assert.ok(await evaluate("document.querySelector('#sound-help').open && document.querySelector('#sound-help-body').textContent.includes('성문폐쇄음')"));
+  await evaluate("document.querySelector('#sound-help-close').click()");
+  await chooseReading('hmbr');
   await evaluate("document.querySelector('[data-tw=hmbr] .role-coda.sound-help-trigger').click()");
   assert.ok(await evaluate("document.querySelector('#sound-help').open && document.querySelector('#sound-help-body').textContent.includes('성문폐쇄음') && document.querySelector('#sound-help-body').textContent.includes('끝소리') && document.querySelector('#sound-help-body').textContent.includes('소리값')"));
   await evaluate("document.querySelector('#sound-help-close').click()");
@@ -495,6 +545,25 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await evaluate("document.querySelector('#cards article').scrollIntoView({block:'start'})");
   await mkdir('review-evidence',{recursive:true});
+  const originalVi=await contours();
+  const beforeVi=await evaluate("document.querySelector('#cards').innerHTML");
+  await chooseReading('modern');
+  assert.ok(await onlyModern('#cards'));
+  assert.deepEqual(await contours(),originalVi);
+  assert.ok(await evaluate("document.querySelector('#cards details').open && document.querySelectorAll('#cards .modern-glyph').length===14"));
+  assert.equal(await evaluate("[...document.querySelector('#cards .vi-reading').querySelectorAll('.modern-glyph')].map(g=>g.textContent).join(' ')"),'야 꽁 머이 푹 느어 여이 찌');
+  for(const width of [320,390,670]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:true});
+    assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1 &&
+      [...document.querySelectorAll('#cards .tone-cell')].every(cell=>{
+        const mark=cell.querySelector('svg').getBoundingClientRect(),glyph=cell.querySelector('.modern-glyph').getBoundingClientRect();
+        return Math.abs(mark.left+mark.width/2-glyph.left-glyph.width/2)<1 && mark.bottom<=glyph.top+1;
+      })`),'Modern Vietnamese alignment at '+width);
+  }
+  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await chooseReading('hmbr');
+  assert.equal(await evaluate("document.querySelector('#cards').innerHTML"),beforeVi);
+  await evaluate("document.querySelector('#cards article').scrollIntoView({block:'start'})");
   const viTravelShot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
   await writeFile('review-evidence/vietnamese-shared-390.png',Buffer.from(viTravelShot.data,'base64'));
   await evaluate("document.querySelector('#vietnamese-mapping').open=true");
@@ -592,6 +661,13 @@ try{
   await wait("document.querySelectorAll('#cards .card').length===30",'Vietnamese research draft');
   assert.ok(await evaluate("document.querySelectorAll('#cards .vi-reading').length===30 && !document.querySelector('#cards .vi-unresolved') && document.querySelector('#cards .vn-sound').textContent==='신'"));
   assert.ok(await evaluate("document.querySelector('#cards details').open && document.documentElement.scrollWidth<=innerWidth+1"));
+  await chooseReading('modern');
+  assert.ok(await onlyModern('#cards'));
+  await evaluate("document.querySelector('[data-mode=vocab]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#cards .card').length"),77);
+  assert.ok(await onlyModern('#cards'));
+  await chooseReading('hmbr');
+  console.log('PASS: Single-reading switch, modern Hangul, live tone pairing, connected English, audio state and saved preference across seven pages');
   await evaluate("localStorage.removeItem('hmbr.reading-size.v1')");
   assert.deepEqual(errors,[]);
   console.log('PASS: Chromium 390px viewport: curated phrase, HMBR font, optical SVG, 75% codas, canonical-copy guard, connected display and lexical containment on both pages');

@@ -1,0 +1,84 @@
+/* Shared by the travel decks, the Thai workbook and both English tools. */
+@font-face {
+  font-family:ReadingKorean;
+  src:url('../fonts/HMBR-BarunGothic-YetHangul-Full.woff2') format('woff2');
+  font-display:swap;
+  unicode-range:U+3130-318F,U+AC00-D7A3;
+}
+[data-reading-switch] {
+  --choice:var(--forest,#215a78);
+  display:flex;
+  flex-wrap:wrap;
+  gap:.34rem .8rem;
+  align-items:center;
+  margin:.65rem auto;
+  max-width:720px;
+  color:var(--ink,#19384c);
+  font:600 .94rem/1.4 system-ui,ReadingKorean,sans-serif;
+}
+[data-reading-switch]:empty {display:none}
+.reading-caption {white-space:nowrap}
+.reading-options {
+  display:grid;
+  flex:1 1 13rem;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:3px;
+  gap:3px;
+  background:var(--card,#fff);
+  border:1px solid var(--line,#afc5d1);
+  border-radius:12px;
+  min-width:0;
+}
+[data-reading-switch] .reading-options button {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:.36rem .12rem;
+  border:0;
+  border-radius:8px;
+  margin:0;
+  font:inherit;
+  line-height:1.35;
+  background:transparent;
+  color:var(--choice);
+  cursor:pointer;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+[data-reading-switch] .reading-options button[aria-pressed=true] {
+  background:var(--choice);
+  color:#fff;
+  font-weight:750;
+}
+[data-reading-switch] .reading-options button:focus-visible {
+  outline:3px solid #bb7426;
+  outline-offset:2px;
+}
+@media (forced-colors:active) {
+  [data-reading-switch] button[aria-pressed=true] {outline:2px solid Highlight}
+}
+html[data-reading=modern] .modern-glyph {
+  display:inline-block;
+  font-family:system-ui,ReadingKorean,sans-serif;
+  font-weight:550;
+  font-style:normal;
+  line-height:1.25;
+  letter-spacing:normal;
+  white-space:nowrap;
+  color:inherit;
+  max-width:100%;
+}
+html[data-reading=modern] .hmbr .modern-glyph,
+html[data-reading=modern] .english-hmbr-word .modern-glyph {
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html[data-reading=modern] .hmbr {gap:.025em}
+html[data-reading=modern] .hmbr .block {min-width:0;max-width:100%}
+html[data-reading=modern] .english-hmbr-word {gap:.025em}
+html[data-reading=modern] .reading-unresolved {
+  font:.85rem/1.4 system-ui,ReadingKorean,sans-serif;
+  color:var(--muted,#52636b);
+}
+@media print { [data-reading-switch] button[aria-pressed=false] {display:none} }
