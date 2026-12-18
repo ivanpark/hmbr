@@ -2,11 +2,28 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#193f33"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://barumi-shared-vpcrntnscq-du.a.run.app; media-src 'self' https://barumi-shared-vpcrntnscq-du.a.run.app; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-<title>바르미 · 치앙마이에서 말 걸기</title><link rel="stylesheet" href="css/chiangmai.css?v=20261213-reading-size"><link rel="stylesheet" href="css/chiangmai-travel.css?v=20261213-reading-size"><link rel="stylesheet" href="css/mapping-guide.css?v=3"><link rel="stylesheet" href="css/reading-size.css?v=1">
+<title>바르미 · 치앙마이에서 말 걸기</title><link rel="stylesheet" href="css/chiangmai.css?v=20261213-reading-size"><link rel="stylesheet" href="css/chiangmai-travel.css?v=20261213-reading-size"><link rel="stylesheet" href="css/travel-reply.css?v=1"><link rel="stylesheet" href="css/mapping-guide.css?v=3"><link rel="stylesheet" href="css/reading-size.css?v=1">
 <script src="js/reading-size.js?v=1" defer></script>
 <link rel="stylesheet" href="css/reading-mode.css?v=3"></head>
 <body class="travel-simple"><a class="skip" href="#lesson">회화로 바로 가기</a>
-<header><div class="travel-brand"><a href="index.html" class="home">바르미</a><span>CHIANG MAI · ภาษาไทย</span></div><h1>치앙마이에서<br> 말 걸기</h1><p>우리끼리 배우고, 함께 말해요.</p></header>
+<header><div class="travel-brand"><a href="index.html" class="home">바르미</a><span>CHIANG MAI · ภาษาไทย</span></div><h1>치앙마이에서<br> 말 걸기</h1><p>우리끼리 배우고, 함께 말해요.</p><button id="th-reply-jump" type="button" aria-controls="cards" hidden>현지인 대답 해석하기<span aria-hidden="true">›</span></button></header>
+<dialog id="th-reply-welcome" aria-labelledby="th-welcome-title" aria-describedby="th-welcome-how">
+ <div class="vi-welcome-body" tabindex="0">
+  <div class="vi-welcome-top"><span class="vi-update">새 기능</span>대답 듣고 한마디 더</div>
+  <h2 id="th-welcome-title" tabindex="-1" autofocus>현지인의 대답을<br>한국어로 확인하세요</h2>
+  <p id="th-welcome-how">상대방이 동의하면 <strong>‘현지인 대답 듣기’</strong>를 누르세요. 말이 끝나면 한국어 뜻이 떠요.</p>
+  <div class="vi-welcome-example">
+   <span>예시</span>
+   <p lang="th" translate="no">ไปค่ะ ขึ้นได้เลยค่ะ</p>
+   <strong>가요. 타시면 돼요.</strong>
+  </div>
+  <p class="vi-welcome-data">시간·가격 등 짧은 답은 바로 해석해요. 일반 문장 번역은 Wi-Fi에서 미리 준비하세요(약 94MB).</p>
+ </div>
+ <div class="vi-welcome-actions">
+  <button type="button" id="th-welcome-close">닫기</button>
+  <button type="button" id="th-welcome-start">바로 써보기</button>
+ </div>
+</dialog>
 <main id="lesson">
 <section class="plan"><a href="thai-script.html" id="thai-script-link"><strong>태국 문자 익히기 →</strong></a><p>자음·모음·성조부터 따라 쓰기까지</p></section>
 <details class="plan" id="thai-mapping"><summary>훈민바름 태국어 길라잡이 · 글자, 소리내기와 성조</summary><p>훈민바름으로 태국어 소리를 읽는 법을 알아보세요. 태국어 표기는 실험안입니다.</p><div class="mapping-guide" data-mapping-guide="thai"></div></details>
@@ -20,4 +37,4 @@
 <section id="cards" aria-label="회화 카드"></section>
 <details id="legacy-drafts" hidden class="plan"><summary>이전 개인 자료 백업</summary><button id="export-legacy" type="button">JSON 내보내기</button></details>
 </main><footer><details><summary>안내 및 연구용 페이지</summary><p>태국어 훈민바름·성조는 연구 시안이며, AI 회화 및 합성음은 검수 전입니다. 미확정 발음은 별도 안내합니다. 중증 음식 알레르기는 이 회화나 음성만으로 안전을 판단하지 마세요.</p><p><a href="chiangmai.html">상세 IPA·출처·설정 (연구용)</a></p></details><p>바르미 · 훈민바름</p></footer>
-<script type="module" src="js/chiangmai.js?v=31"></script><script type="module" src="js/mapping-guide.js?v=4"></script></body></html>
+<script type="module" src="js/chiangmai.js?v=32"></script><script type="module" src="js/mapping-guide.js?v=4"></script></body></html>

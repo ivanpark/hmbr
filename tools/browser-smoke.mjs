@@ -283,6 +283,34 @@ try{
   await evaluate("localStorage.removeItem('barumi.chiangmai.personal.v1')");
   await cmd('Page.navigate',{url:origin+'/chiangmai-travel.html'});
   await wait("document.querySelectorAll('#cards article').length===1 && document.querySelector('.english-hmbr[data-ready=true] .travel-glyph')",'Mobile traveler default single card');
+  await wait("document.querySelector('#th-reply-welcome')?.open",'First-visit Thai reply notice');
+  assert.ok(await evaluate("document.querySelector('.vi-dialogue[open] > summary .vi-update')?.textContent==='업데이트'"));
+  await evaluate(`(()=>{
+    window.thSessions=[];
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class{
+      start(){thSessions.push(this);this.onstart()}
+      abort(){this.aborted=true}
+      stop(){this.stopped=true}
+    }});
+    document.querySelector('.vi-reply').refreshReply();
+    document.querySelector('#th-welcome-start').click();
+  })()`);
+  await wait("!document.querySelector('#th-reply-welcome').open && document.activeElement===document.querySelector('.vi-dialogue>summary')",'Jump to Thai reply without recording');
+  assert.equal(await evaluate("thSessions.length"),0);
+  await evaluate("document.querySelector('.reply-mic').click()");
+  assert.ok(await evaluate("thSessions.length===1 && thSessions[0].lang==='th-TH' && !thSessions[0].continuous && !thSessions[0].interimResults"));
+  await evaluate("thSessions[0].onresult({results:[{isFinal:false,0:{transcript:'ไป'}}]})");
+  assert.ok(await evaluate("document.querySelector('.reply-result').hidden"));
+  await evaluate("thSessions[0].onresult({results:[{isFinal:true,0:{transcript:'ไปค่ะ ขึ้นได้เลยค่ะ'}}]})");
+  await wait("document.querySelector('.reply-ko').textContent==='가요. 타시면 돼요.' && document.querySelector('.reply-vi[lang=th]').textContent==='ไปค่ะ ขึ้นได้เลยค่ะ'",'Final Thai answer and original');
+  await evaluate("document.querySelector('.reply-sounds').open=true");
+  await wait("document.querySelectorAll('.reply-sounds .tone-cell .lexical-curve').length===6",'Thai reply has six syllables with contours');
+  await evaluate("document.querySelector('.reply-clear').click();document.querySelector('.reply-mic').click();document.querySelector('.vi-dialogue').open=false");
+  await wait("thSessions[1].aborted && !document.querySelector('.reply-ko').textContent",'Closing stops Thai recording and clears text');
+  await cmd('Page.reload',{ignoreCache:true});
+  await wait("!window.thSessions && document.querySelector('#th-reply-jump')?.hidden===false && document.querySelector('#cards .english-hmbr[data-ready=true] .travel-glyph')",'Revisit Thai learner page');
+  assert.ok(await evaluate("!document.querySelector('#th-reply-welcome').open && document.querySelector('.vi-dialogue').open"));
+  console.log('PASS: Thai notice, explicit listening, final result, tones, cancellation and revisit');
   assert.ok(await evaluate("document.querySelector('#deck-position').textContent==='1 / 30' && document.querySelector('#deck-prev').disabled && !document.querySelector('#deck-next').disabled && !document.querySelector('#travel-add-panel').open"));
   assert.ok(await evaluate("!document.querySelector('#practice') && !document.querySelector('#stop') && !document.querySelector('#cards .solution').hidden"));
   await evaluate("Object.defineProperty(speechSynthesis,'getVoices',{configurable:true,value:()=>[{voiceURI:'test-th',name:'Thai',lang:'th-TH'},{voiceURI:'test-en',name:'English',lang:'en-GB'}]});window.testUtterances=[];window.testCancels=0;Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text}}});Object.defineProperty(speechSynthesis,'speak',{configurable:true,value:u=>{testUtterances.push(u);u.onstart?.()}});Object.defineProperty(speechSynthesis,'cancel',{configurable:true,value:()=>{testCancels++}});speechSynthesis.dispatchEvent(new Event('voiceschanged'))");

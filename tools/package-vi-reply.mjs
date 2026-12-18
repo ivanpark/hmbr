@@ -9,7 +9,14 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const run=promisify(execFile);
-const files=JSON.parse(await readFile(new URL('../js/vi-reply-assets.json',import.meta.url),'utf8'));
+const files={};
+for(const lang of ['vi','th']){
+  const entries=JSON.parse(await readFile(new URL('../js/'+lang+'-reply-assets.json',import.meta.url),'utf8'));
+  for(const [name,entry] of Object.entries(entries)){
+    if(Object.hasOwn(files,name))throw Error('Duplicate model file: '+name);
+    files[name]=entry;
+  }
+}
 const upstream='https://firefox-settings-attachments.cdn.mozilla.net/';
 async function matches(path,size,hash){
   if((await stat(path).catch(()=>null))?.size!==size)return false;
@@ -40,7 +47,7 @@ export async function packageReplyModels(dist){
     const error=results.find(r=>r.status==='rejected');
     if(error)throw error.reason;
   }
-  console.log('Vietnamese interpreter: checked '+entries.length+' model and runtime files');
+  console.log('Vietnamese and Thai interpreters checked '+entries.length+' model and runtime files');
 }
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   await packageReplyModels(fileURLToPath(new URL('../dist/',import.meta.url)));

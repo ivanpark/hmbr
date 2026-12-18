@@ -1,3 +1,7 @@
+import {cancelReply,replyPanel} from './vi-reply.js?v=2';
+import {createInterpreter} from './vi-reply-translation.js?v=2';
+import {thaiReplies} from './th-replies.js?v=1';
+import {installReplyNotice} from './travel-reply-notice.js?v=1';
 import {lookupText,nameIndex,resolveReadings} from './chiangmai-readings.js?v=1';
 import {lookup} from './dict.js?v=20261212-rp-coverage';
 import {thaiSyllables} from './thai-display.js?v=4';
@@ -26,7 +30,7 @@ function resetListen(){
  activeListen.setAttribute('aria-pressed','false');
  activeListen=null;
 }
-function stopPlayback(){playbackSerial++;resetListen();stopShared();cached.stop();window.speechSynthesis?.cancel();}
+function stopPlayback(){cancelReply();playbackSerial++;resetListen();stopShared();cached.stop();window.speechSynthesis?.cancel();}
 function beginListen(button){
  const same=simple&&activeListen===button;stopPlayback();
  if(same){$('audioState').textContent='재생을 멈췄습니다.';return false;}
@@ -231,8 +235,38 @@ function dialoguePronunciation(x,key){
  if(!simple&&ipa)block.append(elt('p',fmt(ipa),'ipa'));
  block.append(tonePreview(ipa));return block;
 }
+const thaiAnswers=simple?thaiReplies(DATA):null;
+const thaiProfile=simple?{
+ lang:'th',locale:'th-TH',language:'태국어',sample:'ไปค่ะ ขึ้นได้เลยค่ะ',size:94,
+ interpreter:createInterpreter('th',thaiAnswers)
+}:null;
+function thaiDialogue(x,legacy){
+ const d=elt('details',null,'vi-dialogue');
+ const label=elt('summary','대답 듣고 한마디 더');
+ label.append(elt('span','업데이트','vi-update'));
+ const live=replyPanel({stopAudio:stopPlayback,entrySwitch,profile:thaiProfile,
+  pronunciation:value=>{
+   const ipa=thaiAnswers.pronunciation(value);
+   return ipa?tonePreview(ipa):null;
+  }
+ });
+ d.append(label,live);d.open=true;
+ d.addEventListener('toggle',()=>{
+  if(d.open)live.refreshReply();
+  else {
+   live.clearReply();
+   if(activeListen&&d.contains(activeListen))stopPlayback();
+  }
+ });
+ if(x.response_th||x.follow_th){
+  d.append(elt('p',tab==='shared'?'연습용 예시 · AI 생성':'연습용 예시','vi-sample-label'));
+  if(x.response_th)d.append(elt('p',x.response_ko,'dialog-ko'),text('현지인',x.response_th,'th'),dialoguePronunciation(x,'response'),entrySwitch(),cardAudio(x,'▶ 대답 듣기',x.response_th,'th','response'));
+  if(x.follow_th)d.append(elt('p',x.follow_ko,'dialog-ko'),text(legacy?'후속 표현':'나',x.follow_th,'th'),dialoguePronunciation(x,'follow'),entrySwitch(),cardAudio(x,'▶ 한마디 더 듣기',x.follow_th,'th','follow'));
+ }
+ return d;
+}
 function simpleCard(x,inAccordion=false){
- const isV=tab==='vocab',p=elt('article',null,'card '+(tab==='cheeky'?'fun':'focus'));
+ const p=elt('article',null,'card '+(tab==='cheeky'?'fun':'focus'));
  p.id='entry-'+x.id;p.dataset.entry=x.id;
  if(x.title&&x.title!==x.ko)p.append(elt('span',x.title,'meta'));
  if(!inAccordion)p.append(elt('h2',x.ko||x.title));
@@ -243,13 +277,7 @@ function simpleCard(x,inAccordion=false){
  if(!north){body.append(tonePreview(legacy?null:x.ipa));if(x.th)body.append(entrySwitch(),cardAudio(x,'▶ 태국어 듣기',x.th,'th'));}
  else body.append(elt('p','북부 태국어 · 발음 준비 중','tone-help'),entrySwitch());
  if(x.en){const en=elt('p',x.en,'travel-english');en.lang='en-GB';body.append(en,englishRp(x),cardAudio(x,'▶ 영어 듣기',x.en,'en'));}
- if(!isV&&(x.response_th||x.follow_th)){
-  const d=elt('details');d.append(elt('summary','대답 듣고 한마디 더'));
-  d.addEventListener('toggle',()=>{if(!d.open&&activeListen&&d.contains(activeListen))stopPlayback();});
-  if(x.response_th){d.append(elt('p',x.response_ko,'dialog-ko'),text('현지인',x.response_th,'th'),dialoguePronunciation(x,'response'),entrySwitch(),cardAudio(x,'▶ 대답 듣기',x.response_th,'th','response'));}
-  if(x.follow_th){d.append(elt('p',x.follow_ko,'dialog-ko'),text(legacy?'후속 표현':'나',x.follow_th,'th'),dialoguePronunciation(x,'follow'),entrySwitch(),cardAudio(x,'▶ 한마디 더 듣기',x.follow_th,'th','follow'));}
-  body.append(d);
- }
+ body.append(thaiDialogue(x,legacy));
  p.append(body);if(tab==='shared')p.append(manageButtons(x));return p;
 }
 
@@ -305,6 +333,7 @@ function accordionRow(item){
 }
 function render(){
  if(simple&&activeListen)stopPlayback();
+ else if(simple)cancelReply();
  const list=filtered();
  const deck=deckReady()&&deckMode;
  if(deck&&!list.some(x=>x.id===deckId))deckId=list[0]?.id??null;
@@ -325,7 +354,7 @@ $('pick').addEventListener('click',()=>{const l=filtered();if(deckReady()){stopP
 if(deckReady()){
  $('deck-prev').addEventListener('click',()=>moveDeck(-1));$('deck-next').addEventListener('click',()=>moveDeck(1));
  document.addEventListener('keydown',e=>{
-  if(!deckMode||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,button,a,summary,[contenteditable]'))return;
+  if(!deckMode||$('th-reply-welcome')?.open||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,button,a,summary,[contenteditable]'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const button=$(e.key==='ArrowLeft'?'deck-prev':'deck-next');if(!button.disabled){e.preventDefault();moveDeck(e.key==='ArrowLeft'?-1:1);}}
  });
 
@@ -335,6 +364,11 @@ if(deckReady()){
 }
 $('stop')?.addEventListener('click',()=>{stopPlayback();$('audioState').textContent='재생을 멈췄습니다.';});
 window.speechSynthesis?.addEventListener('voiceschanged',initAudio);initAudio();render();cached.load();
+
+if(simple)installReplyNotice('th',()=>{
+ stopPlayback();tab='essential';single=accordionId=null;
+ deckMode=viewOverride=true;deckId='E01';$('find').value='';render();
+});
 
 const sharedFields=['ko','en','th','ipa','ga','response_th','response_ko','follow_th','follow_ko','register','context'];
 function validShared(x){return x&&/^S-[a-f0-9]{32}$/.test(x.id)&&sharedFields.every(k=>typeof x[k]==='string'&&(x[k].length>0||['ipa','ga'].includes(k))&&x[k].length<=500);}

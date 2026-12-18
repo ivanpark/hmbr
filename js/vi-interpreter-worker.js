@@ -1,12 +1,15 @@
 // Classic worker. Only public model files are fetched, from the site itself.
-// Engine v0.6, vi-en 1.0 and en-ko 2.1 (mobile), MPL-2.0. See vendor/NOTICE.txt.
+// Engine v0.6, vi-en 1.0 or th-en 2.0 and en-ko 2.1 (mobile), MPL-2.0. See vendor/NOTICE.txt.
 'use strict';
+// One worker per language. The existing cache and URL store public files by
+// hash so the runtime and English-to-Korean files can be reused across trips.
+const language=new URL(self.location.href).searchParams.get('lang')==='th'?'th':'vi';
 let assets;
 const cacheName='hmbr.vi-ko.mt.1';
 const assetUrl=file=>new URL('../assets/vi-reply/'+assets[file][2]+'-'+file,self.location.href);
 let engine, service, first, second;
 
-// Only the eight public binary resources are stored. Some mobile browser
+// Only the public binary resources are stored. Some mobile browser
 // contexts drop CacheStorage on navigation even when cache.put succeeds.
 function openModelStore(){
   return new Promise((resolve,reject)=>{
@@ -28,9 +31,16 @@ function stored(db,method,key,bytes){
 
 // Always check cached bytes too. A cache miss must not silently spend mobile data.
 async function loadAssets(download) {
-  const manifest=await fetch('./vi-reply-assets.json?v=1',{credentials:'omit',referrerPolicy:'no-referrer'});
-  if(!manifest.ok)throw Error('Model manifest unavailable');
-  assets=await manifest.json();
+  async function manifest(lang) {
+    const res=await fetch('./'+lang+'-reply-assets.json?v=1',{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!res.ok)throw Error('Model manifest unavailable');
+    return res.json();
+  }
+  assets=await manifest('vi');
+  if(language==='th'){
+    for(const f of Object.keys(assets))if(f.includes('.vien.'))delete assets[f];
+    Object.assign(assets,await manifest('th'));
+  }
   const db=await openModelStore().catch(()=>null);
   const names=Object.keys(assets);
   if(!download && !db) return false;
@@ -92,7 +102,7 @@ async function loadAssets(download) {
     return new engine.TranslationModel(from,to,config,allocate('model.'+pair+'.intgemm.alphas.bin',256),
       allocate('lex.50.50.'+pair+'.s2t.bin'),list,null);
   }
-  first=model('vi','en',['vocab']);
+  first=model(language,'en',['vocab']);
   second=model('en','ko',['srcvocab','trgvocab']);
   service=new engine.BlockingService({cacheSize:0});
   return true;

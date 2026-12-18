@@ -12,7 +12,7 @@ For each original binary, append its manifest path to the following base URL.
 https://firefox-settings-attachments.cdn.mozilla.net/
 Bergamot v0.6.0, Firefox release 141, translations-wasm record 3.0.
 Source and build instructions https://github.com/mozilla/translations/tree/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference
-Models vi-en 1.0 and en-ko 2.1. See https://github.com/mozilla/translations
+Models vi-en 1.0, th-en 2.0 and en-ko 2.1. See https://github.com/mozilla/translations
 Asset registry https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records
 Runtime registry https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-wasm/records
-Pinned filenames, locations, sizes and SHA-256 hashes are in ../vi-reply-assets.json.
+Pinned filenames, locations, sizes and SHA-256 hashes are in ../vi-reply-assets.json and ../th-reply-assets.json.

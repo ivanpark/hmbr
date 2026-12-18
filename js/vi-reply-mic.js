@@ -11,7 +11,8 @@ const messages={
   'no-speech':'대답이 들리지 않았어요. 조금 더 가까이에서 다시 시도해 주세요.',
   aborted:'듣기를 멈췄어요.'
 };
-export function oneReply(Recognizer,{onStart,onStopping,onText,onError}){
+export function oneReply(Recognizer,{onStart,onStopping,onText,onError,locale='vi-VN'}){
+  const language=locale==='th-TH'?'태국어':'베트남어';
   let recognizer,ended=false,stopping=false,timer;
   function close(abort){
     if(ended)return;
@@ -23,7 +24,7 @@ export function oneReply(Recognizer,{onStart,onStopping,onText,onError}){
   function fail(key){
     if(ended)return;
     close(true);
-    onError(messages[key]||'베트남어를 인식하지 못했어요. 다시 듣거나 직접 입력해 주세요.');
+    onError((messages[key]||'베트남어를 인식하지 못했어요. 다시 듣거나 직접 입력해 주세요.').replace('베트남어',language));
   }
   function stop(){
     if(ended||stopping)return;
@@ -33,7 +34,7 @@ export function oneReply(Recognizer,{onStart,onStopping,onText,onError}){
   }
   try{
     recognizer=new Recognizer();
-    recognizer.lang='vi-VN';
+    recognizer.lang=locale;
     recognizer.continuous=false;
     recognizer.interimResults=false;
     recognizer.maxAlternatives=1;
